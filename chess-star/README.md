@@ -21,24 +21,9 @@ Variabile opționale:
 
 ---
 
-## Deploy pe Railway
+## Deploy on Render + Neon
 
-1. Urcă tot folderul ăsta într-un repo GitHub (vezi `../GITHUB.md` pentru pași).
-2. Pe railway.app: **New Project → Deploy from GitHub repo** și alege repo-ul.
-3. Dacă repo-ul are mai multe foldere (cum e cazul aici), intră în **Settings → Service** și setează:
-   - **Root Directory**: `chess-star`
-   - **Start Command**: `npm start` (de obicei detectat singur)
-4. **Adaugă PostgreSQL** (recomandat, ca să nu se piardă conturile la restart):
-   - În proiect: **+ New → Database → Add PostgreSQL**.
-   - Railway injectează `DATABASE_URL` automat. Serverul îl detectează singur și creează tabelul la prima pornire.
-   - Fără PostgreSQL, jocul rulează cu storage în memorie — funcționează, dar conturile se șterg la fiecare redeploy.
-5. Railway îți dă automat un domeniu `*.up.railway.app`. Acela este link-ul jocului.
-
-Railway:
-- detectează `package.json` și rulează `npm install` automat,
-- detectează scriptul `start` și rulează `npm start`,
-- injectează `PORT` automat — serverul îl folosește deja,
-- injectează `DATABASE_URL` dacă ai adăugat PostgreSQL — serverul îl folosește deja.
+For the current free setup, use Render for the Node.js/Socket.IO web service and Neon for PostgreSQL. The ready-to-use Render configuration and phone-friendly steps are in [`DEPLOY_RENDER_NEON.md`](DEPLOY_RENDER_NEON.md).
 
 ---
 
