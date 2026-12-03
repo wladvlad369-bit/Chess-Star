@@ -1719,6 +1719,28 @@ let currentDetailPiece = 'P';
 let pieceSkins = { P:'classic', N:'classic', B:'classic', R:'classic', Q:'classic', K:'classic' };
 let classicPlayerColor = 'w';
 let loadRAF = null;
+const botActionTimers = new Map();
+
+function scheduleBotAction(key, delayMs, isStillCurrent, action){
+  const previous = botActionTimers.get(key);
+  if(previous) clearTimeout(previous.timer);
+  const token = (previous ? previous.token : 0) + 1;
+  const timer = setTimeout(()=>{
+    const pending = botActionTimers.get(key);
+    if(!pending || pending.token !== token) return;
+    botActionTimers.delete(key);
+    if(isStillCurrent()) action();
+  }, delayMs);
+  botActionTimers.set(key, {token, timer});
+}
+
+function botThinkingTime(level, moveCount, mode){
+  if(mode === 'lps') return 3000 + Math.floor(Math.random() * 2001);
+  const strength = Math.max(1, Math.min(10, Number(level) || 5));
+  const base = 3000 + ((strength - 1) / 9) * 11000;
+  const complexity = Math.min(1200, Math.max(0, (moveCount - 20) * 15));
+  return Math.min(15000, Math.round(base + complexity));
+}
 let catFilterMode = 'all';
 const PROF_COLORS = ['#3498db','#2ecc71','#e74c3c','#f1c40f','#ffffff','#aaaaaa','#9b59b6'];
 const PIECE_NAMES = {P:'Pawn', N:'Knight', B:'Bishop', R:'Rook', Q:'Queen', K:'King'};
@@ -2988,13 +3010,32 @@ let lpsMode='standard'; // 'standard' | 'pawn' | 'queen'
 const LPS_NAMES=['','Player 2','Player 3','Player 4','Player 5','Player 6'];
 
 function lpsPoison(x,y){
-  if(lpsPoisonStg===0)return false;
-  if(lpsPoisonStg===1)return x<1||x>6||y<1||y>6;
-  if(lpsPoisonStg===2)return x<2||x>5||y<2||y>5;
-  if(lpsPoisonStg===3)return x<3||x>4||y<3||y>4;
-  if(lpsPoisonStg===4)return(x<3||x>4||y<3||y>4)||(x===4&&y===4);
-  if(lpsPoisonStg===5)return(x<3||x>4||y<3||y>4)||(x===4);
+  return lpsPoisonAtStage(x,y,lpsPoisonStg);
+}
+
+function lpsPoisonAtStage(x,y,stage){
+  if(stage===0)return false;
+  if(stage===1)return x<1||x>6||y<1||y>6;
+  if(stage===2)return x<2||x>5||y<2||y>5;
+  if(stage===3)return x<3||x>4||y<3||y>4;
+  if(stage===4)return(x<3||x>4||y<3||y>4)||(x===4&&y===4);
+  if(stage===5)return(x<3||x>4||y<3||y>4)||(x===4);
   return!(x===3&&y===3);
+}
+
+function lpsFuturePoisonStage(moveOffset){
+  let stage=lpsPoisonStg,rounds=lpsRounds,poisonOn=lpsPoisonOn;
+  for(let step=1;step<=moveOffset;step++){
+    if((lpsMoves+step)%lpsNumPlayers!==0) continue;
+    rounds++;
+    if(rounds>=3) poisonOn=true;
+    if(lpsMode==='pawn'||lpsChosenType==='P'){
+      if(poisonOn&&rounds>=4&&rounds%3===0&&stage<6) stage++;
+    } else if(poisonOn&&rounds>=4&&rounds%2===0&&stage<6){
+      stage++;
+    }
+  }
+  return stage;
 }
 
 function initLPS(type){
@@ -3229,74 +3270,120 @@ function lpsNextTurn(){
   const anyShield=lpsBoard.some(r=>r.some(p=>p&&p.shield));
   document.getElementById('lpsShieldTxt').textContent=
     lpsPoisonOn?(anyShield?'🛡+☠':'☠ lvl.'+lpsPoisonStg):(anyShield?'🛡 Shield':'🛡 Expired');
-  // v0.04 — kick AI for non-human slots
-  if(lpsTurn!==0 && lpsRunning) setTimeout(lpsAiTurn, 380);
+  // Schedule the current bot immediately; its visible think delay is managed inside lpsAiTurn.
+  if(lpsTurn!==0 && lpsRunning) lpsAiTurn();
 }
 
-// v0.04 — AI control for LPS slots 1..N (human is always slot 0).
-// Picks a move with bias depending on the adaptive AI level.
+function lpsDoMove(sx,sy,dx,dy){
+  if(!lpsRunning) return false;
+  const piece=lpsBoard[sy]&&lpsBoard[sy][sx];
+  if(!piece || piece.player!==lpsTurn) return false;
+  const move=lpsGetMoves(sx,sy).find(m=>m.x===dx&&m.y===dy);
+  if(!move) return false;
+  const target=lpsBoard[dy][dx];
+  if(target && target.player!==lpsTurn && target.shield){
+    piece.knockback={sx:piece.px,sy:piece.py,tx:dx*LTL,ty:dy*LTL,t:0};
+    piece.denyAnim=12;
+    lpsSel=null;lpsValMoves=[];
+    lpsNextTurn();
+    return true;
+  }
+  if(target && target.player!==lpsTurn){
+    if(lpsTurn===0) lpsStats.kills++;
+    if(target.player===0){
+      lpsStats.killer='Piece '+(lpsTurn+1);
+      if(lpsAlive().length===2) window._lps2ndPlace=true;
+    }
+    spawnParticles(lpsParticles,dx*LTL+LTL/2,dy*LTL+LTL/2);
+  }
+  piece.px=sx*LTL;piece.py=sy*LTL;
+  lpsBoard[dy][dx]=piece;lpsBoard[sy][sx]=null;
+  lpsSel=null;lpsValMoves=[];
+  lpsNextTurn();
+  return true;
+}
+
+// LPS AI reads every legal move, immediate threats, shields, and the shrinking safe area.
 function lpsAiTurn(){
   if(!lpsRunning || lpsTurn===0) return;
+  const player=lpsTurn, boardRef=lpsBoard;
   const level = (window.aiLevel ? window.aiLevel('enemy') : 5);
-  // Collect all of this player's pieces and their candidate moves
   const moves = [];
   for(let y=0;y<8;y++) for(let x=0;x<8;x++){
     const p = lpsBoard[y][x];
     if(!p || p.player!==lpsTurn) continue;
-    const mv = lpsGetMoves(x,y);
-    for(const m of mv){
-      let score = Math.random()*0.25;
-      if(m.atk) score += (level>=5 ? 1.0 : 0.45);
-      // Hunt the human first when we feel pro
-      if(m.atk && lpsBoard[m.y] && lpsBoard[m.y][m.x] && lpsBoard[m.y][m.x].player===0 && level>=6) score += 0.6;
-      // Avoid stepping into poison (lower-level AI more careless)
-      if(lpsPoison(m.x, m.y)) score -= (level>=4 ? 0.7 : 0.2);
-      // Skip into shielded enemy = wasted turn → low priority
-      if(m.atk && lpsBoard[m.y] && lpsBoard[m.y][m.x] && lpsBoard[m.y][m.x].shield && level>=3) score -= 0.5;
-      // Lower-level AI is passive: prefer non-capture
-      if(level<=3 && m.atk && Math.random()<0.55) score -= 0.6;
-      moves.push({sx:x, sy:y, dx:m.x, dy:m.y, score});
+    for(const m of lpsGetMoves(x,y)){
+      const target=lpsBoard[m.y][m.x];
+      const value={P:1,N:3,B:3,R:5,Q:9}[p.type]||2;
+      const targetValue=target?({P:1,N:3,B:3,R:5,Q:9}[target.type]||2):0;
+      let score=Math.random()*(level>=8?0.08:0.35);
+      if(m.atk){
+        score+=target&&target.shield?-3:targetValue*(level>=6?2.2:1.5);
+        if(target&&target.player===0) score+=level>=6?1.2:0.3;
+      }
+      if(target&&target.shield) score-=level>=5?4:2;
+
+      // Forecast the ring at each of this piece's next turns, including its three-turn poison timer.
+      let poisonCount=p.poisonTurns;
+      for(let ownTurn=0;ownTurn<3;ownTurn++){
+        const futureStage=lpsFuturePoisonStage(1+ownTurn*lpsNumPlayers);
+        if(lpsPoisonAtStage(m.x,m.y,futureStage)){
+          poisonCount++;
+          score-=poisonCount>=3?value*24:poisonCount===2?value*3.5:0.6;
+        } else {
+          if(poisonCount>0) score+=2+poisonCount;
+          poisonCount=0;
+        }
+      }
+      const centerDist=Math.abs(m.x-3.5)+Math.abs(m.y-3.5);
+      score-=centerDist*(lpsPoisonOn?0.65:0.12);
+
+      // Do not leave a valuable piece exposed to an immediate legal capture.
+      const source=lpsBoard[y][x], oldTarget=lpsBoard[m.y][m.x];
+      lpsBoard[m.y][m.x]=source;lpsBoard[y][x]=null;
+      const attackers=[];
+      for(let ey=0;ey<8;ey++) for(let ex=0;ex<8;ex++){
+        const other=lpsBoard[ey][ex];
+        if(!other) continue;
+        if(other.player!==player){
+          if(lpsGetMoves(ex,ey).some(reply=>reply.atk&&reply.x===m.x&&reply.y===m.y)) attackers.push({x:ex,y:ey});
+        }
+      }
+      let defenders=0;
+      if(attackers.length) for(let ay=0;ay<8;ay++) for(let ax=0;ax<8;ax++){
+        const ally=lpsBoard[ay][ax];
+        if(!ally||ally.player!==player||(ax===m.x&&ay===m.y)) continue;
+        if(lpsGetMoves(ax,ay).some(reply=>reply.atk&&attackers.some(enemy=>reply.x===enemy.x&&reply.y===enemy.y))) defenders++;
+      }
+      lpsBoard[y][x]=source;lpsBoard[m.y][m.x]=oldTarget;
+      if(attackers.length){
+        const shieldBuffer=source.shield?0.35:1;
+        score-=value*attackers.length*shieldBuffer*(level>=6?2.6:1.8);
+        if(defenders>0) score+=Math.min(defenders,2)*0.35;
+      }
+      moves.push({sx:x,sy:y,dx:m.x,dy:m.y,score});
     }
   }
   if(!moves.length){
-    // No legal move — skip turn
-    const alive = lpsAlive();
-    if(alive.length<=1){try{window._pushRepFrame&&window._pushRepFrame(window._snapLpsBoard());}catch(e){}lpsEnd(alive);return;}
-    do{lpsTurn=(lpsTurn+1)%lpsNumPlayers;}while(!alive.includes(lpsTurn));
-    document.getElementById('lpsTurnNum').textContent=lpsTurn+1;
-    if(lpsTurn!==0) setTimeout(lpsAiTurn, 380);
+    // A pass must still advance shields, poison, and round progression.
+    lpsNextTurn();
     return;
   }
   moves.sort((a,b)=>b.score-a.score);
-  const k = level>=8 ? 1 : (level>=5 ? 2 : (level>=3 ? 4 : 6));
+  const k = level>=8 ? 1 : (level>=5 ? 2 : 4);
   const pool = moves.slice(0, Math.min(k, moves.length));
   const ch = pool[Math.floor(Math.random()*pool.length)];
-  // Light highlight so the player sees what's happening
   lpsSel = {x:ch.sx, y:ch.sy};
   lpsValMoves = lpsGetMoves(ch.sx, ch.sy);
-  setTimeout(()=>{
-    if(!lpsRunning){return;}
-    const att = lpsBoard[ch.sy] && lpsBoard[ch.sy][ch.sx];
-    if(!att || att.player!==lpsTurn){ lpsSel=null; lpsValMoves=[]; lpsNextTurn(); return; }
-    const tgt = lpsBoard[ch.dy] && lpsBoard[ch.dy][ch.dx];
-    if(tgt && tgt.player!==lpsTurn && tgt.shield){
-      att.knockback={sx:att.px,sy:att.py,tx:ch.dx*LTL,ty:ch.dy*LTL,t:0};
-      att.denyAnim=12; lpsSel=null; lpsValMoves=[]; lpsNextTurn(); return;
-    }
-    if(tgt && tgt.player!==lpsTurn){
-      if(lpsTurn===0) lpsStats.kills++;
-      if(tgt.player===0){
-        lpsStats.killer = 'Piece '+(lpsTurn+1);
-        if(lpsAlive().length===2) window._lps2ndPlace=true;
-      }
-      spawnParticles(lpsParticles, ch.dx*LTL+LTL/2, ch.dy*LTL+LTL/2);
-    }
-    att.px = ch.sx*LTL; att.py = ch.sy*LTL;
-    lpsBoard[ch.dy][ch.dx] = att;
-    lpsBoard[ch.sy][ch.sx] = null;
-    lpsSel=null; lpsValMoves=[];
-    lpsNextTurn();
-  }, 320);
+  const thinkMs=botThinkingTime(level,moves.length,'lps');
+  scheduleBotAction('lps',thinkMs,
+    ()=>lpsRunning&&lpsBoard===boardRef&&lpsTurn===player,
+    ()=>{
+      const stillLegal=lpsBoard[ch.sy]&&lpsBoard[ch.sy][ch.sx]&&
+        lpsBoard[ch.sy][ch.sx].player===player&&
+        lpsGetMoves(ch.sx,ch.sy).some(m=>m.x===ch.dx&&m.y===ch.dy);
+      if(stillLegal) lpsDoMove(ch.sx,ch.sy,ch.dx,ch.dy);
+    });
 }
 
 function lpsEnd(alive){
@@ -3440,20 +3527,8 @@ lpsC.addEventListener('click',e=>{
   if(lpsSel){
     const mv=lpsValMoves.find(m=>m.x===cx&&m.y===cy);
     if(mv){
-      const att=lpsBoard[lpsSel.y][lpsSel.x];
-      const tgt=lpsBoard[cy][cx];
-      if(tgt&&tgt.player!==lpsTurn&&tgt.shield){
-        att.knockback={sx:att.px,sy:att.py,tx:cx*LTL,ty:cy*LTL,t:0};
-        att.denyAnim=12;lpsSel=null;lpsValMoves=[];lpsNextTurn();return;
-      }
-      if(tgt&&tgt.player!==lpsTurn){
-        if(lpsTurn===0)lpsStats.kills++;
-        if(tgt.player===0)lpsStats.killer='Piece '+(lpsTurn+1);
-        spawnParticles(lpsParticles,cx*LTL+LTL/2,cy*LTL+LTL/2);
-      }
-      att.px=lpsSel.x*LTL;att.py=lpsSel.y*LTL;
-      lpsBoard[cy][cx]=att;lpsBoard[lpsSel.y][lpsSel.x]=null;
-      lpsSel=null;lpsValMoves=[];lpsNextTurn();return;
+      lpsDoMove(lpsSel.x,lpsSel.y,cx,cy);
+      return;
     }
     lpsSel=null;lpsValMoves=[];
   } else if(lpsBoard[cy][cx]&&lpsBoard[cy][cx].player===lpsTurn){
@@ -3526,10 +3601,11 @@ function ccRaw(r,c,atkMode=false){
     if(!atkMode){
       const cst=ccCastle[p.c],br=p.c==='w'?7:0,opp2=ccOpp(p.c);
       if(!cst.k&&r===br&&c===4){
-        if(!cst.r7&&!ccBoard[br][5]&&!ccBoard[br][6]&&
+        const rookK=ccBoard[br][7],rookQ=ccBoard[br][0];
+        if(!cst.r7&&rookK&&rookK.t==='R'&&rookK.c===p.c&&!rookK.moved&&!ccBoard[br][5]&&!ccBoard[br][6]&&
            !ccAttacked(br,4,opp2)&&!ccAttacked(br,5,opp2)&&!ccAttacked(br,6,opp2))
           m.push({r:br,c:6,castle:'k'});
-        if(!cst.r0&&!ccBoard[br][3]&&!ccBoard[br][2]&&!ccBoard[br][1]&&
+        if(!cst.r0&&rookQ&&rookQ.t==='R'&&rookQ.c===p.c&&!rookQ.moved&&!ccBoard[br][3]&&!ccBoard[br][2]&&!ccBoard[br][1]&&
            !ccAttacked(br,4,opp2)&&!ccAttacked(br,3,opp2)&&!ccAttacked(br,2,opp2))
           m.push({r:br,c:2,castle:'q'});
       }
@@ -3705,6 +3781,8 @@ function initClassic(){
       if(ccBoard[r][c]) { ccBoard[r][c].px = c*CTL; ccBoard[r][c].py = r*CTL; }
     }
   }
+  // Pawn ownership in team modes follows its original file even after captures.
+  ccBoard.forEach(row=>row.forEach((p,c)=>{if(p&&p.t==='P'){p.ownerFile=c;p.ownerType='P';}}));
   ccTurn='w';ccSel=null;ccValMoves=[];
   ccEnPassant=null;ccCastle={w:{k:false,r0:false,r7:false},b:{k:false,r0:false,r7:false}};
   ccPromoting=false;ccPromoR=-1;ccPromoC=-1;ccCheck=false;ccGameOver=false;ccParticles=[];
@@ -3886,6 +3964,8 @@ function initGTS(){
     gtsBoard[6][c]={t:'P',c:'w',moved:false,px:c*GTL,py:6*GTL};
     gtsBoard[7][c]={t:back[c],c:'w',moved:false,px:c*GTL,py:7*GTL};
   }
+  // Keep the team assignment attached to each pawn when it changes files.
+  gtsBoard.forEach(row=>row.forEach((p,c)=>{if(p&&p.t==='P'){p.ownerFile=c;p.ownerType='P';}}));
   // Replace BOTH kings with safes
   gtsBoard[7][4]={t:'SAFE',c:'w',moved:false,px:4*GTL,py:7*GTL,immovable:true};
   gtsBoard[0][4]={t:'SAFE',c:'b',moved:false,px:4*GTL,py:0,immovable:true};
@@ -4564,7 +4644,7 @@ function qocDoMove(fr,fc,tr,tc,mv){
   const myCol2 = qocPlayerColor||'w';
   document.getElementById('qocMsg').textContent = qocTurn===myCol2 ? 'Your turn' : 'Opponent thinking...';
   if(qocTurn!==myCol2){
-    setTimeout(qocAiTurn, 600);
+    qocAiTurn();
   } else {
     // Check if player has any legal moves — if not, draw (no captures possible)
     let _pHasMoves=false;
@@ -4584,72 +4664,111 @@ function qocDoMove(fr,fc,tr,tc,mv){
   }
 }
 
-let _qocAiBusy = false; // v0.06 — guard against concurrent AI calls
-function qocAiTurn(){
-  if(!qocRunning) return;
-  if(_qocAiBusy) return;
-  _qocAiBusy = true;
-  const myCol = qocPlayerColor||'w';
-  const aiCol = myCol==='w' ? 'b' : 'w';
-  if(qocTurn!==aiCol){ _qocAiBusy=false; return; }
-  const all=[];
+function qocCollectMoves(color, ownership){
+  const moves=[];
   for(let r=0;r<8;r++) for(let c=0;c<8;c++){
-    const p = qocBoard[r][c]; if(!p || p.c!==aiCol) continue;
-    qocGetMoves(r,c).forEach(m=>all.push({fr:r,fc:c,m}));
+    const p=qocBoard[r][c];
+    if(!p||p.c!==color) continue;
+    const playerOwns=window.qocPlayerOwns?window.qocPlayerOwns(p):p.c===(window.qocPlayerColor||'w');
+    if(ownership==='player'&&!playerOwns) continue;
+    if(ownership==='teammate'&&playerOwns) continue;
+    for(const m of qocGetMoves(r,c)) moves.push({fr:r,fc:c,m});
   }
-  // If a chain capture is in progress, ONLY allow moves from the chaining piece
-  if(qocMustChain){
-    const cr=qocMustChain.r, cc2=qocMustChain.c;
-    const chainMoves=qocGetMoves(cr,cc2).filter(m=>m.atk);
-    if(chainMoves.length===0){
-      qocMustChain=null; qocSel=null; qocValMoves=[];
-      qocTurn=qocTurn==='w'?'b':'w';
-      qocPlies++;
-      const myColX=qocPlayerColor||'w';
-      document.getElementById('qocMsg').textContent=qocTurn===myColX?'Your turn':'Opponent thinking...';
-      _qocAiBusy=false;
-      if(qocTurn!==myColX) setTimeout(qocAiTurn,600);
-      return;
+  return moves;
+}
+
+function qocBestCaptureChain(r,c,depth,budget){
+  budget=budget||{remaining:140};
+  if(depth<=0||budget.remaining<=0) return 0;
+  const captures=qocGetMoves(r,c).filter(m=>m.atk);
+  let best=0;
+  for(const mv of captures){
+    if(budget.remaining<=0) break;
+    budget.remaining--;
+    const original=qocBoard;
+    qocBoard=original.map(row=>row.map(p=>p?{...p}:null));
+    const piece=qocBoard[r][c];
+    qocBoard[r][c]=null;qocBoard[mv.r][mv.c]=piece;
+    if(mv.cap) qocBoard[mv.cap.r][mv.cap.c]=null;
+    if(piece.t==='C'&&((piece.c==='w'&&mv.r===0)||(piece.c==='b'&&mv.r===7))) piece.t='B';
+    best=Math.max(best,1+qocBestCaptureChain(mv.r,mv.c,depth-1,budget));
+    qocBoard=original;
+  }
+  return best;
+}
+
+function qocScoreMove(record,color,level){
+  const {fr,fc,m}=record,piece=qocBoard[fr][fc];
+  if(!piece) return -Infinity;
+  let score=0;
+  const enemy=color==='w'?'b':'w';
+  const captured=m.cap?qocBoard[m.cap.r][m.cap.c]:null;
+  if(captured) score+=(captured.t==='B'?3.2:1)*7;
+  if(m.atk) score+=7;
+  const promotes=piece.t==='C'&&((piece.c==='w'&&m.r===0)||(piece.c==='b'&&m.r===7));
+  if(promotes) score+=24;
+  score+=(3.5-Math.abs(m.r-3.5))*0.25;
+  score+=Math.random()*(level>=8?0.08:level>=5?0.3:1.1);
+
+  const original=qocBoard;
+  try{
+    qocBoard=original.map(row=>row.map(p=>p?{...p}:null));
+    const moving=qocBoard[fr][fc];
+    qocBoard[fr][fc]=null;qocBoard[m.r][m.c]=moving;
+    if(m.cap) qocBoard[m.cap.r][m.cap.c]=null;
+    if(moving.t==='C'&&((moving.c==='w'&&m.r===0)||(moving.c==='b'&&m.r===7))) moving.t='B';
+    if(m.atk) score+=qocBestCaptureChain(m.r,m.c,level>=8?5:level>=5?4:3,{remaining:140})*8;
+    let threats=0;
+    for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+      const opponent=qocBoard[r][c];
+      if(!opponent||opponent.c!==enemy) continue;
+      if(qocGetMoves(r,c).some(reply=>reply.atk&&reply.cap&&reply.cap.r===m.r&&reply.cap.c===m.c)) threats++;
     }
-    const pick=chainMoves[Math.floor(Math.random()*chainMoves.length)];
-    _qocAiBusy=false;
-    qocDoMove(cr,cc2,pick.r,pick.c,pick);
-    if(qocMustChain&&qocTurn===aiCol) setTimeout(qocAiTurn,500);
-    return;
+    if(threats) score-=threats*(moving.t==='B'?3.2:1)*(level>=7?6:4);
+  } finally{
+    qocBoard=original;
   }
-  if(all.length===0){
-    _qocAiBusy=false;
-    qocOver=true; qocRunning=false;
+  return score;
+}
+
+function qocAiTurn(){
+  if(!qocRunning||qocOver) return;
+  const myCol=qocPlayerColor||'w',aiCol=myCol==='w'?'b':'w';
+  if(qocTurn!==aiCol) return;
+  const boardRef=qocBoard,turn=qocTurn;
+  let moves=qocCollectMoves(aiCol);
+  if(qocMustChain){
+    const {r,c}=qocMustChain;
+    moves=moves.filter(x=>x.fr===r&&x.fc===c&&x.m.atk);
+  } else if(moves.some(x=>x.m.atk)){
+    moves=moves.filter(x=>x.m.atk);
+  }
+  if(!moves.length){
+    qocOver=true;qocRunning=false;
     document.getElementById('qocWinMsg').textContent='DRAW — NO MOVES';
-    const _qSubD=document.getElementById('qocEndSub');
-    if(_qSubD) _qSubD.textContent='Opponent has no legal moves — neither side wins.';
+    const sub=document.getElementById('qocEndSub');
+    if(sub) sub.textContent='Opponent has no legal moves — neither side wins.';
     document.getElementById('qocEndOverlay').classList.add('show');
     if(window.notifyMatchFinished) window.notifyMatchFinished('draw');
-    try{ window.saveReplay && window.saveReplay({event:'qoc',mode:'1v1',date:Date.now(),result:'draw',kills:window.qocPlayerKills||0,frames:(window._repFrames||[]).slice()}); }catch(e){}
+    try{window.saveReplay&&window.saveReplay({event:'qoc',mode:'1v1',date:Date.now(),result:'draw',kills:window.qocPlayerKills||0,frames:(window._repFrames||[]).slice()});}catch(e){}
     return;
   }
-  const caps = all.filter(x=>x.m.atk);
-  // v0.06 — use adaptive aiLevel instead of legacy aiDifficulty
-  const lvl = (window.aiLevel && window.aiLevel('enemy')) || 5;
-  const diff = lvl <= 3 ? 1 : lvl <= 7 ? 2 : 3;
-  let pool;
-  if(caps.length){
-    pool = caps;
-  } else {
-    if(diff>=2){
-      pool = all.slice().sort((a,b)=>{
-        const da = Math.abs(a.m.r-3.5)+Math.abs(a.m.c-3.5);
-        const db = Math.abs(b.m.r-3.5)+Math.abs(b.m.c-3.5);
-        return da-db;
-      }).slice(0, Math.max(1, Math.ceil(all.length*(diff>=3?0.3:0.6))));
-    } else {
-      pool = all;
-    }
-  }
-  const pick = pool[Math.floor(Math.random()*pool.length)];
-  _qocAiBusy = false;
-  qocDoMove(pick.fr, pick.fc, pick.m.r, pick.m.c, pick.m);
-  if(qocMustChain && qocTurn===aiCol) setTimeout(qocAiTurn, 500);
+  const level=(window.aiLevel&&window.aiLevel('enemy'))||5;
+  const scored=moves.map(record=>({record,score:qocScoreMove(record,aiCol,level)})).sort((a,b)=>b.score-a.score);
+  const k=level>=8?1:(level>=5?2:4);
+  const pick=scored[Math.floor(Math.random()*Math.min(k,scored.length))].record;
+  const thinkMs=botThinkingTime(level,moves.length,'qoc');
+  const msg=document.getElementById('qocMsg');
+  if(msg) msg.textContent='Opponent thinking...';
+  scheduleBotAction('qoc-ai',thinkMs,
+    ()=>qocRunning&&!qocOver&&qocBoard===boardRef&&qocTurn===turn,
+    ()=>{
+      const legal=qocGetMoves(pick.fr,pick.fc).find(m=>m.r===pick.m.r&&m.c===pick.m.c&&!!m.atk===!!pick.m.atk&&
+        (!m.cap&&!pick.m.cap||m.cap&&pick.m.cap&&m.cap.r===pick.m.cap.r&&m.cap.c===pick.m.cap.c));
+      if(!legal) return;
+      qocDoMove(pick.fr,pick.fc,legal.r,legal.c,legal);
+      if(qocMustChain&&qocTurn===aiCol) qocAiTurn();
+    });
 }
 
 qocC.addEventListener('click', (e)=>{
@@ -5373,7 +5492,9 @@ function drawThumbQOC(){
     }
   }, 200);
   // Re-probe every 8 s so the badge stays accurate
-  setInterval(()=>{ if(!wsAlive) probeServer(); }, 8000);
+  setInterval(()=>{
+    if(typeof sock==='undefined'||!sock||!sock.connected) probeServer();
+  }, 8000);
 
   // ── MODE SELECTOR ────────────────────────────────────────────────
   window.selectMode = function(m){
@@ -6567,15 +6688,32 @@ function drawThumbQOC(){
           const accept = ()=>{
             clearTimeout(window._walkExpireTimer);
             window._pendingWalkSuggestion = null;
+            let applied=false;
+            try{
+              if(typeof ccRunning!=='undefined'&&ccRunning&&ccTurn===classicPlayerColor){
+                const move=ccLegal(m.sr,m.sc).find(x=>x.r===m.dr&&x.c===m.dc);
+                if(move){ccDoMove(m.sr,m.sc,m.dr,m.dc,move);if(ccPromoting)ccPromote('Q');applied=true;}
+              } else if(typeof gtsRunning!=='undefined'&&gtsRunning&&gtsTurn===(window.gtsPlayerColor||'w')){
+                const move=gtsGetMoves(m.sr,m.sc).find(x=>x.r===m.dr&&x.c===m.dc);
+                if(move){gtsDoMove(m.sr,m.sc,m.dr,m.dc,move);if(gtsPromoting)gtsPromote('Q');applied=true;}
+              } else if(typeof qocRunning!=='undefined'&&qocRunning&&qocTurn===(window.qocPlayerColor||'w')){
+                const move=qocGetMoves(m.sr,m.sc).find(x=>x.r===m.dr&&x.c===m.dc);
+                if(move&&(!qocAnyCaptures(qocTurn)||move.atk)&&
+                  (!qocMustChain||(qocMustChain.r===m.sr&&qocMustChain.c===m.sc))){
+                  qocDoMove(m.sr,m.sc,m.dr,m.dc,move);applied=true;
+                }
+              }
+            }catch(e){}
+            if(!applied){
+              if(m.fromCode&&window._currentLobbyId){
+                sock.emit('suggest_walk_response',{lobbyId:window._currentLobbyId,accepted:false,fromCode:m.fromCode});
+              }
+              showToast('That suggested move is no longer legal.');
+              return;
+            }
             if(m.fromCode && window._currentLobbyId){
               sock.emit('suggest_walk_response',{lobbyId:window._currentLobbyId,accepted:true,fromCode:m.fromCode});
             }
-            // Apply the move on this client
-            try{
-              if(typeof ccRunning!=='undefined'&&ccRunning){ ccDoMove(m.sr,m.sc,m.dr,m.dc); }
-              else if(typeof gtsRunning!=='undefined'&&gtsRunning){ gtsDoMove(m.sr,m.sc,m.dr,m.dc); }
-              else if(typeof qocRunning!=='undefined'&&qocRunning){ qocDoMove(m.sr,m.sc,m.dr,m.dc); }
-            }catch(e){}
             showToast('🤝 Walk accepted!');
           };
           const decline = ()=>{
@@ -6888,7 +7026,31 @@ function drawThumbQOC(){
   // Lookahead = level/3 plies (1..3) — capped because we run inside the browser.
   const PIECE_VAL = { P:1, N:3, B:3.2, R:5, Q:9, K:1000 };
   function ccBoardCopy(){
-    return ccBoard.map(row=>row.map(p=>p?{t:p.t,c:p.c,moved:p.moved}:null));
+    return ccBoard.map(row=>row.map(p=>p?{t:p.t,c:p.c,moved:p.moved,ownerFile:p.ownerFile,ownerType:p.ownerType}:null));
+  }
+  function boardAttackers(board, targetR, targetC, color){
+    let count=0;
+    for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+      const p=board[r][c];
+      if(!p||p.c!==color||p.t==='SAFE'||(r===targetR&&c===targetC)) continue;
+      const dr=targetR-r,dc=targetC-c,ar=Math.abs(dr),ac=Math.abs(dc);
+      let attacks=false,sliding=false;
+      if(p.t==='P') attacks=dc!==0&&ac===1&&dr===(p.c==='w'?-1:1);
+      else if(p.t==='N') attacks=(ar===2&&ac===1)||(ar===1&&ac===2);
+      else if(p.t==='K') attacks=Math.max(ar,ac)===1;
+      else if(p.t==='B') sliding=ar===ac&&ar>0;
+      else if(p.t==='R') sliding=(dr===0&&dc!==0)||(dc===0&&dr!==0);
+      else if(p.t==='Q') sliding=((ar===ac&&ar>0)||(dr===0&&dc!==0)||(dc===0&&dr!==0));
+      if(sliding){
+        const stepR=Math.sign(dr),stepC=Math.sign(dc);
+        attacks=true;
+        for(let i=1;i<Math.max(ar,ac);i++){
+          if(board[r+stepR*i][c+stepC*i]){attacks=false;break;}
+        }
+      }
+      if(attacks) count++;
+    }
+    return count;
   }
   function ccEvalBoard(board, aiColor){
     let score = 0;
@@ -6926,6 +7088,8 @@ function drawThumbQOC(){
       // captures with lower-value piece are extra good (good trades)
       s += Math.max(0, PIECE_VAL[target.t] - PIECE_VAL[mv.piece]) * 2;
     }
+    if(mv.mv.ep) s+=PIECE_VAL.P*10;
+    if(mv.mv.castle) s+=3.5;
     // center control — extended bonus for broader center
     if(mv.dr>=3 && mv.dr<=4 && mv.dc>=3 && mv.dc<=4) s += 1.2;
     else if(mv.dr>=2 && mv.dr<=5 && mv.dc>=2 && mv.dc<=5) s += 0.4;
@@ -6940,58 +7104,76 @@ function drawThumbQOC(){
     if(mv.piece==='K') s -= level * 0.3;
     // promotion
     if(mv.piece==='P' && (mv.dr===0||mv.dr===7)) s += 8;
-    // simulate consequence — does the opponent immediately recapture for more value?
-    if(level >= 4){
-      const saved = ccBoard[mv.dr][mv.dc];
-      const movePiece = ccBoard[mv.sr][mv.sc];
-      ccBoard[mv.dr][mv.dc] = movePiece;
-      ccBoard[mv.sr][mv.sc] = null;
-      const enemy = aiColor==='w'?'b':'w';
-      let worstLoss = 0;
-      for(let r=0;r<8 && worstLoss<10;r++) for(let c=0;c<8 && worstLoss<10;c++){
-        const p2 = ccBoard[r][c]; if(!p2 || p2.c!==enemy) continue;
-        const lm2 = ccLegal(r,c);
-        for(const m2 of lm2){
-          if(m2.r===mv.dr && m2.c===mv.dc){
-            worstLoss = Math.max(worstLoss, PIECE_VAL[movePiece.t]||0);
-          }
-        }
+    // Score the resulting position: all attackers and defenders are considered,
+    // including pawn protection and the special castling/en-passant squares.
+    const liveBoard=ccBoard,liveCastle=ccCastle,liveEp=ccEnPassant;
+    try{
+      ccBoard=ccBoardCopy();
+      ccCastle={w:{...liveCastle.w},b:{...liveCastle.b}};
+      const piece=ccBoard[mv.sr][mv.sc];
+      if(mv.mv.ep) ccBoard[mv.sr][mv.dc]=null;
+      if(mv.mv.castle==='k'){
+        const br=piece.c==='w'?7:0,rook=ccBoard[br][7];
+        ccBoard[br][5]=rook;ccBoard[br][7]=null;
+        ccCastle[piece.c].k=true;
+      } else if(mv.mv.castle==='q'){
+        const br=piece.c==='w'?7:0,rook=ccBoard[br][0];
+        ccBoard[br][3]=rook;ccBoard[br][0]=null;
+        ccCastle[piece.c].k=true;
       }
-      // restore
-      ccBoard[mv.sr][mv.sc] = movePiece;
-      ccBoard[mv.dr][mv.dc] = saved;
-      s -= worstLoss * (level>=7 ? 8 : 5);
+      ccBoard[mv.dr][mv.dc]=piece;ccBoard[mv.sr][mv.sc]=null;
+      if(piece.t==='K') ccCastle[piece.c].k=true;
+      if(piece.t==='R'){if(mv.sc===0)ccCastle[piece.c].r0=true;if(mv.sc===7)ccCastle[piece.c].r7=true;}
+      ccEnPassant=piece.t==='P'&&Math.abs(mv.dr-mv.sr)===2?{r:(mv.sr+mv.dr)/2,c:mv.dc}:null;
+      if(piece.t==='P'&&(mv.dr===0||mv.dr===7)) piece.t='Q';
+      const enemy=aiColor==='w'?'b':'w';
+      const value=PIECE_VAL[piece.t]||1;
+      const attackers=boardAttackers(ccBoard,mv.dr,mv.dc,enemy);
+      const defenders=boardAttackers(ccBoard,mv.dr,mv.dc,aiColor);
+      if(attackers>defenders){
+        s-=(attackers-defenders)*value*(level>=7?7:4.5);
+      } else if(attackers>0){
+        s-=value*0.45;
+      }
+      const enemyKing=ccFindKing(enemy);
+      if(enemyKing&&boardAttackers(ccBoard,enemyKing.r,enemyKing.c,aiColor)>0) s+=level>=7?5:2;
+    } finally{
+      ccBoard=liveBoard;ccCastle=liveCastle;ccEnPassant=liveEp;
     }
-    // small randomness so games vary
-    s += Math.random() * (level<=4 ? 2 : 0.5);
+    // Lower levels vary among reasonable choices; expert levels stay tactical.
+    s += Math.random() * (level<=4 ? 1.4 : level>=8 ? 0.08 : 0.35);
     return s;
   }
   function ccAiPlay(){
     if(!ccRunning || ccGameOver || ccPromoting) return;
     const aiColor = classicPlayerColor==='w' ? 'b' : 'w';
     if(ccTurn !== aiColor) return;
+    const boardRef=ccBoard, turn=ccTurn;
     const level = window.aiLevel ? window.aiLevel('enemy') : 5;
     document.getElementById('classicMsg').textContent = window.translateMsg('🤖 AI thinking...');
-    // 3–6s think time so the user can read and follow what's happening
-    const thinkMs = 3000 + Math.floor(Math.random()*3000);
-    setTimeout(()=>{
-      if(!ccRunning || ccGameOver) return;
-      const moves = ccGenAllLegal(aiColor);
-      if(!moves.length) return; // status function will handle stalemate/checkmate
-      const scored = moves.map(m=>({ mv:m, score: ccScoreMove(m, aiColor, level) }));
-      scored.sort((a,b)=>b.score - a.score);
-      const k = level>=8 ? 1 : (level>=5 ? 2 : (level>=3 ? 4 : 6));
-      const pick = scored[Math.floor(Math.random() * Math.min(k, scored.length))].mv;
-      // visual feedback — highlight the AI's chosen piece briefly before moving
-      ccSel = { r:pick.sr, c:pick.sc };
-      ccValMoves = ccLegal(pick.sr, pick.sc);
-      setTimeout(()=>{
-        if(!ccRunning || ccGameOver) return;
-        ccDoMove(pick.sr, pick.sc, pick.dr, pick.dc, pick.mv);
-        // promotion auto-pick: queen
-        if(ccPromoting){ ccPromote('Q'); }
-      }, 380);
-    }, thinkMs);
+    const moves=ccGenAllLegal(aiColor);
+    if(!moves.length) return;
+    const scored=moves.map(m=>({mv:m,score:ccScoreMove(m,aiColor,level)}));
+    scored.sort((a,b)=>b.score-a.score);
+    const k=level>=8?1:(level>=5?2:4);
+    const pick=scored[Math.floor(Math.random()*Math.min(k,scored.length))].mv;
+    const thinkMs=botThinkingTime(level,moves.length,'classic');
+    scheduleBotAction('classic-ai',thinkMs,
+      ()=>ccRunning&&!ccGameOver&&!ccPromoting&&ccBoard===boardRef&&ccTurn===turn,
+      ()=>{
+        const legal=ccLegal(pick.sr,pick.sc).find(m=>m.r===pick.dr&&m.c===pick.dc&&m.castle===pick.mv.castle&&!!m.ep===!!pick.mv.ep);
+        if(!legal) return;
+        ccSel={r:pick.sr,c:pick.sc};
+        ccValMoves=ccLegal(pick.sr,pick.sc);
+        scheduleBotAction('classic-ai-move',300,
+          ()=>ccRunning&&!ccGameOver&&ccBoard===boardRef&&ccTurn===turn,
+          ()=>{
+            const stillLegal=ccLegal(pick.sr,pick.sc).find(m=>m.r===pick.dr&&m.c===pick.dc&&m.castle===pick.mv.castle&&!!m.ep===!!pick.mv.ep);
+            if(!stillLegal){ccSel=null;ccValMoves=[];return;}
+            ccDoMove(pick.sr,pick.sc,pick.dr,pick.dc,stillLegal);
+            if(ccPromoting) ccPromote('Q');
+          });
+      });
   }
   // Hook AI in by wrapping ccEndMove (use flag so we don't double-hook)
   if(!window._ccAiHooked && typeof ccEndMove === 'function'){
@@ -7036,7 +7218,8 @@ function drawThumbQOC(){
     if(p.c !== classicPlayerColor) return false;
     if(!window.ccPickedTypes) return true; // 1v1 / unrestricted → own everything of your color
     if(window.ccPickedTypes.has(p.t)) return true;
-    if(p.t === 'P' && window.ccPickedFiles && window.ccPickedFiles.has(c)) return true;
+    const pawnFile=Number.isInteger(p.ownerFile)?p.ownerFile:c;
+    if((p.t==='P'||p.ownerType==='P')&&window.ccPickedFiles&&window.ccPickedFiles.has(pawnFile)) return true;
     return false;
   };
   function ccPlayerHasMove(){
@@ -7056,24 +7239,32 @@ function drawThumbQOC(){
       return !window.ccPlayerOwns(p, m.sc);
     });
     if(!moves.length) return;
+    const boardRef=ccBoard, turn=ccTurn;
     const level = window.aiLevel ? window.aiLevel('ally') : 5;
     const msgEl = document.getElementById('classicMsg');
     if(msgEl) msgEl.textContent = window.translateMsg('🤝 Teammate AI thinking...');
-    const thinkMs = 1400 + Math.floor(Math.random()*900);
-    setTimeout(()=>{
-      if(!ccRunning || ccGameOver) return;
-      const scored = moves.map(m=>({ mv:m, score: ccScoreMove(m, classicPlayerColor, level) }));
-      scored.sort((a,b)=>b.score - a.score);
-      const k = level>=8 ? 1 : (level>=5 ? 2 : 4);
-      const pick = scored[Math.floor(Math.random() * Math.min(k, scored.length))].mv;
-      ccSel = { r:pick.sr, c:pick.sc };
-      ccValMoves = ccLegal(pick.sr, pick.sc);
-      setTimeout(()=>{
-        if(!ccRunning || ccGameOver) return;
-        ccDoMove(pick.sr, pick.sc, pick.dr, pick.dc, pick.mv);
-        if(ccPromoting){ ccPromote('Q'); }
-      }, 380);
-    }, thinkMs);
+    const scored=moves.map(m=>({mv:m,score:ccScoreMove(m,classicPlayerColor,level)}));
+    scored.sort((a,b)=>b.score-a.score);
+    const k=level>=8?1:(level>=5?2:4);
+    const pick=scored[Math.floor(Math.random()*Math.min(k,scored.length))].mv;
+    const thinkMs=botThinkingTime(level,moves.length,'classic');
+    scheduleBotAction('classic-ally',thinkMs,
+      ()=>ccRunning&&!ccGameOver&&!ccPromoting&&ccBoard===boardRef&&ccTurn===turn,
+      ()=>{
+        const piece=ccBoard[pick.sr][pick.sc];
+        const legal=ccLegal(pick.sr,pick.sc).find(m=>m.r===pick.dr&&m.c===pick.dc&&m.castle===pick.mv.castle&&!!m.ep===!!pick.mv.ep);
+        if(!piece||window.ccPlayerOwns(piece,pick.sc)||!legal) return;
+        ccSel={r:pick.sr,c:pick.sc};
+        ccValMoves=ccLegal(pick.sr,pick.sc);
+        scheduleBotAction('classic-ally-move',300,
+          ()=>ccRunning&&!ccGameOver&&ccBoard===boardRef&&ccTurn===turn,
+          ()=>{
+            const stillLegal=ccLegal(pick.sr,pick.sc).find(m=>m.r===pick.dr&&m.c===pick.dc&&m.castle===pick.mv.castle&&!!m.ep===!!pick.mv.ep);
+            if(!stillLegal){ccSel=null;ccValMoves=[];return;}
+            ccDoMove(pick.sr,pick.sc,pick.dr,pick.dc,stillLegal);
+            if(ccPromoting) ccPromote('Q');
+          });
+      });
   }
 
   // ── AI FOR GTS (Grind The Safe) — same shape as Classic ──
@@ -7092,51 +7283,67 @@ function drawThumbQOC(){
   function gtsScoreMove(mv, aiColor, level){
     let s = 0;
     const target = gtsBoard[mv.dr] && gtsBoard[mv.dr][mv.dc];
-    // GTS primary goal: hit the enemy safe to drain its HP — this is ALWAYS top priority
-    if(target && target.t==='SAFE' && target.c!==aiColor){
-      s += 80; // highest priority move in GTS
-      // bonus if the safe is at low HP (nearly destroyed)
-      const safeHp = aiColor==='b' ? gtsHpW : gtsHpB;
-      s += (4-safeHp) * 15; // more urgent the closer to winning
-    } else if(target && target.c!==aiColor) {
-      s += (PIECE_VAL[target.t]||0) * 6;
+    const safeIsEnemy=target&&target.t==='SAFE'&&target.c!==aiColor;
+    if(safeIsEnemy){
+      const shield=target.c==='w'?gtsShieldW:gtsShieldB;
+      const hp=target.c==='w'?gtsHpW:gtsHpB;
+      // A shielded safe takes no damage: do not throw away a useful turn on it.
+      s+=shield>0?-42:(hp<=1?95:24+(4-hp)*7);
+    } else if(target&&target.c!==aiColor){
+      s+=(PIECE_VAL[target.t]||0)*5;
     }
-    // advance toward enemy safe
+    // Advance toward the enemy safe, but do not value a direct hit above material safety.
     const enemySafeRow = aiColor==='b' ? 7 : 0;
-    s += (1 - Math.abs(mv.dr - enemySafeRow) / 7) * 0.8;
-    // center control still useful
-    if(mv.dr>=3 && mv.dr<=4 && mv.dc>=3 && mv.dc<=4) s += 0.6;
-    // promotion bonus
-    if(mv.piece==='P' && (mv.dr===0||mv.dr===7)) s += 6;
-    // consequence check at higher levels
-    if(level >= 4){
-      const movePiece = gtsBoard[mv.sr][mv.sc];
-      if(movePiece){
-        const isSafeHit = target && target.t==='SAFE';
-        const saved = isSafeHit ? null : target;
-        if(!isSafeHit){
-          gtsBoard[mv.dr][mv.dc] = movePiece;
-          gtsBoard[mv.sr][mv.sc] = null;
+    s+=(1-Math.abs(mv.dr-enemySafeRow)/7)*0.7;
+    if(mv.dr>=3&&mv.dr<=4&&mv.dc>=3&&mv.dc<=4) s+=0.45;
+    if(mv.piece==='P'&&(mv.dr===0||mv.dr===7)) s+=22;
+
+    const liveBoard=gtsBoard;
+    try{
+      gtsBoard=liveBoard.map(row=>row.map(p=>p?{...p}:null));
+      const piece=gtsBoard[mv.sr][mv.sc];
+      let finalR=mv.dr,finalC=mv.dc;
+      if(safeIsEnemy){
+        const dr=mv.dr-mv.sr,dc=mv.dc-mv.sc,mag=Math.max(Math.abs(dr),Math.abs(dc));
+        const stepR=Math.round(dr/mag),stepC=Math.round(dc/mag);
+        finalR=mv.dr-stepR;finalC=mv.dc-stepC;
+        if(!ccIn(finalR,finalC)||gtsBoard[finalR][finalC]&&!(finalR===mv.sr&&finalC===mv.sc)){
+          finalR=mv.sr;finalC=mv.sc;
         }
-        const enemy = aiColor==='w'?'b':'w';
-        let worstLoss = 0;
-        for(let r=0;r<8 && worstLoss<10;r++) for(let c=0;c<8 && worstLoss<10;c++){
-          const p2 = gtsBoard[r][c]; if(!p2 || p2.c!==enemy || p2.t==='SAFE') continue;
-          const ms2 = gtsGetMoves(r,c);
-          for(const m2 of ms2){
-            if(m2.r===mv.dr && m2.c===mv.dc){
-              worstLoss = Math.max(worstLoss, PIECE_VAL[movePiece.t]||0);
-            }
-          }
-        }
-        if(!isSafeHit){
-          gtsBoard[mv.sr][mv.sc] = movePiece;
-          gtsBoard[mv.dr][mv.dc] = saved;
-        }
-        s -= worstLoss * (level>=7 ? 7 : 4);
+        gtsBoard[mv.sr][mv.sc]=null;
+        gtsBoard[finalR][finalC]=piece;
+      } else {
+        if(mv.mv.ep) gtsBoard[mv.sr][mv.dc]=null;
+        gtsBoard[mv.dr][mv.dc]=piece;gtsBoard[mv.sr][mv.sc]=null;
+        if(piece.t==='P'&&(mv.dr===0||mv.dr===7)) piece.t='Q';
       }
+      const enemy=aiColor==='w'?'b':'w';
+      const pieceValue=PIECE_VAL[piece.t]||1;
+      const attackers=boardAttackers(gtsBoard,finalR,finalC,enemy);
+      const defenders=boardAttackers(gtsBoard,finalR,finalC,aiColor);
+      if(attackers>defenders) s-=(attackers-defenders)*pieceValue*(level>=7?7:4.5);
+      else if(attackers>0) s-=pieceValue*0.4;
+
+      // Check whether the opponent can hit our safe immediately after this move.
+      let enemySafeHit=false;
+      const ownShieldAfterMove=Math.max(0,(aiColor==='w'?gtsShieldW:gtsShieldB)-1);
+      for(let r=0;r<8&&!enemySafeHit;r++) for(let c=0;c<8&&!enemySafeHit;c++){
+        const other=gtsBoard[r][c];
+        if(!other||other.c!==enemy||other.t==='SAFE') continue;
+        if(gtsGetMoves(r,c).some(reply=>{
+          const hit=gtsBoard[reply.r]&&gtsBoard[reply.r][reply.c];
+          return reply.safe&&hit&&hit.t==='SAFE'&&hit.c===aiColor&&
+            ownShieldAfterMove===0;
+        })) enemySafeHit=true;
+      }
+      if(enemySafeHit){
+        const ownHp=aiColor==='w'?gtsHpW:gtsHpB;
+        s-=ownHp<=1?120:36;
+      }
+    } finally{
+      gtsBoard=liveBoard;
     }
-    s += Math.random() * (level<=4 ? 2 : 0.4);
+    s+=Math.random()*(level<=4?1.2:level>=8?0.08:0.3);
     return s;
   }
   function gtsAiPlay(){
@@ -7145,26 +7352,33 @@ function drawThumbQOC(){
     const myCol = window.gtsPlayerColor || 'w';
     const aiColor = myCol === 'w' ? 'b' : 'w';
     if(gtsTurn !== aiColor) return;
+    const boardRef=gtsBoard,turn=gtsTurn;
     const level = window.aiLevel ? window.aiLevel('enemy') : 5;
     const msg = document.getElementById('gtsMsg');
     if(msg) msg.textContent = window.translateMsg('🤖 AI thinking...');
-    const thinkMs = 3000 + Math.floor(Math.random()*3000);
-    setTimeout(()=>{
-      if(!gtsRunning || gtsGameOver) return;
-      const moves = gtsGenAllForColor(aiColor);
-      if(!moves.length) return;
-      const scored = moves.map(m=>({ mv:m, score: gtsScoreMove(m, aiColor, level) }));
-      scored.sort((a,b)=>b.score - a.score);
-      const k = level>=8 ? 1 : (level>=5 ? 2 : (level>=3 ? 4 : 6));
-      const pick = scored[Math.floor(Math.random() * Math.min(k, scored.length))].mv;
-      gtsSel = { r:pick.sr, c:pick.sc };
-      gtsValMoves = gtsGetMoves(pick.sr, pick.sc);
-      setTimeout(()=>{
-        if(!gtsRunning || gtsGameOver) return;
-        gtsDoMove(pick.sr, pick.sc, pick.dr, pick.dc, pick.mv);
-        if(gtsPromoting){ gtsPromote('Q'); }
-      }, 380);
-    }, thinkMs);
+    const moves=gtsGenAllForColor(aiColor);
+    if(!moves.length) return;
+    const scored=moves.map(m=>({mv:m,score:gtsScoreMove(m,aiColor,level)}));
+    scored.sort((a,b)=>b.score-a.score);
+    const k=level>=8?1:(level>=5?2:4);
+    const pick=scored[Math.floor(Math.random()*Math.min(k,scored.length))].mv;
+    const thinkMs=botThinkingTime(level,moves.length,'gts');
+    scheduleBotAction('gts-ai',thinkMs,
+      ()=>gtsRunning&&!gtsGameOver&&!gtsPromoting&&gtsBoard===boardRef&&gtsTurn===turn,
+      ()=>{
+        const legal=gtsGetMoves(pick.sr,pick.sc).find(m=>m.r===pick.dr&&m.c===pick.dc&&!!m.safe===!!pick.mv.safe&&!!m.ep===!!pick.mv.ep);
+        if(!legal) return;
+        gtsSel={r:pick.sr,c:pick.sc};
+        gtsValMoves=gtsGetMoves(pick.sr,pick.sc);
+        scheduleBotAction('gts-ai-move',300,
+          ()=>gtsRunning&&!gtsGameOver&&gtsBoard===boardRef&&gtsTurn===turn,
+          ()=>{
+            const stillLegal=gtsGetMoves(pick.sr,pick.sc).find(m=>m.r===pick.dr&&m.c===pick.dc&&!!m.safe===!!pick.mv.safe&&!!m.ep===!!pick.mv.ep);
+            if(!stillLegal){gtsSel=null;gtsValMoves=[];return;}
+            gtsDoMove(pick.sr,pick.sc,pick.dr,pick.dc,stillLegal);
+            if(gtsPromoting) gtsPromote('Q');
+          });
+      });
   }
 
   // ── v0.06 — OWNERSHIP HELPERS + TEAMMATE AI (GTS) ──
@@ -7175,7 +7389,8 @@ function drawThumbQOC(){
     if(p.t === 'SAFE') return false;
     if(!window.gtsPickedTypes) return true;
     if(window.gtsPickedTypes.has(p.t)) return true;
-    if(p.t === 'P' && window.gtsPickedFiles && window.gtsPickedFiles.has(c)) return true;
+    const pawnFile=Number.isInteger(p.ownerFile)?p.ownerFile:c;
+    if((p.t==='P'||p.ownerType==='P')&&window.gtsPickedFiles&&window.gtsPickedFiles.has(pawnFile)) return true;
     return false;
   };
   function gtsPlayerHasMove(){
@@ -7196,24 +7411,32 @@ function drawThumbQOC(){
       return !window.gtsPlayerOwns(p, m.sc);
     });
     if(!moves.length) return;
+    const boardRef=gtsBoard,turn=gtsTurn;
     const level = window.aiLevel ? window.aiLevel('ally') : 5;
     const msg = document.getElementById('gtsMsg');
     if(msg) msg.textContent = window.translateMsg('🤝 Teammate AI thinking...');
-    const thinkMs = 1400 + Math.floor(Math.random()*900);
-    setTimeout(()=>{
-      if(!gtsRunning || gtsGameOver) return;
-      const scored = moves.map(m=>({ mv:m, score: gtsScoreMove(m, myCol, level) }));
-      scored.sort((a,b)=>b.score - a.score);
-      const k = level>=8 ? 1 : (level>=5 ? 2 : 4);
-      const pick = scored[Math.floor(Math.random() * Math.min(k, scored.length))].mv;
-      gtsSel = { r:pick.sr, c:pick.sc };
-      gtsValMoves = gtsGetMoves(pick.sr, pick.sc);
-      setTimeout(()=>{
-        if(!gtsRunning || gtsGameOver) return;
-        gtsDoMove(pick.sr, pick.sc, pick.dr, pick.dc, pick.mv);
-        if(gtsPromoting){ gtsPromote('Q'); }
-      }, 380);
-    }, thinkMs);
+    const scored=moves.map(m=>({mv:m,score:gtsScoreMove(m,myCol,level)}));
+    scored.sort((a,b)=>b.score-a.score);
+    const k=level>=8?1:(level>=5?2:4);
+    const pick=scored[Math.floor(Math.random()*Math.min(k,scored.length))].mv;
+    const thinkMs=botThinkingTime(level,moves.length,'gts');
+    scheduleBotAction('gts-ally',thinkMs,
+      ()=>gtsRunning&&!gtsGameOver&&!gtsPromoting&&gtsBoard===boardRef&&gtsTurn===turn,
+      ()=>{
+        const piece=gtsBoard[pick.sr][pick.sc];
+        const legal=gtsGetMoves(pick.sr,pick.sc).find(m=>m.r===pick.dr&&m.c===pick.dc&&!!m.safe===!!pick.mv.safe&&!!m.ep===!!pick.mv.ep);
+        if(!piece||window.gtsPlayerOwns(piece,pick.sc)||!legal) return;
+        gtsSel={r:pick.sr,c:pick.sc};
+        gtsValMoves=gtsGetMoves(pick.sr,pick.sc);
+        scheduleBotAction('gts-ally-move',300,
+          ()=>gtsRunning&&!gtsGameOver&&gtsBoard===boardRef&&gtsTurn===turn,
+          ()=>{
+            const stillLegal=gtsGetMoves(pick.sr,pick.sc).find(m=>m.r===pick.dr&&m.c===pick.dc&&!!m.safe===!!pick.mv.safe&&!!m.ep===!!pick.mv.ep);
+            if(!stillLegal){gtsSel=null;gtsValMoves=[];return;}
+            gtsDoMove(pick.sr,pick.sc,pick.dr,pick.dc,stillLegal);
+            if(gtsPromoting) gtsPromote('Q');
+          });
+      });
   }
 
   // Hook AI in by wrapping gtsEndMove
@@ -7256,10 +7479,16 @@ function drawThumbQOC(){
   function qocPlayerHasMove(){
     const my = window.qocPlayerColor || 'w';
     if(qocTurn !== my) return false;
+    if(qocMustChain){
+      const forced=qocBoard[qocMustChain.r]&&qocBoard[qocMustChain.r][qocMustChain.c];
+      return !!forced&&window.qocPlayerOwns(forced);
+    }
+    const mustCapture=qocAnyCaptures(my);
     for(let r=0;r<8;r++) for(let c=0;c<8;c++){
       const p = qocBoard[r][c];
       if(!p || !window.qocPlayerOwns(p)) continue;
-      if(qocGetMoves(r,c).length > 0) return true;
+      const moves=qocGetMoves(r,c);
+      if(moves.some(m=>!mustCapture||m.atk)) return true;
     }
     return false;
   }
@@ -7267,36 +7496,35 @@ function drawThumbQOC(){
     if(!qocRunning || qocOver) return;
     const my = window.qocPlayerColor || 'w';
     if(qocTurn !== my) return;
-    // Build all moves for player color but filter to non-owned (teammate slot>0)
-    const moves = [];
-    for(let r=0;r<8;r++) for(let c=0;c<8;c++){
-      const p = qocBoard[r][c];
-      if(!p || p.c !== my) continue;
-      if(window.qocPlayerOwns(p)) continue; // skip player's own pieces
-      const ms = qocGetMoves(r,c);
-      for(const m of ms) moves.push({fr:r, fc:c, m:m});
+    const boardRef=qocBoard,turn=qocTurn;
+    let moves=[];
+    if(qocMustChain){
+      const {r,c}=qocMustChain,p=qocBoard[r]&&qocBoard[r][c];
+      if(!p||p.c!==my||window.qocPlayerOwns(p)) return;
+      moves=qocGetMoves(r,c).filter(m=>m.atk).map(m=>({fr:r,fc:c,m}));
+    } else {
+      moves=qocCollectMoves(my,'teammate');
+      if(qocAnyCaptures(my)) moves=moves.filter(x=>x.m.atk);
     }
     if(!moves.length) return;
-    // Mandatory captures rule respected globally
-    const mustCap = qocAnyCaptures(my);
-    const filtered = mustCap ? moves.filter(x=>x.m.atk) : moves;
-    const finalMoves = filtered.length ? filtered : moves;
     const level = window.aiLevel ? window.aiLevel('ally') : 5;
     const buff = document.getElementById('qocBuff');
     if(buff) buff.textContent = window.translateMsg('🤝 Teammate thinking...');
-    const thinkMs = 1200 + Math.floor(Math.random()*800);
-    setTimeout(()=>{
-      if(!qocRunning || qocOver) return;
-      // Prefer captures > advances
-      finalMoves.sort((a,b)=>{
-        const sa = (a.m.atk?10:0) + Math.random()*0.5;
-        const sb = (b.m.atk?10:0) + Math.random()*0.5;
-        return sb - sa;
+    const scored=moves.map(record=>({record,score:qocScoreMove(record,my,level)})).sort((a,b)=>b.score-a.score);
+    const k=level>=8?1:(level>=5?2:4);
+    const pick=scored[Math.floor(Math.random()*Math.min(k,scored.length))].record;
+    const thinkMs=botThinkingTime(level,moves.length,'qoc');
+    scheduleBotAction('qoc-ally',thinkMs,
+      ()=>qocRunning&&!qocOver&&qocBoard===boardRef&&qocTurn===turn,
+      ()=>{
+        const piece=qocBoard[pick.fr][pick.fc];
+        if(!piece||window.qocPlayerOwns(piece)) return;
+        const legal=qocGetMoves(pick.fr,pick.fc).find(m=>m.r===pick.m.r&&m.c===pick.m.c&&!!m.atk===!!pick.m.atk&&
+          (!m.cap&&!pick.m.cap||m.cap&&pick.m.cap&&m.cap.r===pick.m.cap.r&&m.cap.c===pick.m.cap.c));
+        if(!legal) return;
+        qocDoMove(pick.fr,pick.fc,legal.r,legal.c,legal);
+        if(qocMustChain&&qocTurn===my) qocTeammateAiPlay();
       });
-      const pick = finalMoves[0];
-      qocDoMove(pick.fr, pick.fc, pick.m.r, pick.m.c, pick.m);
-      if(qocMustChain && qocTurn === my) setTimeout(qocTeammateAiPlay, 500);
-    }, thinkMs);
   }
   // Hook QOC end-of-move detection (qocAiTurn already exists; we observe via wrapping qocDoMove indirectly).
   // Cleanest hook: poll after each render; instead, wrap qocDoMove to re-check after enemy AI finished.
@@ -7832,54 +8060,50 @@ function drawThumbQOC(){
       try{
         const _teamMode = window.currentMode==='2v2'||window.currentMode==='4v4';
         // Auto-move only applies in team modes (prevents random moves in 1v1)
-        if(!_teamMode){ _resetTimer(); return; }
+        if(!_teamMode||currentEvent==='lps'){ _resetTimer(); return; }
         // Classic chess — use correct variable names ccRunning/ccTurn (NOT classicRunning/classicTurn)
         if(typeof ccRunning!=='undefined' && ccRunning && typeof ccTurn!=='undefined'){
           const pc = typeof classicPlayerColor!=='undefined' ? classicPlayerColor : 'w';
-          if(!_teamMode && ccTurn !== pc){ _resetTimer(); return; }
+          if(ccTurn!==pc){ _resetTimer(); return; }
           const mvs = [];
           for(let r=0;r<8;r++) for(let c=0;c<8;c++){
-            const p = ccBoard[r][c]; if(!p||p.c!==ccTurn) continue;
-            try{ ccLegal(r,c).forEach(m=>mvs.push({fr:r,fc:c,tr:m.r,tc:m.c})); }catch(e){}
+            const p = ccBoard[r][c]; if(!p||p.c!==pc||!window.ccPlayerOwns(p,c)) continue;
+            try{ ccLegal(r,c).forEach(m=>mvs.push({fr:r,fc:c,tr:m.r,tc:m.c,mv:m})); }catch(e){}
           }
-          if(mvs.length){ const mv=mvs[Math.floor(Math.random()*mvs.length)]; try{ ccDoMove(mv.fr,mv.fc,mv.tr,mv.tc); }catch(e){} }
+          if(mvs.length){
+            const move=mvs[Math.floor(Math.random()*mvs.length)];
+            try{ccDoMove(move.fr,move.fc,move.tr,move.tc,move.mv);if(ccPromoting)ccPromote('Q');}catch(e){}
+          }
           _resetTimer(); return;
         }
         // GTS
         if(typeof gtsRunning!=='undefined' && gtsRunning && typeof gtsTurn!=='undefined'){
           const pc = typeof gtsPlayerColor!=='undefined' ? gtsPlayerColor : 'w';
-          if(!_teamMode && gtsTurn !== pc){ _resetTimer(); return; }
+          if(gtsTurn!==pc){ _resetTimer(); return; }
           const mvs = [];
           for(let r=0;r<8;r++) for(let c=0;c<8;c++){
-            const p = gtsBoard[r][c]; if(!p||p.c!==gtsTurn) continue;
-            try{ gtsGetMoves(r,c).forEach(m=>mvs.push({fr:r,fc:c,tr:m.r,tc:m.c})); }catch(e){}
+            const p = gtsBoard[r][c]; if(!p||p.c!==pc||!window.gtsPlayerOwns(p,c)) continue;
+            try{ gtsGetMoves(r,c).forEach(m=>mvs.push({fr:r,fc:c,tr:m.r,tc:m.c,mv:m})); }catch(e){}
           }
-          if(mvs.length){ const mv=mvs[Math.floor(Math.random()*mvs.length)]; try{ gtsDoMove(mv.fr,mv.fc,mv.tr,mv.tc); }catch(e){} }
+          if(mvs.length){
+            const move=mvs[Math.floor(Math.random()*mvs.length)];
+            try{gtsDoMove(move.fr,move.fc,move.tr,move.tc,move.mv);if(gtsPromoting)gtsPromote('Q');}catch(e){}
+          }
           _resetTimer(); return;
         }
         // QOC — pick random valid move for player
         if(typeof qocRunning!=='undefined' && qocRunning && !qocOver){
           const pc = typeof qocPlayerColor!=='undefined' ? qocPlayerColor : 'w';
-          if(!_teamMode && qocTurn !== pc){ _resetTimer(); return; }
+          if(qocTurn!==pc){ _resetTimer(); return; }
           const mvs = [];
           for(let r=0;r<8;r++) for(let c=0;c<8;c++){
-            const p = qocBoard[r][c]; if(!p||p.c!==pc) continue;
+            const p = qocBoard[r][c]; if(!p||p.c!==pc||!window.qocPlayerOwns(p)) continue;
+            if(qocMustChain&&(qocMustChain.r!==r||qocMustChain.c!==c)) continue;
             try{ qocGetMoves(r,c).forEach(m=>mvs.push({fr:r,fc:c,m})); }catch(e){}
           }
-          const caps = mvs.filter(x=>x.m.atk);
-          const pool = caps.length ? caps : mvs;
-          if(pool.length){ const pk=pool[Math.floor(Math.random()*pool.length)]; try{ qocDoMove(pk.fr,pk.fc,pk.m.r,pk.m.c,pk.m); }catch(e){} }
-          _resetTimer(); return;
-        }
-        // LPS — make an AI-style move for player 0 if it's their turn
-        if(typeof lpsRunning!=='undefined' && lpsRunning && typeof lpsTurn!=='undefined' && lpsTurn===0){
-          try{
-            const myPieces=[];
-            for(let y=0;y<8;y++) for(let x=0;x<8;x++){ const p=lpsBoard[y][x]; if(p&&p.player===0) myPieces.push({x,y,p}); }
-            const allMvs=[];
-            myPieces.forEach(({x,y})=>{ try{ lpsGetMoves(x,y).forEach(m=>allMvs.push({fx:x,fy:y,tx:m.x,ty:m.y})); }catch(e){} });
-            if(allMvs.length){ const mv=allMvs[Math.floor(Math.random()*allMvs.length)]; try{ lpsDoMove(mv.fx,mv.fy,mv.tx,mv.ty); }catch(e){} }
-          }catch(e){}
+          const mustCap=!!qocMustChain||qocAnyCaptures(pc);
+          const pool=mustCap?mvs.filter(x=>x.m.atk):mvs;
+          if(pool.length){ const pk=pool[Math.floor(Math.random()*pool.length)]; try{qocDoMove(pk.fr,pk.fc,pk.m.r,pk.m.c,pk.m);}catch(e){} }
           _resetTimer(); return;
         }
       }catch(e){}
