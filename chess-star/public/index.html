@@ -9134,7 +9134,13 @@ window.refreshFriends=async function(){
   window.profile = profile; // other patch layers read window.profile
 
   function readCode(){
-    try{ const c=(localStorage.getItem(CODE_KEY)||'').trim().toUpperCase(); return c||null; }catch(e){ return null; }
+    try{
+      // The game's own myCode is the authority: switch handlers (Manage Accounts, login,
+      // socket auth) update it before any async response lands. CODE_KEY can lag behind.
+      const live = (typeof myCode!=='undefined' && myCode) ? String(myCode).trim().toUpperCase() : '';
+      if(live) return live;
+      const c=(localStorage.getItem(CODE_KEY)||'').trim().toUpperCase(); return c||null;
+    }catch(e){ return null; }
   }
   function readProg(code){
     if(!code) return null;
@@ -9220,9 +9226,12 @@ window.refreshFriends=async function(){
   function applyAccount(data){
     if(!data) return;
     const code = ((data.code||'')||readCode()||'').toUpperCase() || null;
-    // A response that belongs to a previous account must not overwrite the active one
+    // A response that belongs to a previous account must not overwrite the active one.
+    // Switch handlers persist the target code before calling in, so that code is also valid.
     const current = readCode();
-    if(code && current && code!==current) return;
+    let persisted = null;
+    try{ persisted = (localStorage.getItem(CODE_KEY)||'').trim().toUpperCase() || null; }catch(e){}
+    if(code && current && code!==current && code!==persisted) return;
     const switching = !!code && appliedCode!==code;
     if(switching) persist(); // store the outgoing account's progress first
 
@@ -9379,8 +9388,11 @@ window.refreshFriends=async function(){
   const _origConfirmAdd = window.maConfirmAdd;
   if(_origConfirmAdd){
     window.maConfirmAdd = async function(){
+      const inp = document.getElementById('maCodeInp');
+      const typed = inp && typeof inp.value==='string' ? inp.value.replace(/^#+/,'').trim().toUpperCase() : '';
       await _origConfirmAdd.apply(this, arguments);
-      const code = readCode();
+      // maCancelAdd() clears the input, so the typed code is read before the await
+      const code = (typed.length>=12 && typed.length<=13) ? typed : readCode();
       if(code) applyAccount({ code });
     };
   }
