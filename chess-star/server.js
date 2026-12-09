@@ -1,4 +1,5 @@
 const path = require("path");
+const crypto = require("crypto");
 const express = require("express");
 const http  = require("http");
 const { Server: IOServer } = require("socket.io");
@@ -52,9 +53,38 @@ function newAccount(code, name, color) {
   };
 }
 
-function publicView(a) {
+// Public ids are derived from the login code with a salt: they identify an account
+// in lists and lobbies without ever exposing the code itself.
+const PID_SALT = process.env.PID_SALT || "chessstar-public-id";
+function pidFor(code) {
+  return crypto.createHash("sha256").update(PID_SALT + ":" + String(code || "")).digest("hex").slice(0, 12);
+}
+const pidIndex = new Map(); // pid -> code
+async function ensurePidIndex() {
+  if (pidIndex.size) return;
+  const all = await storage.all();
+  for (const a of all) pidIndex.set(pidFor(a.code), a.code);
+}
+async function resolveCode(raw) {
+  const v = typeof raw === "string" ? raw.replace(/^#+/, "").trim() : "";
+  if (!v) return "";
+  if (/^[0-9a-f]{12}$/i.test(v)) {
+    await ensurePidIndex();
+    let hit = pidIndex.get(v.toLowerCase());
+    if (!hit) {
+      // The account may have been created after the index was built.
+      pidIndex.clear();
+      await ensurePidIndex();
+      hit = pidIndex.get(v.toLowerCase());
+    }
+    if (hit) return hit;
+  }
+  return normalizeCode(v);
+}
+
+function publicView(a, meCode) {
   return {
-    code: a.code,
+    pid: pidFor(a.code),
     name: a.name,
     color: a.color,
     icon: a.icon || "",
@@ -63,6 +93,7 @@ function publicView(a) {
     best_streak: a.best_streak || 0,
     trophies: a.trophies || 0,
     online: a.lastSeen >= Date.now() - 90_000,
+    isMe: !!meCode && a.code === meCode,
   };
 }
 
@@ -76,6 +107,7 @@ function createMemStorage() {
     async get(code) { return accounts.get(code) || null; },
     async exists(code) { return accounts.has(code); },
     async save(a) { accounts.set(a.code, a); },
+    async all() { return [...accounts.values()]; },
     async search(q, limit) {
       const out = [], needle = q.toLowerCase();
       for (const a of accounts.values()) {
@@ -234,6 +266,10 @@ function createPgStorage(databaseUrl) {
       );
       return r.rows.map(rowToAccount);
     },
+    async all() {
+      const r = await pool.query("SELECT * FROM chess_accounts");
+      return r.rows.map(rowToAccount);
+    },
     async getMany(codes) {
       if (!codes.length) return [];
       const r = await pool.query("SELECT * FROM chess_accounts WHERE code = ANY($1)", [codes]);
@@ -323,7 +359,7 @@ app.post("/api/account/login", async (req, res, next) => {
       await storage.save(a);
     }
     await touch(a);
-    res.json({ code: a.code, name: a.name, color: a.color, icon: a.icon||"", wins: a.wins, streak: a.streak||0, best_streak: a.best_streak||0, trophies: a.trophies||0 });
+    res.json({ code: a.code, pid: pidFor(a.code), name: a.name, color: a.color, icon: a.icon||"", wins: a.wins, streak: a.streak||0, best_streak: a.best_streak||0, trophies: a.trophies||0 });
   } catch (e) { next(e); }
 });
 
@@ -333,7 +369,7 @@ app.get("/api/account/me", async (req, res, next) => {
     const a = await storage.get(code);
     if (!a) return res.status(404).json({ error: "Not found" });
     await touch(a);
-    res.json({ code: a.code, name: a.name, color: a.color, icon: a.icon||"", wins: a.wins, streak: a.streak||0, best_streak: a.best_streak||0, trophies: a.trophies||0 });
+    res.json({ code: a.code, pid: pidFor(a.code), name: a.name, color: a.color, icon: a.icon||"", wins: a.wins, streak: a.streak||0, best_streak: a.best_streak||0, trophies: a.trophies||0 });
   } catch (e) { next(e); }
 });
 
@@ -342,7 +378,7 @@ app.get("/api/account/search", async (req, res, next) => {
     const q = typeof req.query.q === "string" ? req.query.q.toLowerCase().trim() : "";
     if (!q) return res.json({ players: [] });
     const out = await storage.search(q, 25);
-    res.json({ players: out.map(publicView) });
+    res.json({ players: out.map((a) => publicView(a, null)) });
   } catch (e) { next(e); }
 });
 
@@ -352,9 +388,9 @@ app.get("/api/account/friends", async (req, res, next) => {
     const me = await storage.get(code);
     if (!me) return res.json({ friends: [], requests: [], online: [] });
     await touch(me);
-    const friends = (await storage.getMany(Array.from(me.friends))).map(publicView);
-    const requests = (await storage.getMany(Array.from(me.requests))).map(publicView);
-    const online = (await storage.listOnline(me.code, Date.now() - 90_000, 50)).map(publicView);
+    const friends = (await storage.getMany(Array.from(me.friends))).map((a) => publicView(a, me.code));
+    const requests = (await storage.getMany(Array.from(me.requests))).map((a) => publicView(a, me.code));
+    const online = (await storage.listOnline(me.code, Date.now() - 90_000, 50)).map((a) => publicView(a, me.code));
     res.json({ friends, requests, online });
   } catch (e) { next(e); }
 });
@@ -362,7 +398,7 @@ app.get("/api/account/friends", async (req, res, next) => {
 app.post("/api/account/friend-request", async (req, res, next) => {
   try {
     const code   = req.body && typeof req.body.code   === "string" ? normalizeCode(req.body.code)   : "";
-    const target = req.body && typeof req.body.target === "string" ? normalizeCode(req.body.target) : "";
+    const target = await resolveCode(req.body && req.body.target);
     const me = await storage.get(code), them = await storage.get(target);
     if (!me || !them || me.code === them.code) return res.status(400).json({ error: "Invalid" });
     them.requests.add(me.code);
@@ -374,7 +410,7 @@ app.post("/api/account/friend-request", async (req, res, next) => {
 app.post("/api/account/friend-respond", async (req, res, next) => {
   try {
     const code   = req.body && typeof req.body.code   === "string" ? normalizeCode(req.body.code)   : "";
-    const from   = req.body && typeof req.body.from   === "string" ? normalizeCode(req.body.from)   : "";
+    const from   = await resolveCode(req.body && req.body.from);
     const accept = Boolean(req.body && req.body.accept);
     const me = await storage.get(code), them = await storage.get(from);
     if (!me || !them) return res.status(400).json({ error: "Invalid" });
@@ -388,7 +424,7 @@ app.post("/api/account/friend-respond", async (req, res, next) => {
 app.post("/api/account/friend-remove", async (req, res, next) => {
   try {
     const code   = req.body && typeof req.body.code   === "string" ? normalizeCode(req.body.code)   : "";
-    const target = req.body && typeof req.body.target === "string" ? normalizeCode(req.body.target) : "";
+    const target = await resolveCode(req.body && req.body.target);
     const me = await storage.get(code), them = await storage.get(target);
     if (!me || !them) return res.status(400).json({ error: "Invalid" });
     me.friends.delete(them.code); them.friends.delete(me.code);
@@ -478,8 +514,10 @@ app.post("/api/queue/join", (req, res) => {
   if(sessionId) _queue.set(sessionId, { event:event||'', mode:mode||'1v1', joined:Date.now() });
   _queueClean();
   const count = [..._queue.values()].filter(v=>v.event===(event||'')&&v.mode===(mode||'1v1')).length;
+  // Same event, any mode — the client merges modes before filling the rest with bots.
+  const total = [..._queue.values()].filter(v=>v.event===(event||'')).length;
   const needed = ({lps:6,'1v1':2,'2v2':4,'4v4':8})[mode||'1v1']||2;
-  res.json({ count: Math.max(1, count), needed });
+  res.json({ count: Math.max(1, count), total: Math.max(1, total), needed });
 });
 app.post("/api/queue/leave", (req, res) => {
   const { sessionId } = req.body || {};
@@ -490,8 +528,9 @@ app.get("/api/queue/count", (req, res) => {
   _queueClean();
   const event = req.query.event||'', mode = req.query.mode||'1v1';
   const count = [..._queue.values()].filter(v=>v.event===event&&v.mode===mode).length;
+  const total = [..._queue.values()].filter(v=>v.event===event).length;
   const needed = ({lps:6,'1v1':2,'2v2':4,'4v4':8})[mode]||2;
-  res.json({ count: Math.max(1, count), needed });
+  res.json({ count: Math.max(1, count), total: Math.max(1, total), needed });
 });
 
 // ── GET /api/leaderboard ─────────────────────────────────────────────────────
@@ -501,19 +540,14 @@ app.get("/api/leaderboard", async (req, res, next) => {
     const limit = Math.min(parseInt(req.query.limit) || 100, 100);
     const type  = ['wins','streaks','trophies'].includes(req.query.type) ? req.query.type : 'wins';
     const rows  = await storage.leaderboard(limit, type);
+    const meCode = await resolveCode(req.query.me);
     res.json({
       type,
-      players: rows.map((a, i) => ({
-        rank: i + 1,
-        code: a.code,
-        name: a.name,
-        color: a.color,
-        icon: a.icon || "",
-        wins: a.wins,
-        streak: a.streak || 0,
-        best_streak: a.best_streak || 0,
-        trophies: a.trophies || 0,
-      })),
+      players: rows.map((a, i) => {
+        const pub = publicView(a, meCode);
+        delete pub.online;
+        return Object.assign({ rank: i + 1 }, pub);
+      }),
     });
   } catch (e) { next(e); }
 });
@@ -527,6 +561,9 @@ io.on("connection", (sock) => {
       const c = normalizeCode(code || "");
       const a = await storage.get(c);
       if (!a) { sock.emit("auth_failed"); return; }
+      // Same socket, new account (switch): release the previous code so invites for the
+      // old account are no longer delivered here.
+      if (myCode && myCode !== c && onlineSockets.get(myCode) === sock.id) onlineSockets.delete(myCode);
       myCode = c;
       socketToCode.set(sock.id, c);
       onlineSockets.set(c, sock.id);
@@ -544,25 +581,25 @@ io.on("connection", (sock) => {
     const a = await storage.get(myCode).catch(() => null);
     const tid = onlineSockets.get(normalizeCode(target || ""));
     if (!tid) { sock.emit("friend_invite_response", { accepted: false }); return; }
-    io.to(tid).emit("friend_invite", { fromCode: myCode, fromName: a ? a.name : "Friend", event: event || "classic", mode: mode || "2v2" });
+    io.to(tid).emit("friend_invite", { fromPid: pidFor(myCode), fromName: a ? a.name : "Friend", event: event || "classic", mode: mode || "2v2" });
   });
 
   sock.on("invite_accept", async ({ from }) => {
     if (!myCode) return;
     const a = await storage.get(myCode).catch(() => null);
-    const fid = onlineSockets.get(normalizeCode(from || ""));
-    if (fid) io.to(fid).emit("friend_invite_response", { accepted: true, fromCode: myCode, fromName: a ? a.name : "Friend" });
+    const fid = onlineSockets.get(await resolveCode(from));
+    if (fid) io.to(fid).emit("friend_invite_response", { accepted: true, fromPid: pidFor(myCode), fromName: a ? a.name : "Friend" });
   });
 
   sock.on("invite_decline", async ({ from }) => {
     if (!myCode) return;
     const a = await storage.get(myCode).catch(() => null);
-    const fid = onlineSockets.get(normalizeCode(from || ""));
-    if (fid) io.to(fid).emit("friend_invite_response", { accepted: false, fromCode: myCode, fromName: a ? a.name : "Friend" });
+    const fid = onlineSockets.get(await resolveCode(from));
+    if (fid) io.to(fid).emit("friend_invite_response", { accepted: false, fromPid: pidFor(myCode), fromName: a ? a.name : "Friend" });
   });
 
   // ── Team lobby ─────────────────────────────────────────────────────────────
-  function _pubPlayers(lobby) { return lobby.players.map(p => ({ code: p.code, name: p.name, icon: p.icon })); }
+  function _pubPlayers(lobby, meCode) { return lobby.players.map(p => ({ pid: pidFor(p.code), name: p.name, icon: p.icon, isMe: p.code === meCode })); }
 
   sock.on("team_lobby_create", async ({ event, mode, inviteCode }) => {
     if (!myCode) return;
@@ -571,11 +608,11 @@ io.on("connection", (sock) => {
     const me = { code: myCode, name: a ? a.name : "Player", icon: a ? (a.icon || "🎭") : "🎭", sockId: sock.id };
     lobbies.set(lid, { players: [me], event: event || "classic", mode: mode || "2v2", ready: new Set(), hostCode: myCode });
     sock.join("lobby_" + lid);
-    sock.emit("team_lobby_created", { lobbyId: lid, players: _pubPlayers(lobbies.get(lid)), event: event || "classic", mode: mode || "2v2" });
+    sock.emit("team_lobby_created", { lobbyId: lid, players: _pubPlayers(lobbies.get(lid), myCode), event: event || "classic", mode: mode || "2v2" });
     // Also send lobby invite to inviteCode if provided
     if (inviteCode) {
-      const tid = onlineSockets.get(normalizeCode(inviteCode));
-      if (tid) io.to(tid).emit("team_lobby_invite", { lobbyId: lid, fromCode: myCode, fromName: me.name, event: event || "classic", mode: mode || "2v2" });
+      const tid = onlineSockets.get(await resolveCode(inviteCode));
+      if (tid) io.to(tid).emit("team_lobby_invite", { lobbyId: lid, fromPid: pidFor(myCode), fromName: me.name, event: event || "classic", mode: mode || "2v2" });
     }
   });
 
@@ -589,7 +626,7 @@ io.on("connection", (sock) => {
       lobby.players.push({ code: myCode, name: a ? a.name : "Player", icon: a ? (a.icon || "🎭") : "🎭", sockId: sock.id });
     }
     sock.join("lobby_" + lobbyId);
-    io.to("lobby_" + lobbyId).emit("team_lobby_update", { players: _pubPlayers(lobby), event: lobby.event, mode: lobby.mode, hostCode: lobby.hostCode });
+    io.to("lobby_" + lobbyId).emit("team_lobby_update", { players: _pubPlayers(lobby, myCode), event: lobby.event, mode: lobby.mode, hostPid: pidFor(lobby.hostCode) });
   });
 
   sock.on("team_lobby_set_event", ({ lobbyId, event, mode }) => {
@@ -599,7 +636,7 @@ io.on("connection", (sock) => {
     lobby.event = event || "classic";
     lobby.mode  = mode  || "2v2";
     lobby.ready = new Set();
-    io.to("lobby_" + lobbyId).emit("team_lobby_update", { players: _pubPlayers(lobby), event: lobby.event, mode: lobby.mode, hostCode: lobby.hostCode });
+    io.to("lobby_" + lobbyId).emit("team_lobby_update", { players: _pubPlayers(lobby, myCode), event: lobby.event, mode: lobby.mode, hostPid: pidFor(lobby.hostCode) });
   });
 
   sock.on("team_lobby_ready", ({ lobbyId }) => {
@@ -608,7 +645,7 @@ io.on("connection", (sock) => {
     if (!lobby) return;
     lobby.ready.add(myCode);
     if (lobby.ready.size >= lobby.players.length && lobby.players.length >= 2) {
-      io.to("lobby_" + lobbyId).emit("team_lobby_start", { event: lobby.event, mode: lobby.mode, lobbyId, players: _pubPlayers(lobby) });
+      io.to("lobby_" + lobbyId).emit("team_lobby_start", { event: lobby.event, mode: lobby.mode, lobbyId, players: _pubPlayers(lobby, myCode) });
       lobbies.delete(lobbyId);
     } else {
       io.to("lobby_" + lobbyId).emit("team_lobby_ready_update", { readyCount: lobby.ready.size, total: lobby.players.length });
@@ -622,28 +659,28 @@ io.on("connection", (sock) => {
       lobby.ready.delete(myCode);
       sock.leave("lobby_" + lobbyId);
       if (!lobby.players.length) lobbies.delete(lobbyId);
-      else io.to("lobby_" + lobbyId).emit("team_lobby_update", { players: _pubPlayers(lobby), event: lobby.event, mode: lobby.mode, hostCode: lobby.hostCode });
+      else io.to("lobby_" + lobbyId).emit("team_lobby_update", { players: _pubPlayers(lobby, myCode), event: lobby.event, mode: lobby.mode, hostPid: pidFor(lobby.hostCode) });
     }
   });
 
   // ── Team move relay ────────────────────────────────────────────────────────
   sock.on("team_move", ({ lobbyId, move }) => {
     if (!myCode) return;
-    sock.to("lobby_" + lobbyId).emit("team_move", { move, fromCode: myCode });
+    sock.to("lobby_" + lobbyId).emit("team_move", { move, fromPid: pidFor(myCode) });
   });
 
   // ── Suggest-walk relay ─────────────────────────────────────────────────────
   sock.on("suggest_walk", (data) => {
     if (!myCode) return;
     Array.from(sock.rooms).filter(r => r.startsWith("lobby_")).forEach(room => {
-      sock.to(room).emit("suggest_walk", { ...data, fromCode: myCode });
+      sock.to(room).emit("suggest_walk", { ...data, fromPid: pidFor(myCode) });
     });
   });
 
   sock.on("suggest_walk_response", (data) => {
     if (!myCode) return;
     Array.from(sock.rooms).filter(r => r.startsWith("lobby_")).forEach(room => {
-      sock.to(room).emit("suggest_walk_response", { ...data, fromCode: myCode });
+      sock.to(room).emit("suggest_walk_response", { ...data, fromPid: pidFor(myCode) });
     });
   });
 
@@ -657,7 +694,7 @@ io.on("connection", (sock) => {
       lobby.players = lobby.players.filter(p => p.code !== myCode);
       lobby.ready.delete(myCode);
       if (!lobby.players.length) { lobbies.delete(lid); continue; }
-      io.to("lobby_" + lid).emit("team_lobby_update", { players: _pubPlayers(lobby), event: lobby.event, mode: lobby.mode, hostCode: lobby.hostCode });
+      io.to("lobby_" + lid).emit("team_lobby_update", { players: _pubPlayers(lobby, myCode), event: lobby.event, mode: lobby.mode, hostPid: pidFor(lobby.hostCode) });
     }
   });
 });
@@ -672,12 +709,19 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: "Internal error" });
 });
 
+// Neon's free compute scales to zero, so the database can be unreachable for a few
+// seconds while the service boots. Bind the port immediately and bootstrap the schema
+// in the background with retries, instead of serving account routes against no table.
 (async () => {
-  try { await storage.init(); } catch (e) {
-    console.error("[storage] init failed:", e.message);
-    console.error("[storage] continuing anyway — some routes may fail");
+  for (let attempt = 1; attempt <= 6; attempt += 1) {
+    try { await storage.init(); return; } catch (e) {
+      console.error(`[storage] init failed (attempt ${attempt}/6):`, e.message);
+      await new Promise((r) => setTimeout(r, 5000));
+    }
   }
-  httpServer.listen(PORT, "0.0.0.0", () => {
-    console.log(`Chess Star ${APP_VERSION} listening on http://0.0.0.0:${PORT} (storage: ${storage.name})`);
-  });
+  console.error("[storage] giving up — retrying on next restart");
 })();
+
+httpServer.listen(PORT, "0.0.0.0", () => {
+  console.log(`Chess Star ${APP_VERSION} listening on http://0.0.0.0:${PORT} (storage: ${storage.name})`);
+});

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Chess Star v0.09</title>
-<script src="https://cdn.socket.io/4.7.5/socket.io.min.js" defer></script>
+<title>Chess Star v0.10</title>
+<script src="/socket.io/socket.io.js" defer></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
 html,body{width:100%;height:100%;margin:0;padding:0;background:#0a0500;font-family:'Verdana',sans-serif;color:#fff;overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent;}
@@ -1452,7 +1452,7 @@ body.lightTheme .msReward{color:#a08060;}
       <h3>GAME DETAILS</h3>
       <div id="versionRow">
         <div class="setRow"><span>Name</span><span style="color:#f1c40f;font-weight:bold;letter-spacing:2px;">CHESS STAR</span></div>
-        <div class="setRow"><span>Version</span><span id="versionLabel" style="color:#4caf50;font-weight:bold;letter-spacing:2px;">v0.09</span></div>
+        <div class="setRow"><span>Version</span><span id="versionLabel" style="color:#4caf50;font-weight:bold;letter-spacing:2px;">v0.10</span></div>
         <div class="setRow"><span>Server</span><span style="color:#42a5f5;letter-spacing:1px;">Socket.io</span></div>
       </div>
     </div>
@@ -1512,7 +1512,7 @@ body.lightTheme .msReward{color:#a08060;}
 <div id="acctModal">
   <div id="acctModalInner">
     <div id="acctTitle">CHESS STAR</div>
-    <div id="acctSub">v0.09 — Sign in or create your account</div>
+    <div id="acctSub">v0.10 — Sign in or create your account</div>
     <div class="acctTabRow">
       <div class="acctTab on" data-acct="create" onclick="acctSwitch('create')">CREATE</div>
       <div class="acctTab" data-acct="login" onclick="acctSwitch('login')">LOGIN</div>
@@ -1650,7 +1650,7 @@ body.lightTheme .msReward{color:#a08060;}
       <div><span data-i18n="version.you">You have</span>: <b id="vgYourVer">v0.04</b></div>
       <div><span data-i18n="version.latest">Latest</span>: <b id="vgLatestVer" style="color:#4caf50;">v0.09</b></div>
     </div>
-    <button id="vgRefresh" onclick="(function(){var lv=document.getElementById('vgLatestVer');if(lv)localStorage.setItem('chessstar_vg_ack',lv.textContent);location.reload(true);})()">↻ <span data-i18n="version.refresh">REFRESH NOW</span></button>
+    <button id="vgRefresh" onclick="(function(){var lv=document.getElementById('vgLatestVer');if(lv)localStorage.setItem('chessstar_vg_ack',lv.textContent);location.replace(location.pathname+'?_u='+Date.now());})()">↻ <span data-i18n="version.refresh">REFRESH NOW</span></button>
   </div>
 </div>
 
@@ -1735,7 +1735,9 @@ function scheduleBotAction(key, delayMs, isStillCurrent, action){
 }
 
 function botThinkingTime(level, moveCount, mode){
-  if(mode === 'lps') return 3000 + Math.floor(Math.random() * 2001);
+  // One or two legal options: there is nothing to think about, answer immediately.
+  if(moveCount <= 2) return 300 + Math.floor(Math.random() * 250);
+  if(mode === 'lps') return 1800 + Math.floor(Math.random() * 1700);
   const strength = Math.max(1, Math.min(10, Number(level) || 5));
   const base = 3000 + ((strength - 1) / 9) * 11000;
   const complexity = Math.min(1200, Math.max(0, (moveCount - 20) * 15));
@@ -1839,6 +1841,16 @@ function startSelectedEvent() {
 // ═══════════════════════════════════════════
 // EVENT OVERLAY (FIX: shown OVER the game board, blocks input until countdown ends)
 // ═══════════════════════════════════════════
+// Runs fn only after the pre-match intro overlay is gone, so bots never move
+// while "3‑2‑1 START" is still on screen.
+window.csAfterIntro = function(overlayId, fn){
+  const ov = document.getElementById(overlayId);
+  let tries = 0;
+  (function wait(){
+    if(!ov || ov.classList.contains('hidden') || tries > 250){ fn(); return; }
+    tries++; setTimeout(wait, 100);
+  })();
+};
 function showEventOverlay(overlayId, title, onDone){
   const ov = document.getElementById(overlayId);
   if(!ov) { if(onDone) onDone(); return; }
@@ -2813,6 +2825,8 @@ function drawLoad3D(ctx,angle){
 }
 
 function startLoading(evName,onDone){
+  // The match belongs to the account that started it, even if the user switches mid-game.
+  window._matchCode = (typeof myCode !== 'undefined') ? myCode : null;
   goTo('loadingScreen');
   // v0.06 — show castle image background
   const castleImg=document.getElementById('loadCastleImg');
@@ -3373,8 +3387,8 @@ function lpsAiTurn(){
   const k = level>=8 ? 1 : (level>=5 ? 2 : 4);
   const pool = moves.slice(0, Math.min(k, moves.length));
   const ch = pool[Math.floor(Math.random()*pool.length)];
-  lpsSel = {x:ch.sx, y:ch.sy};
-  lpsValMoves = lpsGetMoves(ch.sx, ch.sy);
+  // The opponent's legal moves stay hidden — only the move itself is shown.
+  lpsSel = null; lpsValMoves = [];
   const thinkMs=botThinkingTime(level,moves.length,'lps');
   scheduleBotAction('lps',thinkMs,
     ()=>lpsRunning&&lpsBoard===boardRef&&lpsTurn===player,
@@ -3438,7 +3452,7 @@ function lpsDraw(){
     lpsX.fillStyle=g;lpsX.fillRect(x*LTL,y*LTL,LTL,LTL);
     lpsX.strokeStyle=lt?'rgba(200,160,80,.14)':'rgba(0,0,0,.2)';lpsX.lineWidth=1;
     lpsX.strokeRect(x*LTL+.5,y*LTL+.5,LTL-1,LTL-1);
-    if(lpsBoard[y][x]&&lpsBoard[y][x].player===lpsTurn&&!(lpsSel&&lpsSel.x===x&&lpsSel.y===y)){
+    if(lpsTurn===0&&lpsBoard[y][x]&&lpsBoard[y][x].player===lpsTurn&&!(lpsSel&&lpsSel.x===x&&lpsSel.y===y)){
       lpsX.strokeStyle='#FFD700';lpsX.lineWidth=2.5;lpsX.strokeRect(x*LTL+2,y*LTL+2,LTL-4,LTL-4);
     }
     if(lpsPoison(x,y)){
@@ -5221,6 +5235,9 @@ function drawThumbQOC(){
   const ACCT_KEY = 'chessstar_acct_code';
   const ACCT_NAME_KEY = 'chessstar_acct_name';
   let myCode = localStorage.getItem(ACCT_KEY) || null;
+  // The account layer switches the live code; keep this closure in sync so
+  // every request (wins, socket auth, saved-account list) targets the active account.
+  window.csSetCurrentCode = function(c){ myCode = c || null; };
   let acctMode = 'create';
   const isFileMode = location.protocol === 'file:';
   const serverOrigin = isFileMode ? '' : location.origin;
@@ -5259,7 +5276,7 @@ function drawThumbQOC(){
       localStorage.setItem(ACCT_KEY, myCode);
       if(j.name){ profile.name = j.name; localStorage.setItem(ACCT_NAME_KEY, j.name); savePersistedProfile(); }
       if(j.color) profile.color = j.color;
-      if(typeof j.wins==='number') applyAccountFromServer({wins:j.wins});
+      applyAccountFromServer(j);
       const pn = $('pName'); if(pn){ pn.textContent = profile.name; pn.style.color = profile.color; }
       $('acctModal').classList.remove('show');
       updateSaveCodeUI();
@@ -5276,6 +5293,7 @@ function drawThumbQOC(){
     const box = $('saveCodeBox');
     if(box) box.textContent = myCode ? '#'+myCode : '#OFFLINE-MODE';
   }
+  window.updateSaveCodeUI = updateSaveCodeUI;
   // Override copy + load to use server code
   const _origCopy = window.copySaveCode;
   window.copySaveCode = function(){
@@ -5295,7 +5313,7 @@ function drawThumbQOC(){
       myCode = j.code; localStorage.setItem(ACCT_KEY,myCode);
       if(j.name){ profile.name = j.name; savePersistedProfile(); }
       if(j.color) profile.color = j.color;
-      if(typeof j.wins==='number') applyAccountFromServer({wins:j.wins});
+      applyAccountFromServer(j);
       const pn = $('pName'); if(pn){ pn.textContent = profile.name; pn.style.color = profile.color; }
       updateSaveCodeUI();
       fetch('/api/account/sync-wins',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:myCode,wins:window.totalWins||0,best_streak:window.bestStreak||0,trophies:window.totalTrophies||0,name:profile.name,color:profile.color})}).catch(()=>{});
@@ -5357,17 +5375,20 @@ function drawThumbQOC(){
   window.closeManageAccounts = function(){
     const el=$('manageAcctsModal'); if(el) el.style.display='none';
   };
-  window.maToggleAllAccounts = function(){
+  // Rows are rebuilt from _maSavedAccts; the live refresher below calls this on a timer.
+  let _maListSig = '';
+  function _maRenderAllAccounts(force){
     const list = $('maAllAcctsList');
-    const btn = $('maAllAcctsBtn');
-    const isOpen = list.style.display!=='none';
-    if(isOpen){ list.style.display='none'; btn.textContent='▼ ALL ACCOUNTS'; return; }
-    // Build list
-    list.innerHTML='';
+    if(!list || list.style.display==='none') return;
     _maSyncCurrent();
     const all = _maSavedAccts.slice().sort((a,b)=>a.code===myCode?-1:b.code===myCode?1:0);
+    const sig = myCode+'|'+all.map(a=>[a.code,a.name,a.wins,a.color].join('~')).join('|');
+    if(!force && sig===_maListSig) return;
+    _maListSig = sig;
+    list.innerHTML='';
     if(!all.length){
       list.innerHTML='<div style="font-size:10px;color:#888;text-align:center;padding:8px;">No saved accounts yet</div>';
+      return;
     }
     all.forEach(a=>{
       const row=document.createElement('div');
@@ -5389,15 +5410,13 @@ function drawThumbQOC(){
               const r=await fetch('/api/account/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
               const j=await r.json();
               myCode=j.code; localStorage.setItem(ACCT_KEY,myCode);
-              if(j.name){profile.name=j.name;savePersistedProfile();}
-              if(j.color)profile.color=j.color;
-              if(typeof j.wins==='number')applyAccountFromServer({wins:j.wins});
+              applyAccountFromServer(j);
               const pn=$('pName');if(pn){pn.textContent=profile.name;pn.style.color=profile.color;}
               updateSaveCodeUI();
               const cc=$('maCurCode');if(cc)cc.textContent='#'+myCode;
               netConnect();
               showToast('Switched to '+profile.name);
-              window.maToggleAllAccounts();window.maToggleAllAccounts();
+              _maListSig=''; _maRenderAllAccounts(true);
             }catch(e){showToast('Could not switch account');}
           };
         })();
@@ -5405,9 +5424,19 @@ function drawThumbQOC(){
       }
       list.appendChild(row);
     });
+  }
+  window.maToggleAllAccounts = function(){
+    const list = $('maAllAcctsList');
+    const btn = $('maAllAcctsBtn');
+    if(!list || !btn) return;
+    if(list.style.display!=='none'){ list.style.display='none'; btn.textContent='▼ ALL ACCOUNTS'; return; }
     list.style.display='flex';
     btn.textContent='▲ ALL ACCOUNTS';
+    _maRenderAllAccounts(true);
   };
+  // Live list: a few refreshes per second so the active account and the SWITCH buttons
+  // always match who is really logged in.
+  setInterval(()=>{ try{ _maRenderAllAccounts(false); }catch(e){} }, 400);
   window.maShowAddBox = function(){
     const ab=$('maAddBox'); if(!ab) return;
     ab.style.display=ab.style.display==='none'?'flex':'none';
@@ -5443,7 +5472,7 @@ function drawThumbQOC(){
     myCode=cd; localStorage.setItem(ACCT_KEY,cd);
     if(j.name){profile.name=j.name;savePersistedProfile();}
     if(j.color)profile.color=j.color;
-    if(typeof j.wins==='number')applyAccountFromServer({wins:j.wins});
+    applyAccountFromServer(j);
     _maAddOrUpdate({code:cd,name:j.name||'Player',color:j.color||'#f1c40f',wins:j.wins||0});
     const pn=$('pName');if(pn){pn.textContent=profile.name;pn.style.color=profile.color;}
     updateSaveCodeUI();
@@ -5546,7 +5575,7 @@ function drawThumbQOC(){
         fetch('/api/leaderboard?limit=200&type=streaks'),
         fetch('/api/leaderboard?limit=200&type=trophies'),
       ]);
-      function findRank(j){ const p=(j.players||[]).find(x=>x.code===myCode); return p?p.rank:null; }
+      function findRank(j){ const p=(j.players||[]).find(x=>x.isMe); return p?p.rank:null; }
       const [jw,js,jt] = await Promise.all([r1.json(),r2.json(),r3.json()]);
       const rW=findRank(jw), rS=findRank(js), rT=findRank(jt);
       const el1=$('profWinsRank');   if(el1) el1.textContent = rW ? 'RANK #'+rW : '';
@@ -5586,41 +5615,41 @@ function drawThumbQOC(){
     list.innerHTML = '';
     try{
       const [lbRes, onlineRes] = await Promise.all([
-        fetch('/api/leaderboard?limit=100&type='+type),
+        fetch('/api/leaderboard?limit=100&type='+type+(myCode?'&me='+encodeURIComponent(myCode):'')),
         myCode ? fetch('/api/account/friends?code='+myCode) : Promise.resolve(null)
       ]);
       if(!lbRes.ok){ topRow.innerHTML='<div style="color:#e74c3c;font-size:10px;padding:8px;">Failed to load</div>'; return; }
       const j = await lbRes.json();
       let players = j.players || [];
-      const knownCodes = new Set(players.map(p=>p.code));
+      const knownPids = new Set(players.map(p=>p.pid).filter(Boolean));
+      const meRow = players.find(p=>p.isMe);
 
       // Inject current user from local data if not already in list
-      if(myCode && !knownCodes.has(myCode)){
+      if(myCode && !meRow){
         players.push({
-          rank:999, code:myCode,
+          rank:999, pid:'__me__',
           name:profile.name||'Player', color:profile.color||'#3498db',
           wins:window.totalWins||0, streak:window.winStreak||0,
           best_streak:window.bestStreak||0, trophies:window.totalTrophies||0,
           _me:true
         });
-        knownCodes.add(myCode);
       }
       // Merge online players
       if(onlineRes && onlineRes.ok){
         const oj = await onlineRes.json();
         (oj.online||[]).forEach(op=>{
-          if(!knownCodes.has(op.code)){
-            players.push({rank:players.length+1,code:op.code,name:op.name,color:op.color,
-              wins:op.wins||0,streak:op.streak||0,best_streak:op.best_streak||0,trophies:op.trophies||0,_online:true});
-            knownCodes.add(op.code);
+          if(op.pid && !knownPids.has(op.pid)){
+            players.push({rank:players.length+1,pid:op.pid,name:op.name,color:op.color,
+              wins:op.wins||0,streak:op.streak||0,best_streak:op.best_streak||0,trophies:op.trophies||0,isMe:!!op.isMe,_online:true});
+            knownPids.add(op.pid);
           }
         });
       }
       (onlinePlayers||[]).forEach(op=>{
-        if(!knownCodes.has(op.code)){
-          players.push({rank:999,code:op.code,name:op.name,color:op.color,
-            wins:op.wins||0,streak:op.streak||0,best_streak:op.best_streak||0,trophies:op.trophies||0,_online:true});
-          knownCodes.add(op.code);
+        if(op.pid && !knownPids.has(op.pid)){
+          players.push({rank:999,pid:op.pid,name:op.name,color:op.color,
+            wins:op.wins||0,streak:op.streak||0,best_streak:op.best_streak||0,trophies:op.trophies||0,isMe:!!op.isMe,_online:true});
+          knownPids.add(op.pid);
         }
       });
 
@@ -5678,7 +5707,7 @@ function drawThumbQOC(){
       // "Your Rank" sticky banner
       const banner = document.getElementById('lbMyRankBanner');
       if(banner){
-        const me = players.find(p=>myCode && p.code===myCode);
+        const me = players.find(p=>p.isMe || p._me);
         if(me){
           const mv   = _sortVal(me);
           const mt   = _lbTier(me.wins);
@@ -5697,7 +5726,7 @@ function drawThumbQOC(){
 
       // Full list — rank1 glow + player color avatar + tier icon
       players.forEach(p=>{
-        const isMe    = myCode && p.code === myCode;
+        const isMe    = !!(p.isMe || p._me);
         const isFirst = p.rank === 1;
         const row     = document.createElement('div');
         row.className = 'lbRow'+(isFirst?' rank1':'')+(isMe?' me':'');
@@ -5766,7 +5795,7 @@ function drawThumbQOC(){
     if(!body) return;
     body.innerHTML = '';
     if(friendsTab==='online'){
-      const items = (onlinePlayers||[]).filter(p=>p.code!==myCode);
+      const items = (onlinePlayers||[]).filter(p=>!p.isMe);
       if(!items.length){ body.innerHTML='<div id="frEmpty">No players online right now.</div>'; return; }
       items.forEach(p=>body.appendChild(makeFriendItem(p, ['see','invite'])));
     } else if(friendsTab==='add'){
@@ -5793,7 +5822,8 @@ function drawThumbQOC(){
     if(p.color) ico.style.background = p.color;
     const info = document.createElement('div'); info.className='fInfo';
     const dotCls = p.online ? 'fDot on' : 'fDot';
-    info.innerHTML = '<div class="fName"><span class="'+dotCls+'"></span>'+escapeHtml(p.name||'Player')+'</div><div class="fSub">#'+escapeHtml(p.code||'')+(p.wins!=null?' • '+p.wins+'W':'')+'</div>';
+    info.innerHTML = '<div class="fName"><span class="'+dotCls+'"></span>'+escapeHtml(p.name||'Player')+'</div><div class="fSub">'
+      +(p.wins!=null?p.wins+'W':'')+(p.trophies?' • '+p.trophies+'🏆':'')+'</div>';
     const bw = document.createElement('div'); bw.className='fBtns';
     btns.forEach(b=>{
       const btn = document.createElement('button'); btn.className='fBtnSm';
@@ -5811,7 +5841,9 @@ function drawThumbQOC(){
   function showAccDetails(p){
     const wins = p.wins!=null ? p.wins : '—';
     const trophies = p.trophies!=null ? p.trophies : '—';
-    showToast(p.name+' • #'+p.code+' • '+wins+'W • '+trophies+'🏆');
+    // Login codes are private: only the owner ever sees them (own profile / settings).
+    const own = !!(p.isMe || p._me);
+    showToast(p.name+(own && myCode?' • #'+myCode:'')+' • '+wins+'W • '+trophies+'🏆');
   }
   window.frSendReq = async function(){
     const inp = $('frAddInp'); const v = (inp.value||'').trim();
@@ -5833,20 +5865,20 @@ function drawThumbQOC(){
   };
   async function frRespond(p, accept){
     try{
-      await fetch('/api/account/friend-respond',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:myCode,from:p.code,accept})});
+      await fetch('/api/account/friend-respond',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:myCode,from:p.pid,accept})});
       refreshFriends();
     }catch(e){}
   }
   async function frRemove(p){
     try{
-      await fetch('/api/account/friend-remove',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:myCode,target:p.code})});
+      await fetch('/api/account/friend-remove',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:myCode,target:p.pid})});
       refreshFriends();
     }catch(e){}
   }
   function frInvite(p){
     if(typeof sock === 'undefined' || !sock || !sock.connected){ showToast('Not connected to server'); return; }
     // Create lobby and invite the friend
-    sock.emit('team_lobby_create', { event: currentEvent||'classic', mode: currentMode||'2v2', inviteCode: p.code });
+    sock.emit('team_lobby_create', { event: currentEvent||'classic', mode: currentMode||'2v2', inviteCode: p.pid });
     showToast('Invite sent to '+p.name+'!');
   }
 
@@ -5864,7 +5896,9 @@ function drawThumbQOC(){
       const p=ccBoard[r][c]; if(!p) continue;
       pieces.push({r, c2:c, c:p.c, s:PICO[p.t]||'?'});
     }
-    return {pieces};
+    let check=null;
+    try{ if(ccCheck){ const k=ccFindKing(ccTurn); if(k) check={r:k.r,c:k.c}; } }catch(e){}
+    return {pieces, event:'cc', turn:ccTurn, check:check, fx:(window.csFx?window.csFx.frameExtra('cc'):null)};
   };
   window._snapGtsBoard = function(){
     const PICO={R:'♜',N:'♞',B:'♝',Q:'♛',K:'♚',P:'♟'};
@@ -5872,9 +5906,12 @@ function drawThumbQOC(){
     if(typeof gtsBoard==='undefined') return {pieces};
     for(let r=0;r<8;r++) for(let c=0;c<8;c++){
       const p=gtsBoard[r][c]; if(!p) continue;
-      pieces.push({r, c2:c, c:p.c, s:PICO[p.t]||'?'});
+      const isSafe = p.t==='SAFE';
+      pieces.push({r, c2:c, c:p.c, s:PICO[p.t]||(isSafe?'SAFE':'?'), t:p.t,
+        safe: isSafe||undefined,
+        hp: isSafe ? (p.c==='w'?gtsHpW:gtsHpB) : undefined});
     }
-    return {pieces};
+    return {pieces, event:'gts', turn:gtsTurn, fx:(window.csFx?window.csFx.frameExtra('gts'):null)};
   };
   window._snapQocBoard = function(){
     const PICO={B:'♛',C:'♟',Q:'♛',K:'♚',R:'♜',N:'♞',P:'♟'};
@@ -5884,7 +5921,17 @@ function drawThumbQOC(){
       const p=qocBoard[r][c]; if(!p) continue;
       pieces.push({r, c2:c, c:p.c, s:PICO[p.t]||'?'});
     }
-    return {pieces};
+    let forced=[];
+    try{
+      const my=qocPlayerColor||'w';
+      if(qocAnyCaptures(my)){
+        for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+          const p=qocBoard[r][c]; if(!p||p.c!==my) continue;
+          if(qocGetMoves(r,c).some(m=>m.atk)) forced.push(r+','+c);
+        }
+      }
+    }catch(e){}
+    return {pieces, event:'qoc', turn:qocTurn, forced:forced, fx:(window.csFx?window.csFx.frameExtra('qoc'):null)};
   };
   window._snapLpsBoard = function(){
     const PICO={R:'♜',N:'♞',B:'♝',Q:'♛',K:'♚',P:'♟'};
@@ -5894,7 +5941,8 @@ function drawThumbQOC(){
       const p=lpsBoard[r][c]; if(!p) continue;
       pieces.push({r, c2:c, c:p.player===0?'w':'b', s:PICO[p.type]||'?', t:p.type, lgt:p.isLight, sh:p.shield, pl:p.player, sk:p.player===0?(typeof pieceSkins!=='undefined'?pieceSkins[p.type]:'classic'):'classic'});
     }
-    return {pieces, poisonStg:lpsPoisonStg||0, poisonOn:lpsPoisonOn||false, event:'lps'};
+    return {pieces, poisonStg:lpsPoisonStg||0, poisonOn:lpsPoisonOn||false, event:'lps', turn:lpsTurn,
+      fx:(window.csFx?window.csFx.frameExtra('lps'):null)};
   };
   function loadReplays(){
     try { return JSON.parse(localStorage.getItem('chessstar_replays')||'[]'); } catch(e){ return []; }
@@ -5918,6 +5966,11 @@ function drawThumbQOC(){
     if(window._nmfLastCall && _nmfNow - window._nmfLastCall < 2000) return;
     window._nmfLastCall = _nmfNow;
     opts = opts || {};
+    const matchCode = window._matchCode || myCode;
+    if(matchCode && myCode && matchCode !== myCode && window.csApplyResultToAccount){
+      window.csApplyResultToAccount(matchCode, result, !!opts.special, !!opts.noStreakReset);
+      return;
+    }
     const special       = !!opts.special;
     const noStreakReset = !!opts.noStreakReset; // local AI games pass this to keep streak alive
     if(result==='win'){
@@ -6173,6 +6226,30 @@ function drawThumbQOC(){
           }
         }
         const px2=ox+dc*tl+tl/2, py2=oy+dr*tl+tl/2;
+        // Surviving safe tile + its HP bar (live GTS shows both)
+        if(p.safe){
+          x.save(); x.translate(px2,py2);
+          if(typeof drawPieceShape==='function'){
+            x.save(); x.scale(tl/44*0.9, tl/44*0.9);
+            drawPieceShape(x,'SAFE', p.c==='w'
+              ? {fill:'#7090a8',dark:'#304060',light:'#a0c0d0',shine:'#c0e0e0'}
+              : {fill:'#403040',dark:'#1a0a1a',light:'#605060',shine:'#80708a'}, true);
+            x.restore();
+          } else {
+            x.fillStyle = p.c==='w'?'#7090a8':'#403040';
+            x.beginPath(); x.roundRect(-tl*0.3,-tl*0.3,tl*0.6,tl*0.5,3); x.fill();
+          }
+          const segW=Math.max(4,tl*0.14), segH=Math.max(3,tl*0.08), gap=Math.max(1,tl*0.035);
+          const totalW=4*segW+3*gap;
+          for(let i=0;i<4;i++){
+            const sx2=-totalW/2+i*(segW+gap), sy2=tl*0.24;
+            x.fillStyle = i<(p.hp||0) ? '#4caf50' : '#222';
+            x.beginPath(); x.roundRect(sx2,sy2,segW,segH,1.2); x.fill();
+            x.strokeStyle='#000'; x.lineWidth=.8; x.stroke();
+          }
+          x.restore();
+          return;
+        }
         // Draw golden sparkle trail for moving piece
         if(moved && interp>0.05 && interp<0.95){
           x.save();
@@ -6222,8 +6299,33 @@ function drawThumbQOC(){
           x.beginPath(); x.arc(px2,py2,tl*0.44,0,Math.PI*2); x.stroke();
           x.shadowBlur=0; x.restore();
         }
+        // Whose turn it is — same ring the live boards draw
+        const showTurnRing = (f.event==='lps' && f.turn===0 && p.pl===0) ||
+                             (f.event==='gts' && f.turn && (p.safe?false:p.c===f.turn));
+        if(showTurnRing && !(f.fx && f.fx.last && f.fx.last.tr===p.r && f.fx.last.tc===p.c2)){
+          x.save();
+          x.strokeStyle = (f.turn==='b') ? '#FF6B6B' : '#FFD700';
+          x.lineWidth=2;
+          x.strokeRect(ox+p.c2*tl+2, oy+p.r*tl+2, tl-4, tl-4);
+          x.restore();
+        }
+      });
+      // King in check (Classic)
+      if(f.check){
+        x.save(); x.fillStyle='rgba(255,0,0,.35)';
+        x.fillRect(ox+f.check.c*tl, oy+f.check.r*tl, tl, tl);
+        x.restore();
+      }
+      // Forced captures (Queens on Color)
+      (f.forced||[]).forEach(function(key){
+        const rc=key.split(','), r=+rc[0], c=+rc[1];
+        x.save(); x.strokeStyle='#ff9800'; x.lineWidth=3; x.shadowColor='#ff9800'; x.shadowBlur=8;
+        x.beginPath(); x.arc(ox+c*tl+tl/2, oy+r*tl+tl/2, tl*0.46, 0, Math.PI*2); x.stroke();
+        x.restore();
       });
     }
+    // Shared match FX (last move, deaths) — same painters the live boards use.
+    if(window.csFx) window.csFx.paintReplay(x, (f&&f.event)||'cc', f, prevF, interp, {sq:tl, ox:ox, oy:oy});
   }
   function drawReplayFrame(prevF, interp){
     const c = $('repPlayerCanvas'); const x = c.getContext('2d');
@@ -6445,69 +6547,95 @@ function drawThumbQOC(){
   // ── v0.06 SUGGEST WALK — teammate piece selection overlay ──────────
   let _walkSelState = null;
   let _walkSuggestTimer = null;
+  // "Waiting for response…" banner for suggest-a-walk (disappears as soon as the
+  // teammate answers or moves).
+  window.csWalkWaiting = function(show){
+    let el = document.getElementById('csWalkWait');
+    if(!el){
+      el = document.createElement('div');
+      el.id = 'csWalkWait';
+      el.textContent = 'WAITING FOR RESPONSE…';
+      el.style.cssText = 'position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:9999;'
+        +'background:rgba(20,10,0,.94);color:#4fc3f7;border:2px solid #1976d2;border-radius:8px;'
+        +'padding:8px 14px;font-size:11px;font-weight:bold;letter-spacing:1px;display:none;'
+        +'box-shadow:0 6px 18px rgba(0,0,0,.6);pointer-events:none;';
+      document.body.appendChild(el);
+    }
+    el.style.display = show ? 'block' : 'none';
+  };
   window.cancelWalkSel = function(){
     const ov = document.getElementById('walkSelOverlay');
     if(ov) ov.classList.remove('show');
     _walkSelState = null;
     clearTimeout(_walkSuggestTimer);
+    window.csWalkWaiting && window.csWalkWaiting(false);
     const wc = document.getElementById('walkSelCanvas');
     if(wc) wc.onclick = null;
   };
 
   // ownsFunc(p, c): returns true if piece is a TEAMMATE piece (not player's own)
-  function _drawWalkSel(board, playerColor, ownsFunc){
+  // srcCanvas: the live game canvas — the walk overlay shows the exact same board.
+  function _drawWalkSel(board, playerColor, ownsFunc, srcCanvas){
     const cvs = document.getElementById('walkSelCanvas');
     if(!cvs || !board) return;
     const ctx = cvs.getContext('2d');
     const W=352, SQ=W/8;
     ctx.clearRect(0,0,W,W);
-    const PICO={R:'♜',N:'♞',B:'♝',Q:'♛',K:'♚',P:'♟'};
+    let copied=false;
+    if(srcCanvas && srcCanvas.width){
+      try{ ctx.drawImage(srcCanvas,0,0,W,W); copied=true; }catch(e){ copied=false; }
+    }
+    const PICO={R:'♜',N:'♞',B:'♝',Q:'♛',K:'♚',P:'♟',SAFE:'🏰'};
     for(let r=0;r<8;r++) for(let c=0;c<8;c++){
-      ctx.fillStyle=(r+c)%2===0?'#f0d9b5':'#b58863';
-      ctx.fillRect(c*SQ,r*SQ,SQ,SQ);
-    }
-    if(_walkSelState && _walkSelState.selR>=0){
-      ctx.fillStyle='rgba(0,150,255,.55)';
-      ctx.fillRect(_walkSelState.selC*SQ,_walkSelState.selR*SQ,SQ,SQ);
-    }
-    if(_walkSelState && _walkSelState.selMoves){
-      _walkSelState.selMoves.forEach(m=>{
-        // Light blue dots for move suggestions (not green)
-        ctx.fillStyle='rgba(66,165,245,.35)';
-        ctx.fillRect(m.c*SQ,m.r*SQ,SQ,SQ);
-        ctx.fillStyle='rgba(66,165,245,.9)';
-        ctx.beginPath();ctx.arc(m.c*SQ+SQ/2,m.r*SQ+SQ/2,SQ*.22,0,Math.PI*2);ctx.fill();
-      });
-    }
-    for(let r=0;r<8;r++) for(let c=0;c<8;c++){
-      const p=board[r][c]; if(!p) continue;
-      const isTeammate = ownsFunc && ownsFunc(p, c);
-      if(isTeammate){
-        ctx.fillStyle='rgba(79,195,247,.3)';
+      const p=board[r][c];
+      if(!copied){
+        ctx.fillStyle=(r+c)%2===0?'#f0d9b5':'#b58863';
         ctx.fillRect(c*SQ,r*SQ,SQ,SQ);
-        ctx.strokeStyle='rgba(79,195,247,.9)';
+      }
+      if(p && ownsFunc && ownsFunc(p,c)){
+        ctx.fillStyle='rgba(79,195,247,.30)';
+        ctx.fillRect(c*SQ,r*SQ,SQ,SQ);
+        ctx.strokeStyle='rgba(79,195,247,.95)';
         ctx.lineWidth=2;
         ctx.strokeRect(c*SQ+1,r*SQ+1,SQ-2,SQ-2);
       }
-      const px=c*SQ+SQ/2, py=r*SQ+SQ/2;
-      ctx.font='bold '+(SQ*.62)+'px serif';
-      ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.fillStyle='rgba(0,0,0,.35)';
-      ctx.fillText(PICO[p.t],px+1,py+2);
-      ctx.fillStyle=p.c==='w'?'#fff8e0':'#1a0a00';
-      ctx.strokeStyle=p.c==='w'?'#8b6508':'#e0c070';ctx.lineWidth=.5;
-      ctx.fillText(PICO[p.t],px,py);ctx.strokeText(PICO[p.t],px,py);
+      if(!copied && p){
+        const px=c*SQ+SQ/2, py=r*SQ+SQ/2;
+        ctx.font='bold '+(SQ*.62)+'px serif';
+        ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillStyle='rgba(0,0,0,.35)';
+        ctx.fillText(PICO[p.t]||'?',px+1,py+2);
+        ctx.fillStyle=p.c==='w'?'#fff8e0':'#1a0a00';
+        ctx.strokeStyle=p.c==='w'?'#8b6508':'#e0c070';ctx.lineWidth=.5;
+        ctx.fillText(PICO[p.t]||'?',px,py);ctx.strokeText(PICO[p.t]||'?',px,py);
+      }
+    }
+    if(_walkSelState && _walkSelState.selMoves){
+      _walkSelState.selMoves.forEach(m=>{
+        ctx.fillStyle='rgba(66,165,245,.35)';
+        ctx.fillRect(m.c*SQ,m.r*SQ,SQ,SQ);
+        ctx.strokeStyle='rgba(130,205,255,.95)';ctx.lineWidth=2;
+        ctx.strokeRect(m.c*SQ+2,m.r*SQ+2,SQ-4,SQ-4);
+        ctx.fillStyle='rgba(130,205,255,.95)';
+        ctx.beginPath();ctx.arc(m.c*SQ+SQ/2,m.r*SQ+SQ/2,SQ*.15,0,Math.PI*2);ctx.fill();
+      });
+    }
+    if(_walkSelState && _walkSelState.selR>=0){
+      ctx.fillStyle='rgba(0,150,255,.42)';
+      ctx.fillRect(_walkSelState.selC*SQ,_walkSelState.selR*SQ,SQ,SQ);
+      ctx.strokeStyle='#4fc3f7';ctx.lineWidth=3;
+      ctx.strokeRect(_walkSelState.selC*SQ+1.5,_walkSelState.selR*SQ+1.5,SQ-3,SQ-3);
     }
   }
 
   // Generic walk overlay for any game (CC/GTS/QOC)
-  function _openWalkOverlay(board, playerColor, ownsFunc, getMovesFunc, doMoveFunc){
+  function _openWalkOverlay(board, playerColor, ownsFunc, getMovesFunc, doMoveFunc, srcCanvas){
     const msgEl=document.getElementById('walkSelMsg');
     const ov=document.getElementById('walkSelOverlay');
     _walkSelState={selR:-1,selC:-1,selMoves:null};
     if(ov) ov.classList.add('show');
     if(msgEl) msgEl.textContent='Tap a teammate piece (blue glow)';
-    _drawWalkSel(board, playerColor, ownsFunc);
+    _drawWalkSel(board, playerColor, ownsFunc, srcCanvas);
     const wc=document.getElementById('walkSelCanvas');
     if(!wc) return;
     wc.onclick=function(e){
@@ -6526,13 +6654,24 @@ function drawThumbQOC(){
           if(typeof sock!=='undefined'&&sock&&sock.connected&&window._currentLobbyId){
             sock.emit('suggest_walk',{lobbyId:window._currentLobbyId,sr:fr,sc:fc,dr:r,dc:c,piece:p?p.t:''});
             showToast('Walk suggested! Waiting…');
+            window.csWalkWaiting(true);
             // 5s timeout on suggester side
-            _walkSuggestTimer = setTimeout(()=>{ showToast('⏱ Suggestion expired'); }, 5000);
+            _walkSuggestTimer = setTimeout(()=>{ window.csWalkWaiting(false); showToast('⏱ Suggestion expired'); }, 5000);
           } else {
             const lvl=window.aiLevel?window.aiLevel('ally'):5;
             const acc=window.botWalkDecision?window.botWalkDecision(lvl):(Math.random()<0.65);
-            if(acc){ try{ doMoveFunc(fr,fc,r,c); }catch(e){} showToast('🤝 Teammate accepted — piece moved!'); }
-            else showToast('✕ Teammate declined the walk');
+            showToast('🤝 Teammate is thinking…');
+            window.csWalkWaiting(true);
+            const replyMs=1800+Math.floor(Math.random()*1200); // 1.8–3s
+            setTimeout(()=>{
+              window.csWalkWaiting(false);
+              if(!acc){ showToast('✕ Teammate declined the walk'); return; }
+              let stillOk=false;
+              try{ stillOk=!!(getMovesFunc(fr,fc)||[]).find(m=>m.r===r&&m.c===c); }catch(e){ stillOk=false; }
+              if(!stillOk){ showToast('✕ The piece can no longer go there'); return; }
+              try{ doMoveFunc(fr,fc,r,c); }catch(e){}
+              showToast('🤝 Teammate accepted — piece moved!');
+            }, replyMs);
           }
           return;
         }
@@ -6542,7 +6681,7 @@ function drawThumbQOC(){
         _walkSelState.selR=r;_walkSelState.selC=c;
         try{ _walkSelState.selMoves=getMovesFunc(r,c)||[]; }catch(e){ _walkSelState.selMoves=[]; }
         if(msgEl) msgEl.textContent=_walkSelState.selMoves.length?'Now tap where it should go':'No moves for this piece';
-        _drawWalkSel(board, playerColor, ownsFunc);
+        _drawWalkSel(board, playerColor, ownsFunc, srcCanvas);
       }
     };
   }
@@ -6551,21 +6690,21 @@ function drawThumbQOC(){
     // ── CC TEAM MODE ──────────────────────────────────────────────────────
     if(window.ccPickedTypes && typeof ccRunning!=='undefined' && ccRunning && ccTurn===classicPlayerColor){
       const ownsFunc=(p,_c)=> p.c===classicPlayerColor && !window.ccPlayerOwns(p,_c);
-      _openWalkOverlay(ccBoard, classicPlayerColor, ownsFunc, ccLegal, ccDoMove);
+      _openWalkOverlay(ccBoard, classicPlayerColor, ownsFunc, ccLegal, ccDoMove, document.getElementById('classicCanvas'));
       return;
     }
     // ── GTS TEAM MODE ─────────────────────────────────────────────────────
     if(window.gtsPickedTypes && typeof gtsRunning!=='undefined' && gtsRunning && gtsTurn===(window.gtsPlayerColor||'w')){
       const pc=window.gtsPlayerColor||'w';
       const ownsFunc=(p,_c)=> p.c===pc && !window.gtsPlayerOwns(p,_c);
-      _openWalkOverlay(gtsBoard, pc, ownsFunc, gtsGetMoves, gtsDoMove);
+      _openWalkOverlay(gtsBoard, pc, ownsFunc, gtsGetMoves, gtsDoMove, document.getElementById('gtsCanvas'));
       return;
     }
     // ── QOC TEAM MODE ─────────────────────────────────────────────────────
     if(window.qocSlotsActive && typeof qocRunning!=='undefined' && qocRunning && qocTurn===(window.qocPlayerColor||'w')){
       const pc=window.qocPlayerColor||'w';
       const ownsFunc=(p,_c)=> p.c===pc && !window.qocPlayerOwns(p);
-      _openWalkOverlay(qocBoard, pc, ownsFunc, qocGetMoves, qocDoMove);
+      _openWalkOverlay(qocBoard, pc, ownsFunc, qocGetMoves, qocDoMove, document.getElementById('qocCanvas'));
       return;
     }
     // ── Not in a valid team game ───────────────────────────────────────────
@@ -6576,9 +6715,21 @@ function drawThumbQOC(){
   // Replaces the raw WebSocket transport with Socket.io for shared multiplayer.
   // Same domain, path /api/socket. Auto-reconnects. AI bots fill empty match slots.
   let sock = null, sockReconnect = null;
+  // Switching accounts must re-authenticate the live socket, otherwise the server keeps
+  // routing invites/lobbies/match results to the account that was active when it connected.
+  window.csReauthSocket = function(){
+    try{ if(sock && sock.connected && myCode) sock.emit('auth', { code: myCode }); }catch(e){}
+  };
   window.currentMatch = null;
   function applyAccountFromServer(account){
     if(!account) return;
+    // Every account switch must go through the per-account layer (progress + claim keys
+    // bound to that code). This local copy used Math.max on shared globals, which is what
+    // let one account's numbers leak into the next one.
+    if(window.applyAccountFromServer && window.applyAccountFromServer !== applyAccountFromServer){
+      window.applyAccountFromServer(account);
+      return;
+    }
     // Only update name if server has a real name (not a placeholder)
     if(account.name && account.name !== 'Player' && account.name !== 'Player 1'){
       if(profile.name === 'Player 1' || profile.name === 'Player'){
@@ -6645,13 +6796,13 @@ function drawThumbQOC(){
       sock.on('match_state',(m)=>{ try{ window.onMatchState && window.onMatchState(m); }catch(e){} });
       sock.on('match_event',(m)=>{ try{ window.onMatchEvent && window.onMatchEvent(m); }catch(e){} });
       sock.on('player_left',(m)=> showToast('Player left ('+m.reason+')'));
-      sock.on('friend_invite',(m)=>{ if(window.showInvite){ window.showInvite(m.fromName,m.event,m.mode,m.from||m.fromCode); } else { showToast((m.fromName||'Friend')+' invites you to '+m.event+' '+m.mode); } try{ window._csNotifFire && window._csNotifFire('⚔️ Team Invite!', (m.fromName||'A friend')+' invites you to '+m.event+' '+m.mode,'invite'); }catch(e){} });
+      sock.on('friend_invite',(m)=>{ if(window.showInvite){ window.showInvite(m.fromName,m.event,m.mode,m.fromPid||m.fromCode); } else { showToast((m.fromName||'Friend')+' invites you to '+m.event+' '+m.mode); } try{ window._csNotifFire && window._csNotifFire('⚔️ Team Invite!', (m.fromName||'A friend')+' invites you to '+m.event+' '+m.mode,'invite'); }catch(e){} });
       sock.on('friend_invite_response',(m)=>{ if(m.accepted){ showToast((m.fromName||'Friend')+' accepted your invite!'); } else { showToast('Invite declined'); } });
 
       // ── Team lobby events ─────────────────────────────────────────────
       sock.on('team_lobby_invite',(m)=>{
         // Invitee receives a lobby invite with lobbyId
-        if(window.showInvite){ window.showInvite(m.fromName, m.event, m.mode, m.fromCode, m.lobbyId); }
+        if(window.showInvite){ window.showInvite(m.fromName, m.event, m.mode, m.fromPid||m.fromCode, m.lobbyId); }
         else { showToast((m.fromName||'Friend')+' invites you to '+m.event+' '+m.mode); }
         try{ window._csNotifFire && window._csNotifFire('⚔️ Team Invite!', (m.fromName||'Friend')+' wants to team up!', 'invite'); }catch(e){}
       });
@@ -6678,6 +6829,7 @@ function drawThumbQOC(){
       sock.on('team_lobby_error',(m)=>{ showToast('Lobby: '+(m.msg||'Error')); });
       // Move relay for team games
       sock.on('team_move',(m)=>{
+        try{ window.csWalkWaiting && window.csWalkWaiting(false); }catch(e){}
         try{ window.onTeamMove && window.onTeamMove(m); }catch(e){}
       });
       // Walk suggestion with 5s response window
@@ -6705,22 +6857,22 @@ function drawThumbQOC(){
               }
             }catch(e){}
             if(!applied){
-              if(m.fromCode&&window._currentLobbyId){
-                sock.emit('suggest_walk_response',{lobbyId:window._currentLobbyId,accepted:false,fromCode:m.fromCode});
+              if(m.fromPid&&window._currentLobbyId){
+                sock.emit('suggest_walk_response',{lobbyId:window._currentLobbyId,accepted:false,fromPid:m.fromPid});
               }
               showToast('That suggested move is no longer legal.');
               return;
             }
-            if(m.fromCode && window._currentLobbyId){
-              sock.emit('suggest_walk_response',{lobbyId:window._currentLobbyId,accepted:true,fromCode:m.fromCode});
+            if(m.fromPid && window._currentLobbyId){
+              sock.emit('suggest_walk_response',{lobbyId:window._currentLobbyId,accepted:true,fromPid:m.fromPid});
             }
             showToast('🤝 Walk accepted!');
           };
           const decline = ()=>{
             clearTimeout(window._walkExpireTimer);
             window._pendingWalkSuggestion = null;
-            if(m.fromCode && window._currentLobbyId){
-              sock.emit('suggest_walk_response',{lobbyId:window._currentLobbyId,accepted:false,fromCode:m.fromCode});
+            if(m.fromPid && window._currentLobbyId){
+              sock.emit('suggest_walk_response',{lobbyId:window._currentLobbyId,accepted:false,fromPid:m.fromPid});
             }
             showToast('✕ Walk suggestion declined');
           };
@@ -6734,6 +6886,7 @@ function drawThumbQOC(){
       });
       sock.on('suggest_walk_response',(m)=>{
         clearTimeout(_walkSuggestTimer);
+        window.csWalkWaiting && window.csWalkWaiting(false);
         if(m.accepted) showToast('🤝 Teammate accepted your walk!');
         else showToast('✕ Teammate declined the walk suggestion');
       });
@@ -6807,11 +6960,20 @@ function drawThumbQOC(){
   //  - Profile stats refresh on Profile screen open
   // ════════════════════════════════════════════════════════════════
   const APP_VERSION = 'v0.10';
+  // Single source of truth: every visible version label follows APP_VERSION, so a
+  // release only needs this constant (and the one in server.js) bumped.
+  (function syncVersionLabels(){
+    document.title = 'Chess Star ' + APP_VERSION;
+    const tb = document.querySelector('#titleBlock p'); if(tb) tb.textContent = APP_VERSION;
+    const vl = document.getElementById('versionLabel'); if(vl) vl.textContent = APP_VERSION;
+    const as = document.getElementById('acctSub');
+    if(as) as.textContent = APP_VERSION + ' — Sign in or create your account';
+  })();
 
   // ── i18n ──
   const I18N = {
     en: {
-      'menu.subtitle':'v0.09 — ONLINE — SELECT AN EVENT',
+      'menu.subtitle':'v0.10 — ONLINE — SELECT AN EVENT',
       'profile.title':'PROFILE','profile.wins':'WINS','profile.trophies':'TROPHIES','profile.pieces':'PIECES',
       'profile.name':'PLAYER NAME (MAX 10 CHARS)','profile.color':'NAME COLOR','profile.icon':'PROFILE ICON','profile.save':'SAVE',
       'settings.theme':'THEME','settings.dark':'DARK','settings.light':'LIGHT','settings.language':'LANGUAGE',
@@ -7163,8 +7325,7 @@ function drawThumbQOC(){
       ()=>{
         const legal=ccLegal(pick.sr,pick.sc).find(m=>m.r===pick.dr&&m.c===pick.dc&&m.castle===pick.mv.castle&&!!m.ep===!!pick.mv.ep);
         if(!legal) return;
-        ccSel={r:pick.sr,c:pick.sc};
-        ccValMoves=ccLegal(pick.sr,pick.sc);
+        ccSel=null; ccValMoves=[];
         scheduleBotAction('classic-ai-move',300,
           ()=>ccRunning&&!ccGameOver&&ccBoard===boardRef&&ccTurn===turn,
           ()=>{
@@ -7198,9 +7359,10 @@ function drawThumbQOC(){
     window.initClassic = function(){
       _origInitClassic.apply(this, arguments);
       const aiColor = classicPlayerColor==='w' ? 'b' : 'w';
-      if(ccTurn===aiColor){ setTimeout(ccAiPlay, 600); return; }
+      // Nobody moves until the intro overlay has finished counting down.
+      if(ccTurn===aiColor){ window.csAfterIntro('classicEvOverlay', ()=>setTimeout(ccAiPlay, 380)); return; }
       // v0.06 — if player's turn but no owned movable pieces, teammate plays first
-      if(window.ccPickedTypes && !ccPlayerHasMove()){ setTimeout(ccTeammateAiPlay, 700); }
+      if(window.ccPickedTypes && !ccPlayerHasMove()){ window.csAfterIntro('classicEvOverlay', ()=>setTimeout(ccTeammateAiPlay, 380)); }
     };
     try { eval('initClassic = window.initClassic'); } catch(e){}
   }
@@ -7254,8 +7416,8 @@ function drawThumbQOC(){
         const piece=ccBoard[pick.sr][pick.sc];
         const legal=ccLegal(pick.sr,pick.sc).find(m=>m.r===pick.dr&&m.c===pick.dc&&m.castle===pick.mv.castle&&!!m.ep===!!pick.mv.ep);
         if(!piece||window.ccPlayerOwns(piece,pick.sc)||!legal) return;
-        ccSel={r:pick.sr,c:pick.sc};
-        ccValMoves=ccLegal(pick.sr,pick.sc);
+        // Never paint the bot's legal moves: only the player's own selection is shown.
+        ccSel=null; ccValMoves=[];
         scheduleBotAction('classic-ally-move',300,
           ()=>ccRunning&&!ccGameOver&&ccBoard===boardRef&&ccTurn===turn,
           ()=>{
@@ -7288,7 +7450,8 @@ function drawThumbQOC(){
       const shield=target.c==='w'?gtsShieldW:gtsShieldB;
       const hp=target.c==='w'?gtsHpW:gtsHpB;
       // A shielded safe takes no damage: do not throw away a useful turn on it.
-      s+=shield>0?-42:(hp<=1?95:24+(4-hp)*7);
+      // hp = hits left before the safe breaks, so a safe at 1-2 is nearly a win.
+      s += shield>0 ? -42 : (hp<=1 ? 95 : (hp===2 ? 62 : 24+(4-hp)*7));
     } else if(target&&target.c!==aiColor){
       s+=(PIECE_VAL[target.t]||0)*5;
     }
@@ -7368,8 +7531,7 @@ function drawThumbQOC(){
       ()=>{
         const legal=gtsGetMoves(pick.sr,pick.sc).find(m=>m.r===pick.dr&&m.c===pick.dc&&!!m.safe===!!pick.mv.safe&&!!m.ep===!!pick.mv.ep);
         if(!legal) return;
-        gtsSel={r:pick.sr,c:pick.sc};
-        gtsValMoves=gtsGetMoves(pick.sr,pick.sc);
+        gtsSel=null; gtsValMoves=[];
         scheduleBotAction('gts-ai-move',300,
           ()=>gtsRunning&&!gtsGameOver&&gtsBoard===boardRef&&gtsTurn===turn,
           ()=>{
@@ -7426,8 +7588,8 @@ function drawThumbQOC(){
         const piece=gtsBoard[pick.sr][pick.sc];
         const legal=gtsGetMoves(pick.sr,pick.sc).find(m=>m.r===pick.dr&&m.c===pick.dc&&!!m.safe===!!pick.mv.safe&&!!m.ep===!!pick.mv.ep);
         if(!piece||window.gtsPlayerOwns(piece,pick.sc)||!legal) return;
-        gtsSel={r:pick.sr,c:pick.sc};
-        gtsValMoves=gtsGetMoves(pick.sr,pick.sc);
+        // Never paint the bot's legal moves: only the player's own selection is shown.
+        gtsSel=null; gtsValMoves=[];
         scheduleBotAction('gts-ally-move',300,
           ()=>gtsRunning&&!gtsGameOver&&gtsBoard===boardRef&&gtsTurn===turn,
           ()=>{
@@ -7462,8 +7624,8 @@ function drawThumbQOC(){
       _origInitGTS.apply(this, arguments);
       const myCol = window.gtsPlayerColor || 'w';
       const aiCol = myCol === 'w' ? 'b' : 'w';
-      if(gtsTurn === aiCol){ setTimeout(gtsAiPlay, 600); return; }
-      if(window.gtsPickedTypes && !gtsPlayerHasMove()){ setTimeout(gtsTeammateAiPlay, 700); }
+      if(gtsTurn === aiCol){ window.csAfterIntro('gtsEvOverlay', ()=>setTimeout(gtsAiPlay, 380)); return; }
+      if(window.gtsPickedTypes && !gtsPlayerHasMove()){ window.csAfterIntro('gtsEvOverlay', ()=>setTimeout(gtsTeammateAiPlay, 380)); }
     };
     try { eval('initGTS = window.initGTS'); } catch(e){}
   }
@@ -7570,7 +7732,7 @@ function drawThumbQOC(){
         }
         // Kick off teammate if player has no moves at start
         if(qocTurn === my && !qocPlayerHasMove()){
-          setTimeout(qocTeammateAiPlay, 700);
+          window.csAfterIntro('qocEvOverlay', ()=>setTimeout(qocTeammateAiPlay, 380));
         }
       } else {
         for(let r=0;r<8;r++) for(let c=0;c<8;c++){
@@ -7786,7 +7948,7 @@ function drawThumbQOC(){
   window.updateTeamLobby = function(m){
     _tlState.event   = m.event || _tlState.event;
     _tlState.mode    = m.mode  || _tlState.mode;
-    _tlState.isHost  = (m.hostCode === myCode);
+    _tlState.isHost  = m.hostPid ? (m.hostPid === window.myPid) : (m.hostCode === myCode);
     _tlState.players = m.players || _tlState.players;
     _tlState.readyCount = 0;
     document.getElementById('teamLobbyModal').classList.add('show');
@@ -7809,7 +7971,7 @@ function drawThumbQOC(){
     if(pb){
       pb.innerHTML = _tlState.players.map(p=>{
         const icon = (p.icon && p.icon.length < 8) ? p.icon : '🎭';
-        const isHost = _tlState.isHost && p.code === myCode;
+        const isHost = _tlState.isHost && p.isMe;
         return '<div class="tlPlayer">'
           +'<div class="tlPlayerIco">'+icon+'</div>'
           +'<div class="tlPlayerName">'+escapeHtml(p.name||'Player')+(isHost?' <span class="tlPlayerHost">HOST</span>':'')+'</div>'
@@ -7924,12 +8086,13 @@ function drawThumbQOC(){
       const div = document.createElement('div'); div.className='fItem';
       const ico = document.createElement('div'); ico.className='fIco'; ico.textContent='🎭';
       const info = document.createElement('div'); info.className='fInfo';
-      info.innerHTML = '<div class="fName">'+escapeHtml(p.name||'Player')+'</div><div class="fSub">#'+escapeHtml(p.code||'')+'</div>';
+      info.innerHTML = '<div class="fName">'+escapeHtml(p.name||'Player')+'</div><div class="fSub">'
+        +(p.wins!=null?p.wins+'W':'')+(p.trophies?' • '+p.trophies+'🏆':'')+'</div>';
       const bw = document.createElement('div'); bw.className='fBtns';
       const btn = document.createElement('button'); btn.className='fBtnSm'; btn.textContent='+ ADD';
       btn.onclick = async ()=>{
         try{
-          const r = await fetch('/api/account/friend-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:myCode,target:p.code})});
+          const r = await fetch('/api/account/friend-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:myCode,target:p.pid})});
           if(r.ok) showToast('Request sent to '+p.name); else showToast('Failed');
         }catch(e){ showToast('Server unreachable'); }
       };
@@ -8013,7 +8176,21 @@ function drawThumbQOC(){
     const mode = window.currentMode || '1v1';
     const needed = neededOverride || ({lps:6,'1v1':2,'2v2':4,'4v4':8}[mode]||2);
     if(neededEl) neededEl.textContent = needed;
+    // 5s when nobody else is searching this event, 10s when real players are around
+    // (and the queues of every mode of the same event are merged).
     let found = 1, secs = 5;
+    let deadline = Date.now() + 5000;
+    let extended = false;
+    const seenPlayers = (d)=>{
+      const same = Math.max(1, d.count||1);
+      const event = Math.max(1, d.total||same);
+      if(!extended && event > 1){
+        extended = true;
+        deadline = Math.max(deadline, Date.now() + 5000); // ~10s total
+        if(subEl) subEl.textContent = (eventName||'').toUpperCase()+' • PLAYERS FOUND — WAITING FOR THEM';
+      }
+      return same;
+    };
     titleEl.textContent = 'SEARCHING...';
     subEl.textContent   = eventName ? eventName.toUpperCase() : 'FINDING A MATCH';
     countEl.textContent = found;
@@ -8022,16 +8199,16 @@ function drawThumbQOC(){
     const sessId = 'mm'+(Date.now()+'').slice(-7)+Math.random().toString(36).slice(2,5);
     const ev = (eventName||'').toLowerCase().replace(/[\s]+/g,'_');
     fetch('/api/queue/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:sessId,event:ev,mode})})
-      .then(r=>r.json()).then(d=>{ found=Math.max(1,d.count||1); countEl.textContent=found; }).catch(()=>{});
+      .then(r=>r.json()).then(d=>{ found=seenPlayers(d); countEl.textContent=found; }).catch(()=>{});
     // Poll real queue count every 1.8s
     const pollT = setInterval(()=>{
       fetch('/api/queue/count?event='+encodeURIComponent(ev)+'&mode='+mode)
-        .then(r=>r.json()).then(d=>{ found=Math.max(1,d.count||1); countEl.textContent=found; }).catch(()=>{});
+        .then(r=>r.json()).then(d=>{ found=seenPlayers(d); countEl.textContent=found; }).catch(()=>{});
     },1800);
     // Countdown to AI fill
     const cdTimer = setInterval(()=>{
-      secs--;
-      secsEl.textContent = Math.max(0, secs);
+      secs = Math.max(0, Math.ceil((deadline - Date.now())/1000));
+      secsEl.textContent = secs;
       if(secs <= 0){
         clearInterval(cdTimer);
         clearInterval(pollT);
@@ -8257,11 +8434,11 @@ function drawThumbQOC(){
         const requests = j.requests || [];
 
         // 1. Friend came online
-        const nowOnline = new Set(friends.filter(f=>f.online).map(f=>f.code));
+        const nowOnline = new Set(friends.filter(f=>f.online).map(f=>f.pid));
         if(_initialized){
           for(const code of nowOnline){
             if(!_knownOnline.has(code)){
-              const f = friends.find(x=>x.code===code);
+              const f = friends.find(x=>x.pid===code);
               _notify('🟢 '+(f&&f.name||'Friend')+' is online', 'Tap Friends to invite them!', 'online-'+code);
             }
           }
@@ -8271,15 +8448,15 @@ function drawThumbQOC(){
         // 2. New friend request
         if(_initialized){
           for(const req of requests){
-            if(!_knownRequests.has(req.code)){
-              _knownRequests.add(req.code);
-              _notify('👋 Friend Request', (req.name||'Someone')+' wants to be friends!', 'req-'+req.code);
+            if(!_knownRequests.has(req.pid)){
+              _knownRequests.add(req.pid);
+              _notify('👋 Friend Request', (req.name||'Someone')+' wants to be friends!', 'req-'+req.pid);
             }
           }
           _saveState();
         } else {
           // First poll — just record what we already know (don't spam old requests)
-          requests.forEach(rq=>_knownRequests.add(rq.code));
+          requests.forEach(rq=>_knownRequests.add(rq.pid));
           _saveState();
         }
 
@@ -8445,7 +8622,7 @@ function _v08MakeFriendItem(p, btns){
 function _v08Invite(p){
   const wsRef = (typeof ws!=='undefined') ? ws : null;
   if(!wsRef||wsRef.readyState!==1){ window.showToast&&window.showToast('Not connected'); return; }
-  wsRef.send(JSON.stringify({type:'invite',target:p.code,event:(typeof currentEvent!=='undefined'?currentEvent:'lps'),mode:window.currentMode||'1v1'}));
+  wsRef.send(JSON.stringify({type:'invite',target:p.pid,event:(typeof currentEvent!=='undefined'?currentEvent:'lps'),mode:window.currentMode||'1v1'}));
   window.showToast&&window.showToast('Invite sent to '+p.name);
 }
 
@@ -8453,7 +8630,7 @@ function _v08ConfirmRemove(p){
   window._v08Confirm('Remove <b>'+_esc(p.name||'Player')+'</b> from friends?', async ()=>{
     try{
       const mc = (typeof myCode!=='undefined')?myCode:'';
-      await fetch('/api/account/friend-remove',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:mc,target:p.code})});
+      await fetch('/api/account/friend-remove',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:mc,target:p.pid})});
       if(window.refreshFriends) window.refreshFriends();
     }catch(e){}
   });
@@ -8461,7 +8638,7 @@ function _v08ConfirmRemove(p){
 
 function _v08Respond(p, accept){
   const mc = (typeof myCode!=='undefined')?myCode:'';
-  fetch('/api/account/friend-respond',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:mc,from:p.code,accept})})
+  fetch('/api/account/friend-respond',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:mc,from:p.pid,accept})})
     .then(()=>{ if(window.refreshFriends) window.refreshFriends(); }).catch(()=>{});
 }
 
@@ -8478,7 +8655,7 @@ setTimeout(()=>{
     const fOnline = (typeof onlinePlayers!=='undefined')?onlinePlayers:[];
     const mc = (typeof myCode!=='undefined')?myCode:null;
     if(tab==='online'){
-      const items = fOnline.filter(p=>p.code!==mc);
+      const items = fOnline.filter(p=>!p.isMe);
       if(!items.length){ body.innerHTML='<div id="frEmpty">No players online right now.</div>'; return; }
       items.forEach(p=>body.appendChild(_v08MakeFriendItem(p,['see','invite'])));
     } else if(tab==='add'){
@@ -8519,7 +8696,7 @@ window.renderSearchResults = function(hits){
     btn.onclick=async()=>{
       try{
         const mc=(typeof myCode!=='undefined')?myCode:'';
-        const r=await fetch('/api/account/friend-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:mc,target:p.code})});
+        const r=await fetch('/api/account/friend-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:mc,target:p.pid})});
         if(r.ok) window.showToast&&window.showToast('Request sent to '+p.name); else window.showToast&&window.showToast('Failed');
       }catch(e){ window.showToast&&window.showToast('Server unreachable'); }
     };
@@ -8937,6 +9114,297 @@ window.refreshFriends=async function(){
 };
 
 })();
+
+// ════════════════════════════════════════════════════════════════════
+// PER-ACCOUNT PROGRESS + CLAIM STATE
+// Every account owns its wins / trophies / streak / claimed milestones.
+// Switching accounts never inherits the previous account's progress, and a
+// claimed milestone is stored per account so it is never offered twice.
+// ════════════════════════════════════════════════════════════════════
+(function v011AccountProgress(){
+  const CODE_KEY     = 'chessstar_acct_code';
+  const PROG_PREFIX  = 'chessstar_prog_';
+  const LEGACY_KEYS  = { wins:'chessstar_wins', trophies:'chessstar_trophies', streak:'chessstar_streak', best:'chessstar_best_streak' };
+  const WIN_TIERS    = [1,2,5,10,15,20,25,30,35,40,50,60,75,100,125,150,200,250,300,400,500,750,1000];
+  const TROPHY_TIERS = [1,2,3,5,7,10,13,15,17,20,25,30,35,40,50,60,75,100];
+
+  let appliedCode = null;  // account whose progress is currently loaded in memory
+  let applying    = false; // true while globals are being assigned from an account
+
+  window.profile = profile; // other patch layers read window.profile
+
+  function readCode(){
+    try{ const c=(localStorage.getItem(CODE_KEY)||'').trim().toUpperCase(); return c||null; }catch(e){ return null; }
+  }
+  function readProg(code){
+    if(!code) return null;
+    try{ const raw=localStorage.getItem(PROG_PREFIX+code); return raw?JSON.parse(raw):null; }catch(e){ return null; }
+  }
+  function writeProg(code, p){
+    if(!code) return;
+    try{ localStorage.setItem(PROG_PREFIX+code, JSON.stringify(p)); }catch(e){}
+  }
+  function snapshot(){
+    return { wins:window.totalWins||0, trophies:window.totalTrophies||0, streak:window.winStreak||0, best:window.bestStreak||0 };
+  }
+  function persist(){
+    if(applying || !appliedCode) return;
+    writeProg(appliedCode, snapshot());
+  }
+  // Any path that writes the account code without going through applyAccount would leave
+  // progress and claims bound to the previous account (or to no account at all).
+  let syncing = false;
+  function syncActiveAccount(){
+    if(syncing) return;
+    const c = readCode();
+    if(!c || c===appliedCode) return;
+    syncing = true;
+    try{ applyAccount({ code:c }); } finally { syncing = false; }
+  }
+  function setCode(code){
+    try{ if(code) localStorage.setItem(CODE_KEY, code); }catch(e){}
+    window.myCode = code||null;
+    if(window.csSetCurrentCode) window.csSetCurrentCode(code||null);
+    if(window.csReauthSocket) window.csReauthSocket();
+    // Switch handlers render the code label before their async work resolves — redraw it
+    if(window.updateSaveCodeUI) window.updateSaveCodeUI();
+    const cc = document.getElementById('maCurCode');
+    if(cc) cc.textContent = code ? '#'+code : '#OFFLINE-MODE';
+  }
+  // Claim keys are shared with the v0.08 claim patch: chessstar_claimed_<kind>_<code>
+  function claimKey(kind, code){ return 'chessstar_claimed_'+kind+'_'+(code||'local'); }
+  function readClaims(kind, code){
+    try{ return new Set(JSON.parse(localStorage.getItem(claimKey(kind,code))||'[]')); }catch(e){ return new Set(); }
+  }
+  function writeClaims(kind, code, set){
+    try{ localStorage.setItem(claimKey(kind,code), JSON.stringify(Array.from(set))); }catch(e){}
+  }
+  // Old builds kept one shared claim list for the whole device — move it onto the
+  // account that is active now so already-claimed tiers are not offered again.
+  function migrateClaims(code){
+    if(!code) return;
+    ['wins','trophies'].forEach(kind=>{
+      const merged=readClaims(kind, code);
+      ['chessstar_claimed_'+kind, 'chessstar_claimed_'+kind+'_local'].forEach(k=>{
+        let arr=[]; try{ arr=JSON.parse(localStorage.getItem(k)||'[]'); }catch(e){}
+        if(!Array.isArray(arr) || !arr.length) return;
+        arr.forEach(t=>merged.add(t));
+        try{ localStorage.removeItem(k); }catch(e){}
+      });
+      writeClaims(kind, code, merged);
+    });
+  }
+  function pushProgress(){
+    const code=appliedCode; if(!code) return;
+    try{
+      fetch('/api/account/sync-wins',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+        code, wins:window.totalWins||0, best_streak:window.bestStreak||0, trophies:window.totalTrophies||0,
+        name:(profile&&profile.name)||'Player', color:(profile&&profile.color)||'#3498db',
+        icon:localStorage.getItem('chessstar_profile_icon')||''
+      })}).catch(()=>{});
+    }catch(e){}
+  }
+  function refreshUi(){
+    try{ window.updateMilestones && window.updateMilestones(); }catch(e){}
+    try{ window.refreshProfileStats && window.refreshProfileStats(); }catch(e){}
+    try{ window.refreshPieceLocks && window.refreshPieceLocks(); }catch(e){}
+    const pn=document.getElementById('pName');
+    if(pn){ pn.textContent=(profile&&profile.name)||'Player'; pn.style.color=(profile&&profile.color)||'#f1c40f'; }
+    const cc=document.getElementById('maCurCode');
+    if(cc) cc.textContent = window.myCode ? '#'+window.myCode : '#OFFLINE-MODE';
+    const scb=document.getElementById('saveCodeBox');
+    if(scb) scb.textContent = window.myCode ? '#'+window.myCode : '#OFFLINE-MODE';
+  }
+
+  // Single entry point for "this account is now active".
+  function applyAccount(data){
+    if(!data) return;
+    const code = ((data.code||'')||readCode()||'').toUpperCase() || null;
+    // A response that belongs to a previous account must not overwrite the active one
+    const current = readCode();
+    if(code && current && code!==current) return;
+    const switching = !!code && appliedCode!==code;
+    if(switching) persist(); // store the outgoing account's progress first
+
+    if(code) setCode(code);
+    appliedCode = code;
+    if(data.pid) window.myPid = data.pid;
+
+    const stored         = readProg(code) || {};
+    const serverWins     = typeof data.wins==='number' ? data.wins : null;
+    const serverTrophies = typeof data.trophies==='number' ? data.trophies : null;
+    const serverBest     = typeof data.best_streak==='number' ? data.best_streak : null;
+
+    const next = {
+      wins:     Math.max(stored.wins||0, serverWins||0),
+      trophies: Math.max(stored.trophies||0, serverTrophies||0),
+      best:     Math.max(stored.best||0, serverBest||0),
+      streak:   typeof stored.streak==='number' ? stored.streak : (typeof data.streak==='number' ? data.streak : 0)
+    };
+
+    applying = true;
+    window.totalWins     = next.wins;
+    window.totalTrophies = next.trophies;
+    window.bestStreak    = next.best;
+    window.winStreak     = next.streak;
+    applying = false;
+    writeProg(code, next);
+    try{
+      localStorage.setItem(LEGACY_KEYS.wins, String(next.wins));
+      localStorage.setItem(LEGACY_KEYS.trophies, String(next.trophies));
+      localStorage.setItem(LEGACY_KEYS.streak, String(next.streak));
+      localStorage.setItem(LEGACY_KEYS.best, String(next.best));
+    }catch(e){}
+
+    if(profile){
+      if(typeof data.name==='string' && data.name){
+        const placeholder = data.name==='Player' || data.name==='Player 1';
+        // On a real switch the account's own name always wins over the previous one
+        if(!placeholder || switching) profile.name = data.name;
+      }
+      if(typeof data.color==='string' && data.color) profile.color = data.color;
+    }
+    try{ savePersistedProfile(); }catch(e){}
+    try{ if(profile&&profile.name) localStorage.setItem('chessstar_acct_name', profile.name); }catch(e){}
+
+    if(code){
+      migrateClaims(code);
+      if(typeof data.icon==='string'){
+        try{
+          localStorage.setItem('chessstar_profile_icon', data.icon);
+          if(profile) profile.icon = data.icon;
+          if(window.applyProfileIcon) window.applyProfileIcon();
+        }catch(e){}
+      }
+    }
+
+    refreshUi();
+    // Switch handlers repaint the code label synchronously after this returns — repaint once more on the next tick
+    setTimeout(()=>{ try{ window.updateSaveCodeUI && window.updateSaveCodeUI(); }catch(e){} }, 0);
+    if(code && (serverWins===null || next.wins>serverWins || next.trophies>(serverTrophies||0))) pushProgress();
+    try{ window._csNotifRequestPerm && window._csNotifRequestPerm(); }catch(e){}
+  }
+  window.applyAccountFromServer = applyAccount;
+
+  // A match finished on an account that is no longer the active one: credit that
+  // account's own record instead of the one on screen.
+  window.csApplyResultToAccount = function(code, result, special, noStreakReset){
+    if(!code) return false;
+    const p = readProg(code) || { wins:0, trophies:0, streak:0, best:0 };
+    if(result==='win'){
+      p.wins = (p.wins||0)+1;
+      p.streak = (p.streak||0)+1;
+      p.best = Math.max(p.best||0, p.streak);
+      if(special) p.trophies = (p.trophies||0)+1;
+    } else if(result==='loss'){
+      if(!noStreakReset) p.streak = 0;
+      if(special) p.trophies = Math.max(0, (p.trophies||0)-1);
+    }
+    writeProg(code, p);
+    try{
+      fetch('/api/account/sync-wins',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+        code, wins:p.wins, best_streak:p.best, trophies:p.trophies
+      })}).catch(()=>{});
+    }catch(e){}
+    return true;
+  };
+
+  // Progress changes anywhere in the game land in this account's own record
+  const _origUpdateMilestones = window.updateMilestones;
+  window.updateMilestones = function(){
+    syncActiveAccount();
+    if(_origUpdateMilestones) _origUpdateMilestones.apply(this, arguments);
+    // the base bar highlight reads a device-wide claim list, so re-evaluate it per account
+    const claimable=(tiers,value,claimed)=>{ for(let i=0;i<tiers.length;i++) if(value>=tiers[i] && !claimed.has(tiers[i])) return true; return false; };
+    const wBtn=document.getElementById('winsBar');
+    if(wBtn) wBtn.classList.toggle('claimable', claimable(WIN_TIERS, window.totalWins||0, readClaims('wins', appliedCode)));
+    const tBtn=document.getElementById('trophyBar');
+    if(tBtn) tBtn.classList.toggle('claimable', claimable(TROPHY_TIERS, window.totalTrophies||0, readClaims('trophies', appliedCode)));
+    persist();
+  };
+
+  // Milestone list + claim action, with an atomic claim so a tier can never be granted twice
+  window.openMilestone = function(kind){
+    syncActiveAccount();
+    const modal=document.getElementById('milestoneModal');
+    const list=document.getElementById('msList');
+    if(!modal||!list) return;
+    const isWins = kind!=='trophies';
+    const tiers  = isWins?WIN_TIERS:TROPHY_TIERS;
+    const value  = isWins?(window.totalWins||0):(window.totalTrophies||0);
+    const code   = readCode() || appliedCode; // claims always belong to the account on screen
+    const claimed=readClaims(kind, code);
+    const title=document.getElementById('msTitle');
+    const subt=document.getElementById('msSubtitle');
+    if(title) title.textContent = isWins?'🏅 PROGRESSIVE WINS':'🏆 PROGRESSIVE TROPHIES';
+    const info=document.getElementById('msTrophyInfoBtn'); if(info) info.style.display=isWins?'none':'inline-flex';
+    if(subt) subt.textContent = isWins ? ('You have '+value+' wins. Wins are forever.') : ('You have '+value+' trophies.');
+    list.innerHTML='';
+    tiers.forEach(t=>{
+      const reached=value>=t, isClaimed=claimed.has(t), claimable=reached&&!isClaimed;
+      const div=document.createElement('div');
+      div.className='msTier '+(claimable?'claim':(reached?'reached':'future'));
+      div.innerHTML='<span class="tval">'+(isWins?'🏅 ':'🏆 ')+t+'</span><span class="tact">'
+        +(claimable?'TAP TO CLAIM':(isClaimed?'✓ CLAIMED':(reached?'✓ REACHED':'LOCKED')))+'</span>';
+      if(claimable){
+        div.onclick=()=>{
+          const fresh=readClaims(kind, code);
+          if(fresh.has(t)) return; // already claimed — ignore repeat taps
+          fresh.add(t);
+          writeClaims(kind, code, fresh);
+          window.showToast && window.showToast('Claimed '+t+(isWins?' wins':' trophies')+'!');
+          window.openMilestone(kind);
+          window.updateMilestones && window.updateMilestones();
+        };
+      }
+      list.appendChild(div);
+    });
+    modal.classList.add('show');
+  };
+
+  // A brand-new account starts at zero — it must not inherit the previous one
+  const _origCreate = window.maCreateNewAccount;
+  if(_origCreate){
+    window.maCreateNewAccount = async function(){
+      const before = readCode();
+      await _origCreate.apply(this, arguments);
+      const after = readCode();
+      if(after && after!==before){
+        applyAccount({ code:after, wins:0, trophies:0, best_streak:0, streak:0, name:'Player', color:'#f1c40f' });
+      }
+    };
+  }
+  // "Switch to this" (add account by code) also has to re-assert the new account:
+  // it only stored the code and called netConnect(), which keeps the old socket/state.
+  const _origConfirmAdd = window.maConfirmAdd;
+  if(_origConfirmAdd){
+    window.maConfirmAdd = async function(){
+      await _origConfirmAdd.apply(this, arguments);
+      const code = readCode();
+      if(code) applyAccount({ code });
+    };
+  }
+
+  window.addEventListener('pagehide', persist);
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') persist(); });
+
+  // Boot: bind progress + claim keys to the account stored on this device
+  const bootCode = readCode();
+  window.myCode = bootCode;
+  appliedCode = bootCode;
+  if(bootCode){
+    const stored = readProg(bootCode);
+    if(stored){
+      applying = true;
+      window.totalWins     = stored.wins||0;
+      window.totalTrophies = stored.trophies||0;
+      window.bestStreak    = stored.best||0;
+      window.winStreak     = stored.streak||0;
+      applying = false;
+    }
+    migrateClaims(bootCode);
+  }
+})();
 </script>
 
 <!-- ═══════════════════════════════════════════════ v0.08 HTML MODALS ═══ -->
@@ -9276,6 +9744,20 @@ window.showComingSoon = function(feature) {
   // ── Expose piece move SFX ─────────────────────────────────────────
   window._sfxMove=function(){ playSFX(moveBuf); };
 
+  // ── Leaving the site/app must silence the music ──────────────────
+  function silenceAllAudio(){
+    stopMusic();
+    try{ if(actx && actx.state==='running') actx.suspend(); }catch(e){}
+  }
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='hidden'){ silenceAllAudio(); return; }
+    try{ if(actx && actx.state==='suspended') actx.resume(); }catch(e){}
+    var a=document.querySelector('.screen.active');
+    if(a && MENU_SCREENS.has(a.id) && !musicPlaying) startMusic();
+  });
+  window.addEventListener('pagehide',silenceAllAudio);
+  window.addEventListener('blur',function(){ if(document.visibilityState==='hidden') silenceAllAudio(); });
+
   // ══ BEAT-SYNCED MENU EFFECTS ══════════════════════════════════════
 
   function getFxCv(){
@@ -9424,6 +9906,235 @@ window.showComingSoon = function(feature) {
 
   requestAnimationFrame(fxFrame);
 
+})();
+</script>
+
+<script>
+/* v0.10 — shared match FX: last-move highlight + death burst.
+   One registry feeds both the live boards and Matches Replay, so an effect
+   registered here is recorded in the match and replayed with it. */
+(function(){
+  const TTL = 6000;
+  const COLORS = { green:'46,204,113', red:'231,76,60', blue:'52,152,219' };
+  const effects = [];
+  const state = {};                     // kind -> { move, deaths, parts }
+
+  function st(kind){
+    return state[kind] || (state[kind] = { move:null, deaths:[], parts:[] });
+  }
+
+  function paintSquares(ctx, m, sq, ox, oy, alpha){
+    const rgb = COLORS[m.color] || COLORS.red;
+    [[m.fr,m.fc,0.18],[m.tr,m.tc,0.36]].forEach(function(cell){
+      const r=cell[0], c=cell[1], a=cell[2];
+      ctx.fillStyle = 'rgba('+rgb+','+(a*alpha).toFixed(3)+')';
+      ctx.fillRect(ox+c*sq, oy+r*sq, sq, sq);
+      ctx.strokeStyle = 'rgba('+rgb+','+(0.9*alpha).toFixed(3)+')';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(ox+c*sq+1, oy+r*sq+1, sq-2, sq-2);
+    });
+  }
+
+  // One shard layout, used by the live burst and by the replay burst.
+  function drawBurst(ctx, cx, cy, sq, light, p, alpha, poison){
+    if(alpha <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    // Poison deaths burn green and leave a rising smog cloud; captures stay wood-coloured.
+    const halo = poison ? 'rgba(120,220,80,' : 'rgba(155,225,93,';
+    ctx.fillStyle = halo+(0.45*(1-p)).toFixed(3)+')';
+    ctx.beginPath(); ctx.arc(cx, cy, sq*(0.16+0.34*p)*(poison?1.35:1), 0, Math.PI*2); ctx.fill();
+    if(poison){
+      for(let i=0;i<5;i++){
+        const a = (i/5)*Math.PI*2;
+        const rise = sq*(0.15+0.55*p);
+        ctx.fillStyle = 'rgba(90,200,60,'+(0.30*(1-p)).toFixed(3)+')';
+        ctx.beginPath();
+        ctx.arc(cx+Math.cos(a)*sq*0.22, cy-rise+Math.sin(a)*sq*0.10, sq*(0.10+0.08*p), 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+    const cols = poison ? ['#8bd45a','#2f6b18'] : (light ? ['#f4e6c2','#cdb083'] : ['#6b4423','#3f2410']);
+    for(let i=0;i<10;i++){
+      const a = (i/10)*Math.PI*2 + 0.6;
+      const d = sq*(0.10 + 0.46*p);
+      const x = cx + Math.cos(a)*d;
+      const y = cy + Math.sin(a)*d - sq*0.20*p*p;
+      const sz = sq*0.13*(1-0.5*p);
+      ctx.save(); ctx.translate(x,y); ctx.rotate(a + p*2.2);
+      ctx.fillStyle = cols[i%2];
+      ctx.fillRect(-sz/2, -sz/2, sz, sz*0.7);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // ── effect 1: last move ──────────────────────────────────────────
+  effects.push({
+    live: function(ctx, s, g){
+      const m = s.move; if(!m) return;
+      const age = Date.now() - m.t;
+      if(age > TTL){ s.move = null; return; }
+      paintSquares(ctx, m, g.sq, g.ox, g.oy, Math.max(0, 1 - age/TTL));
+    },
+    replay: function(ctx, frame, prev, t, g){
+      if(frame.last) paintSquares(ctx, frame.last, g.sq, g.ox, g.oy, 1);
+    }
+  });
+
+  // ── effect 2: death burst ────────────────────────────────────────
+  effects.push({
+    live: function(ctx, s, g){
+      if(!s.parts.length) return;
+      const now = Date.now();
+      for(let i=s.parts.length-1;i>=0;i--){
+        const p = s.parts[i], age = now - p.t0;
+        if(age > 900){ s.parts.splice(i,1); continue; }
+        const k = age/900;
+        drawBurst(ctx, g.ox+(p.c+0.5)*g.sq, g.oy+(p.r+0.5)*g.sq, g.sq, p.light, k, 1-k*0.9, p.cause==='poison');
+      }
+    },
+    replay: function(ctx, frame, prev, t, g){
+      (frame.deaths||[]).forEach(function(d){
+        drawBurst(ctx, g.ox+(d.c+0.5)*g.sq, g.oy+(d.r+0.5)*g.sq, g.sq, d.light, 0.55, 0.85, d.cause==='poison');
+      });
+    }
+  });
+
+  window.csFx = {
+    register: function(eff){ effects.push(eff); },
+    noteMove: function(kind, fr, fc, tr, tc, color){
+      st(kind).move = {fr:fr, fc:fc, tr:tr, tc:tc, color:color, t:Date.now()};
+    },
+    noteDeath: function(kind, r, c, piece, cause){
+      const s = st(kind), light = !!(piece && piece.isLight);
+      const why = cause || 'capture';
+      s.deaths.push({r:r, c:c, light:light, cause:why});
+      s.parts.push({r:r, c:c, light:light, cause:why, t0:Date.now()});
+    },
+    // Frame payload: last move + every death since the previous snapshot.
+    frameExtra: function(kind){
+      const s = st(kind), m = s.move;
+      return {
+        last: m ? {fr:m.fr, fc:m.fc, tr:m.tr, tc:m.tc, color:m.color} : null,
+        deaths: s.deaths.splice(0, s.deaths.length)
+      };
+    },
+    paintLive: function(ctx, kind, geom){
+      const s = st(kind);
+      effects.forEach(function(e){ try{ e.live(ctx, s, geom); }catch(err){} });
+    },
+    paintReplay: function(ctx, kind, frame, prev, t, geom){
+      // Frame snapshots keep the effect data under `fx`; older ones may be flat.
+      const fr = (frame && frame.fx) || frame || {};
+      effects.forEach(function(e){ try{ e.replay(ctx, fr, prev||null, t===undefined?1:t, geom); }catch(err){} });
+    }
+  };
+
+  // ── live hooks ───────────────────────────────────────────────────
+  function snapBoard(board){
+    const m = {};
+    if(!board) return m;
+    for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+      const p = board[r] && board[r][c];
+      if(p) m[r+','+c] = p;
+    }
+    return m;
+  }
+  // A piece "died" when the object is gone from the board (identity survives moves).
+  function diffDeaths(kind, before, board, move){
+    if(!board) return;
+    const alive = new Set();
+    for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+      const p = board[r] && board[r][c];
+      if(p) alive.add(p);
+    }
+    Object.keys(before).forEach(function(k){
+      if(alive.has(before[k])) return;
+      const rc = k.split(',');
+      const r0 = +rc[0], c0 = +rc[1];
+      // A piece that vanished from the move's destination was captured; anything
+      // else that disappeared in LPS was eaten by the poison ring.
+      const captured = !!(move && move.tr===r0 && move.tc===c0);
+      window.csFx.noteDeath(kind, r0, c0, before[k], captured ? 'capture' : (kind==='lps' ? 'poison' : 'capture'));
+    });
+  }
+  function moveColor(piece, myColor, ownsFn){
+    if(!piece) return 'red';
+    const col = piece.c !== undefined ? piece.c : (piece.player===0 ? 'w' : 'b');
+    if(myColor && col !== myColor) return 'red';
+    if(ownsFn && !ownsFn(piece)) return 'blue';
+    return 'green';
+  }
+  // Wraps a `<x>DoMove(fr,fc,tr,tc,mv)` so the move is recorded and deaths detected.
+  function hookMove(kind, boardFn, colorFn){
+    const orig = window[kind+'DoMove'];
+    if(typeof orig !== 'function') return;
+    let depth = 0;
+    window[kind+'DoMove'] = function(fr, fc, tr, tc){
+      if(depth > 0) return orig.apply(this, arguments);   // nested call: the outer wrapper diffs
+      const board = boardFn(), before = snapBoard(board);
+      const piece = board && board[fr] && board[fr][fc];
+      const color = colorFn(piece, fc);
+      depth++;
+      let out;
+      try { out = orig.apply(this, arguments); } finally { depth--; }
+      if(piece && board[tr] && board[tr][tc] === piece) window.csFx.noteMove(kind, fr, fc, tr, tc, color);
+      diffDeaths(kind, before, board, {tr:tr, tc:tc});
+      return out;
+    };
+  }
+  hookMove('cc',  function(){ return ccBoard;  },
+    function(p, fc){ return moveColor(p, classicPlayerColor, function(x){ return window.ccPlayerOwns ? window.ccPlayerOwns(x, fc) : true; }); });
+  hookMove('gts', function(){ return gtsBoard; },
+    function(p, fc){ return moveColor(p, window.gtsPlayerColor, function(x){ return window.gtsPlayerOwns ? window.gtsPlayerOwns(x, fc) : true; }); });
+  hookMove('qoc', function(){ return qocBoard; },
+    function(p, fc){ return moveColor(p, window.qocPlayerColor, function(x){ return window.qocPlayerOwns ? window.qocPlayerOwns(x) : true; }); });
+
+  // LPS moves carry their own shape (sx,sy,dx,dy) and run the turn inside.
+  const _lpsDo = window.lpsDoMove;
+  if(typeof _lpsDo === 'function'){
+    let inMove = false;
+    window.lpsDoMove = function(sx, sy, dx, dy){
+      const before = snapBoard(lpsBoard);
+      const piece = lpsBoard[sy] && lpsBoard[sy][sx];
+      inMove = true;
+      let ok;
+      try { ok = _lpsDo.apply(this, arguments); } finally { inMove = false; }
+      // A shield block returns true without moving — only highlight real moves.
+      const moved = !!(ok && piece && lpsBoard[dy] && lpsBoard[dy][dx] === piece);
+      if(moved){
+        window.csFx.noteMove('lps', sy, sx, dy, dx, piece.player===0 ? 'green' : 'red');
+      }
+      diffDeaths('lps', before, lpsBoard, moved ? {tr:dy, tc:dx} : null);
+      return ok;
+    };
+    const _lpsNext = window.lpsNextTurn;
+    if(typeof _lpsNext === 'function'){
+      window.lpsNextTurn = function(){
+        if(inMove) return _lpsNext.apply(this, arguments);
+        const before = snapBoard(lpsBoard);
+        const out = _lpsNext.apply(this, arguments);
+        diffDeaths('lps', before, lpsBoard);
+        return out;
+      };
+    }
+  }
+
+  // Paint after the board's own draw, exactly like the replay paints after its board.
+  function hookDraw(kind, ctxGetter, sq){
+    const orig = window[kind+'Draw'];
+    if(typeof orig !== 'function') return;
+    window[kind+'Draw'] = function(){
+      const out = orig.apply(this, arguments);
+      window.csFx.paintLive(ctxGetter(), kind, {sq:sq, ox:0, oy:0});
+      return out;
+    };
+  }
+  hookDraw('lps', function(){ return lpsX; }, LTL);
+  hookDraw('cc',  function(){ return ccX;  }, CTL);
+  hookDraw('gts', function(){ return gtsX; }, GTL);
+  hookDraw('qoc', function(){ return qocX; }, QTL);
 })();
 </script>
 
