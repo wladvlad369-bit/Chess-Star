@@ -17,7 +17,7 @@ const PORT = process.env.PORT || 8080;
 const onlineSockets = new Map();   // code → socketId
 const socketToCode  = new Map();   // socketId → code
 const lobbies       = new Map();   // lobbyId → { players, event, mode, ready, hostCode }
-const APP_VERSION = "v0.10";
+const APP_VERSION = "v0.11";
 
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public"), { extensions: ["html"] }));
@@ -44,6 +44,9 @@ function newAccount(code, name, color) {
     streak: 0,
     best_streak: 0,
     trophies: 0,
+    // Milestone tiers this account already collected. Kept on the server so a
+    // second device (or a cleared browser) cannot collect the same tier twice.
+    claims: { wins: [], trophies: [] },
     lastSeen: Date.now(),
     wins_updated_at: 0,
     streak_updated_at: 0,
@@ -159,6 +162,7 @@ function createPgStorage(databaseUrl) {
       streak: r.streak || 0,
       best_streak: r.best_streak || 0,
       trophies: r.trophies || 0,
+      claims: (r.claims && typeof r.claims === 'object') ? r.claims : { wins: [], trophies: [] },
       lastSeen: Number(r.last_seen),
       wins_updated_at: Number(r.wins_updated_at || 0),
       streak_updated_at: Number(r.streak_updated_at || 0),
@@ -197,6 +201,7 @@ function createPgStorage(databaseUrl) {
         "ALTER TABLE chess_accounts ADD COLUMN IF NOT EXISTS wins_updated_at BIGINT NOT NULL DEFAULT 0",
         "ALTER TABLE chess_accounts ADD COLUMN IF NOT EXISTS streak_updated_at BIGINT NOT NULL DEFAULT 0",
         "ALTER TABLE chess_accounts ADD COLUMN IF NOT EXISTS icon TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE chess_accounts ADD COLUMN IF NOT EXISTS claims JSONB NOT NULL DEFAULT '{}'::jsonb",
       ]) {
         try { await pool.query(col); } catch(e) { /* already exists */ }
       }
@@ -232,12 +237,13 @@ function createPgStorage(databaseUrl) {
     async save(a) {
       await pool.query(
         `INSERT INTO chess_accounts
-           (code, name, color, icon, wins, streak, best_streak, trophies, last_seen, wins_updated_at, streak_updated_at, friends, requests, replays)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::jsonb)
+           (code, name, color, icon, wins, streak, best_streak, trophies, claims, last_seen, wins_updated_at, streak_updated_at, friends, requests, replays)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,$11,$12,$13,$14,$15::jsonb)
          ON CONFLICT (code) DO UPDATE SET
            name=EXCLUDED.name, color=EXCLUDED.color, icon=EXCLUDED.icon,
            wins=EXCLUDED.wins, streak=EXCLUDED.streak,
            best_streak=EXCLUDED.best_streak, trophies=EXCLUDED.trophies,
+           claims=EXCLUDED.claims,
            last_seen=EXCLUDED.last_seen,
            wins_updated_at=EXCLUDED.wins_updated_at,
            streak_updated_at=EXCLUDED.streak_updated_at,
@@ -246,6 +252,7 @@ function createPgStorage(databaseUrl) {
         [
           a.code, a.name, a.color, a.icon||"",
           a.wins, a.streak||0, a.best_streak||0, a.trophies||0,
+          JSON.stringify(a.claims || { wins: [], trophies: [] }),
           a.lastSeen, a.wins_updated_at||0, a.streak_updated_at||0,
           Array.from(a.friends), Array.from(a.requests),
           JSON.stringify(a.replays),
@@ -352,14 +359,18 @@ app.post("/api/account/upsert", async (req, res, next) => {
 app.post("/api/account/login", async (req, res, next) => {
   try {
     const code = req.body && typeof req.body.code === "string" ? normalizeCode(req.body.code) : "";
+    // Lookups (Manage Accounts) pass create:false — an unknown code must never
+    // silently create an account, it has to come back as "doesn't exist".
+    const mayCreate = !(req.body && req.body.create === false);
     if (code.length < 12 || code.length > 13) return res.status(400).json({ error: "Invalid code length" });
     let a = await storage.get(code);
     if (!a) {
+      if (!mayCreate) return res.status(404).json({ error: "Account doesn't exist" });
       a = newAccount(code, "Player", "#3498db");
       await storage.save(a);
     }
     await touch(a);
-    res.json({ code: a.code, pid: pidFor(a.code), name: a.name, color: a.color, icon: a.icon||"", wins: a.wins, streak: a.streak||0, best_streak: a.best_streak||0, trophies: a.trophies||0 });
+    res.json({ code: a.code, pid: pidFor(a.code), name: a.name, color: a.color, icon: a.icon||"", wins: a.wins, streak: a.streak||0, best_streak: a.best_streak||0, trophies: a.trophies||0, claims: a.claims || { wins: [], trophies: [] } });
   } catch (e) { next(e); }
 });
 
@@ -369,7 +380,36 @@ app.get("/api/account/me", async (req, res, next) => {
     const a = await storage.get(code);
     if (!a) return res.status(404).json({ error: "Not found" });
     await touch(a);
-    res.json({ code: a.code, pid: pidFor(a.code), name: a.name, color: a.color, icon: a.icon||"", wins: a.wins, streak: a.streak||0, best_streak: a.best_streak||0, trophies: a.trophies||0 });
+    res.json({ code: a.code, pid: pidFor(a.code), name: a.name, color: a.color, icon: a.icon||"", wins: a.wins, streak: a.streak||0, best_streak: a.best_streak||0, trophies: a.trophies||0, claims: a.claims || { wins: [], trophies: [] } });
+  } catch (e) { next(e); }
+});
+
+// ── GET /api/account/claims — tiers this account already collected ───────────
+app.get("/api/account/claims", async (req, res, next) => {
+  try {
+    const code = typeof req.query.code === "string" ? normalizeCode(req.query.code) : "";
+    const a = await storage.get(code);
+    if (!a) return res.status(404).json({ error: "Not found" });
+    const c = a.claims || { wins: [], trophies: [] };
+    res.json({ wins: c.wins || [], trophies: c.trophies || [] });
+  } catch (e) { next(e); }
+});
+
+// ── POST /api/account/claims — record a collected tier (idempotent) ──────────
+app.post("/api/account/claims", async (req, res, next) => {
+  try {
+    const code = req.body && typeof req.body.code === "string" ? normalizeCode(req.body.code) : "";
+    const kind = req.body && req.body.kind === "trophies" ? "trophies" : "wins";
+    const tier = req.body && Number(req.body.tier);
+    if (!code || !Number.isFinite(tier)) return res.status(400).json({ error: "code and tier required" });
+    const a = await storage.get(code);
+    if (!a) return res.status(404).json({ error: "Not found" });
+    a.claims = a.claims || { wins: [], trophies: [] };
+    const list = Array.isArray(a.claims[kind]) ? a.claims[kind] : [];
+    if (!list.includes(tier)) list.push(tier);
+    a.claims[kind] = list;
+    await storage.save(a);
+    res.json({ wins: a.claims.wins || [], trophies: a.claims.trophies || [] });
   } catch (e) { next(e); }
 });
 
@@ -482,9 +522,25 @@ app.post("/api/account/sync-wins", async (req, res, next) => {
       if (localBest > (a.best_streak||0)) { a.best_streak = localBest; a.streak_updated_at = now; }
       if (localTroph > (a.trophies||0)) a.trophies = localTroph;
     }
+    // Merge any locally collected milestone tiers so an account never loses a
+    // claim it made on another device / before the claims were server-side.
+    const clientClaims = req.body && req.body.claims;
+    if (clientClaims && typeof clientClaims === 'object') {
+      a.claims = a.claims || { wins: [], trophies: [] };
+      for (const kind of ['wins', 'trophies']) {
+        const incoming = Array.isArray(clientClaims[kind]) ? clientClaims[kind] : [];
+        if (!incoming.length) continue;
+        const list = Array.isArray(a.claims[kind]) ? a.claims[kind] : [];
+        for (const t of incoming) {
+          const n = Number(t);
+          if (Number.isFinite(n) && !list.includes(n)) list.push(n);
+        }
+        a.claims[kind] = list;
+      }
+    }
     await touch(a);
     if (localWins > 0) console.log(`[sync-wins] ${a.name} (${code}) wins=${a.wins} best_streak=${a.best_streak}`);
-    res.json({ ok: true, wins: a.wins, best_streak: a.best_streak||0, trophies: a.trophies||0, icon: a.icon||'' });
+    res.json({ ok: true, wins: a.wins, best_streak: a.best_streak||0, trophies: a.trophies||0, icon: a.icon||'', claims: a.claims || { wins: [], trophies: [] } });
   } catch(e) { next(e); }
 });
 

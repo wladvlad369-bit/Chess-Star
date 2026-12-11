@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Chess Star v0.10</title>
+<title>Chess Star v0.11</title>
 <script src="/socket.io/socket.io.js" defer></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -60,6 +60,59 @@ body.lightTheme #root{background:#f5ecd8;border-color:#a08060;}
 /* Settings — pinned to right corner */
 #settingsBtn{position:static;width:36px;height:36px;flex-shrink:0;border:2px solid #5d4037;border-radius:7px;background:#1a0800;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s,transform .25s;}
 #settingsBtn:hover{border-color:#f1c40f;}
+/* v0.11 — drawer button: three bars that fold into a left arrow */
+#drawerBtn{position:relative;width:36px;height:36px;flex-shrink:0;border:2px solid #5d4037;border-radius:7px;background:#1a0800;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s,background .2s;}
+#drawerBtn:hover{border-color:#f1c40f;}
+#drawerBtn .db{position:absolute;left:9px;width:16px;height:2.5px;border-radius:2px;background:#f1c40f;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s ease;}
+#drawerBtn .db1{transform:translateY(-6px);}
+#drawerBtn .db2{transform:translateY(0);}
+#drawerBtn .db3{transform:translateY(6px);}
+#drawerBtn.open{border-color:#f1c40f;background:#241000;}
+#drawerBtn.open .db1{width:12px;transform:translateY(0) rotate(-42deg);transform-origin:left center;}
+#drawerBtn.open .db3{width:12px;transform:translateY(0) rotate(42deg);transform-origin:left center;}
+body.lightTheme #drawerBtn{background:#fff8e8;border-color:#a08060;}
+body.lightTheme #drawerBtn .db{background:#7a4e20;}
+
+/* v0.11 — drawer menu */
+#drawerScrim{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:118;}
+#drawerScrim.open{opacity:1;pointer-events:auto;}
+#appDrawer{position:absolute;top:0;right:0;height:100%;width:286px;max-width:88%;background:linear-gradient(180deg,#1c0e04 0%,#0d0600 100%);border-left:2px solid #5d4037;box-shadow:-10px 0 26px rgba(0,0,0,.65);transform:translateX(102%);transition:transform .34s cubic-bezier(.22,1,.36,1);z-index:120;display:flex;flex-direction:column;will-change:transform;}
+#appDrawer.open{transform:translateX(0);}
+body.lightTheme #appDrawer{background:linear-gradient(180deg,#fff8e8 0%,#f0e2c8 100%);border-left-color:#a08060;}
+#drawerHead{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 10px;border-bottom:1px solid rgba(93,64,55,.6);}
+#drawerTitle{font-size:13px;font-weight:bold;letter-spacing:3px;color:#f1c40f;}
+body.lightTheme #drawerTitle{color:#7a4e20;}
+#drawerClose{background:none;border:none;color:#a08060;font-size:14px;cursor:pointer;padding:4px 6px;}
+#drawerClose:hover{color:#f1c40f;}
+#drawerTabs{display:flex;flex-direction:column;padding:8px 8px 4px;gap:2px;}
+.dTab{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:7px;font-size:11px;font-weight:bold;letter-spacing:1px;color:#c9a87c;cursor:pointer;transition:background .18s,color .18s,transform .18s;}
+.dTab:hover{background:rgba(241,196,15,.08);color:#f1c40f;}
+.dTab.on{background:rgba(241,196,15,.14);color:#f1c40f;transform:translateX(2px);}
+.dTab .dIco{width:16px;text-align:center;font-size:12px;}
+body.lightTheme .dTab{color:#7a5030;}
+body.lightTheme .dTab.on,body.lightTheme .dTab:hover{color:#5a3000;background:rgba(122,78,32,.14);}
+#drawerPanes{flex:1;overflow-y:auto;padding:6px 12px 18px;}
+.dPane{display:none;}
+.dPane.on{display:block;animation:dPaneIn .26s ease;}
+@keyframes dPaneIn{from{opacity:0;transform:translateX(10px);}to{opacity:1;transform:translateX(0);}}
+.dHint{font-size:9px;color:#8a6b4a;line-height:1.5;margin-bottom:8px;}
+.dCheck{display:flex;align-items:center;gap:9px;padding:8px 6px;font-size:11px;color:#e0c9a6;font-weight:bold;letter-spacing:1px;cursor:pointer;border-bottom:1px solid rgba(93,64,55,.35);}
+.dCheck input{appearance:none;width:16px;height:16px;border:2px solid #5d4037;border-radius:4px;background:#140800;cursor:pointer;position:relative;flex-shrink:0;transition:background .15s,border-color .15s;}
+.dCheck input:checked{background:#f1c40f;border-color:#f1c40f;}
+.dCheck input:checked::after{content:'✓';position:absolute;inset:-4px 0 0 1px;font-size:12px;color:#1a0800;font-weight:bold;}
+body.lightTheme .dCheck{color:#5a3a18;border-bottom-color:rgba(160,128,96,.3);}
+.dWip{text-align:center;padding:34px 10px;}
+.dWipIco{font-size:34px;margin-bottom:10px;opacity:.8;}
+.dWipTitle{font-size:12px;font-weight:bold;letter-spacing:3px;color:#f1c40f;margin-bottom:10px;}
+.dWipTxt{font-size:10px;line-height:1.6;color:#a08060;}
+
+/* v0.11 — in-match HUD (Connection tab decides what is shown) */
+#matchHud{position:absolute;top:46px;right:8px;z-index:30;display:none;flex-direction:column;gap:3px;align-items:flex-end;pointer-events:none;font-family:Verdana,Arial,sans-serif;}
+#matchHud.show{display:flex;}
+#matchHud .hudRow{display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.62);border:1px solid rgba(241,196,15,.35);border-radius:5px;padding:2px 6px;font-size:9px;font-weight:bold;letter-spacing:.5px;color:#e8d9b8;}
+#matchHud .hudRow .hv{color:#4caf50;}
+#matchHud .hudRow .hv.mid{color:#f1c40f;}
+#matchHud .hudRow .hv.bad{color:#e74c3c;}
 #settingsBtn.spin svg{animation:gearSpin .6s linear;}
 @keyframes gearSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 /* Old connBars — hidden, lives in settings modal now */
@@ -930,7 +983,7 @@ body.lightTheme .msReward{color:#a08060;}
 <div id="menuScreen" class="screen active">
   <canvas id="menuBg" width="360" height="640"></canvas>
   <canvas id="menuFx" width="360" height="640"></canvas>
-  <div id="titleBlock"><h1>CHESS STAR</h1><p>v0.10</p></div>
+  <div id="titleBlock"><h1>CHESS STAR</h1><p>v0.11</p></div>
 
   <!-- TOP ROW: Profile | Wins+Trophies bars | Settings -->
   <div id="milestoneRow">
@@ -977,10 +1030,8 @@ body.lightTheme .msReward{color:#a08060;}
         <span style="display:none" id="trophyInfo"></span>
       </div>
     </div>
-    <div id="settingsBtn" onclick="goTo('settingsScreen')" title="Settings">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="#f1c40f">
-        <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.31-.07.63-.07.94s.02.63.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
-      </svg>
+    <div id="drawerBtn" onclick="toggleDrawer()" title="Menu" aria-label="Menu">
+      <span class="db db1"></span><span class="db db2"></span><span class="db db3"></span>
     </div>
   </div>
 
@@ -1395,69 +1446,119 @@ body.lightTheme .msReward{color:#a08060;}
   </div>
 </div>
 
-<!-- SETTINGS -->
-<div id="settingsScreen" class="screen">
-  <div class="topBar"><button class="backBtn" onclick="goTo('menuScreen')">←</button><span class="topTitle">SETTINGS</span></div>
-  <div id="settingsContent">
-    <div class="setSection">
-      <h3 data-i18n="settings.theme">THEME</h3>
-      <div class="themeSwitchWrap">
-        <span id="tsLblLight" class="tsLbl" data-i18n="settings.light">LIGHT</span>
-        <div id="themeSwitch" class="themeSwitch dark" onclick="toggleTheme()"><div class="tsKnob"></div></div>
-        <span id="tsLblDark" class="tsLbl on" data-i18n="settings.dark">DARK</span>
+<!-- v0.11 — DRAWER MENU (hamburger -> arrow, slides in from the right) -->
+<div id="drawerScrim" onclick="closeDrawer()"></div>
+<div id="appDrawer" aria-hidden="true">
+  <div id="drawerHead">
+    <span id="drawerTitle">GENERAL</span>
+    <button id="drawerClose" onclick="closeDrawer()">✕</button>
+  </div>
+  <div id="drawerTabs">
+    <div class="dTab on" data-dtab="settings" onclick="drawerTab('settings')"><span class="dIco">⚙</span><span>Settings</span></div>
+    <div class="dTab" data-dtab="account" onclick="drawerTab('account')"><span class="dIco">◉</span><span>Account</span></div>
+    <div class="dTab" data-dtab="mailbox" onclick="drawerTab('mailbox')"><span class="dIco">✉</span><span>Mailbox</span></div>
+    <div class="dTab" data-dtab="replays" onclick="drawerTab('replays')"><span class="dIco">▶</span><span>Replays</span></div>
+    <div class="dTab" data-dtab="connection" onclick="drawerTab('connection')"><span class="dIco">≡</span><span>Connection</span></div>
+    <div class="dTab" data-dtab="details" onclick="drawerTab('details')"><span class="dIco">ℹ</span><span>Game Details</span></div>
+  </div>
+  <div id="drawerPanes">
+    <!-- SETTINGS -->
+    <div class="dPane on" data-dpane="settings">
+      <div class="setSection">
+        <h3 data-i18n="settings.theme">THEME</h3>
+        <div class="themeSwitchWrap">
+          <span id="tsLblLight" class="tsLbl" data-i18n="settings.light">LIGHT</span>
+          <div id="themeSwitch" class="themeSwitch dark" onclick="toggleTheme()"><div class="tsKnob"></div></div>
+          <span id="tsLblDark" class="tsLbl on" data-i18n="settings.dark">DARK</span>
+        </div>
+      </div>
+      <div class="setSection">
+        <h3 data-i18n="settings.language">LANGUAGE</h3>
+        <div class="themeToggle">
+          <button class="langBtn on" data-lang="en" onclick="setLanguage('en')">🇬🇧 EN</button>
+          <button class="langBtn" data-lang="ro" onclick="setLanguage('ro')">🇷🇴 RO</button>
+          <button class="langBtn" data-lang="ru" onclick="setLanguage('ru')">🇷🇺 RU</button>
+        </div>
+      </div>
+      <div class="setSection">
+        <h3>VOLUME</h3>
+        <div class="setRow"><span style="min-width:50px;">Music</span><input type="range" id="volMusic" min="0" max="100" value="70" oninput="document.getElementById('volMusicPct').textContent=this.value+'%';try{localStorage.setItem('chessstar_vol_music',this.value);}catch(e){}"><span id="volMusicPct" style="min-width:32px;text-align:right;color:#f1c40f;font-weight:bold;font-size:10px;">70%</span></div>
+        <div class="setRow"><span style="min-width:50px;">Effects</span><input type="range" id="volSfx" min="0" max="100" value="80" oninput="document.getElementById('volSfxPct').textContent=this.value+'%';try{localStorage.setItem('chessstar_vol_sfx',this.value);}catch(e){}"><span id="volSfxPct" style="min-width:32px;text-align:right;color:#f1c40f;font-weight:bold;font-size:10px;">80%</span></div>
       </div>
     </div>
-    <!-- v0.05 — LANGUAGE switcher (English / Romanian / Russian) -->
-    <div class="setSection">
-      <h3 data-i18n="settings.language">LANGUAGE</h3>
-      <div class="themeToggle">
-        <button class="langBtn on" data-lang="en" onclick="setLanguage('en')">🇬🇧 EN</button>
-        <button class="langBtn" data-lang="ro" onclick="setLanguage('ro')">🇷🇴 RO</button>
-        <button class="langBtn" data-lang="ru" onclick="setLanguage('ru')">🇷🇺 RU</button>
+
+    <!-- ACCOUNT -->
+    <div class="dPane" data-dpane="account">
+      <div class="setSection">
+        <h3>YOUR ACCOUNT</h3>
+        <div id="saveCodeRow">
+          <div id="saveCodeBox">#000000000000</div>
+          <button class="miniBtn" title="Copy code" onclick="copySaveCode()">📋</button>
+        </div>
+        <button class="miniBtn" style="width:100%;margin-top:8px;" onclick="openManageAccounts()">🗂 MANAGE ACCOUNTS</button>
       </div>
     </div>
-    <div class="setSection">
-      <h3>VOLUME</h3>
-      <div class="setRow"><span style="min-width:50px;">Music</span><input type="range" id="volMusic" min="0" max="100" value="70" oninput="document.getElementById('volMusicPct').textContent=this.value+'%';try{localStorage.setItem('chessstar_vol_music',this.value);}catch(e){}"><span id="volMusicPct" style="min-width:32px;text-align:right;color:#f1c40f;font-weight:bold;font-size:10px;">70%</span></div>
-      <div class="setRow"><span style="min-width:50px;">Effects</span><input type="range" id="volSfx" min="0" max="100" value="80" oninput="document.getElementById('volSfxPct').textContent=this.value+'%';try{localStorage.setItem('chessstar_vol_sfx',this.value);}catch(e){}"><span id="volSfxPct" style="min-width:32px;text-align:right;color:#f1c40f;font-weight:bold;font-size:10px;">80%</span></div>
-    </div>
-    <div class="setSection">
-      <h3>ACCOUNT</h3>
-      <div id="saveCodeRow">
-        <div id="saveCodeBox">#000000000000</div>
-        <button class="miniBtn" title="Copy code" onclick="copySaveCode()">📋</button>
+
+    <!-- MAILBOX -->
+    <div class="dPane" data-dpane="mailbox">
+      <div class="dWip">
+        <div class="dWipIco">✉</div>
+        <div class="dWipTitle">MAILBOX</div>
+        <div class="dWipTxt">This feature is under construction and is not ready yet. Messages, gifts and announcements will show up here in a future update.</div>
       </div>
-      <button class="miniBtn" style="width:100%;margin-top:8px;" onclick="openManageAccounts()">🗂 MANAGE ACCOUNTS</button>
     </div>
-    <div class="setSection">
-      <h3 data-i18n="replays.title">MATCHES REPLAY</h3>
-      <div class="setRow" style="font-size:9px;color:#888;margin-bottom:4px;" data-i18n="replays.sub">Last 5 matches saved automatically.</div>
-      <button class="miniBtn" style="width:100%;" onclick="goTo('replaysScreen')">▶ <span data-i18n="replays.open">OPEN MATCHES REPLAY</span></button>
-    </div>
-    <div class="setSection">
-      <h3>CONNECTION</h3>
-      <div class="setRow"><span>Signal</span>
-        <span class="connBars" id="connBarsSettings">
-          <span class="bar on" style="height:30%"></span>
-          <span class="bar on" style="height:55%"></span>
-          <span class="bar on" style="height:78%"></span>
-          <span class="bar on" style="height:100%"></span>
-        </span>
+
+    <!-- REPLAYS -->
+    <div class="dPane" data-dpane="replays">
+      <div class="setSection">
+        <h3 data-i18n="replays.title">MATCHES REPLAY</h3>
+        <div class="setRow" style="font-size:9px;color:#888;margin-bottom:4px;" data-i18n="replays.sub">Last 5 matches saved automatically.</div>
+        <button class="miniBtn" style="width:100%;" onclick="closeDrawer();goTo('replaysScreen')">▶ <span data-i18n="replays.open">OPEN MATCHES REPLAY</span></button>
       </div>
-      <div class="setRow"><span>Server</span><span id="connServer" style="color:#4caf50;">●●● online</span></div>
-      <div class="setRow"><span>FPS</span><span id="connFpsVal" style="color:#4caf50;">60</span></div>
-      <div class="setRow"><span>Ping</span><span><span id="connPing" style="color:#4caf50;font-weight:bold;">12</span><span style="color:#4caf50;font-weight:bold;margin-left:2px;">ms</span></span></div>
     </div>
-    <div class="setSection">
-      <h3>GAME DETAILS</h3>
-      <div id="versionRow">
-        <div class="setRow"><span>Name</span><span style="color:#f1c40f;font-weight:bold;letter-spacing:2px;">CHESS STAR</span></div>
-        <div class="setRow"><span>Version</span><span id="versionLabel" style="color:#4caf50;font-weight:bold;letter-spacing:2px;">v0.10</span></div>
-        <div class="setRow"><span>Server</span><span style="color:#42a5f5;letter-spacing:1px;">Socket.io</span></div>
+
+    <!-- CONNECTION -->
+    <div class="dPane" data-dpane="connection">
+      <div class="setSection">
+        <h3>IN-MATCH DISPLAY</h3>
+        <div class="dHint">Tick what you want to see in the top corner of a match. Nothing is shown until you pick at least one.</div>
+        <label class="dCheck"><input type="checkbox" id="hudSignal" onchange="csHudSet('signal',this.checked)"><span>Signal</span></label>
+        <label class="dCheck"><input type="checkbox" id="hudStatus" onchange="csHudSet('status',this.checked)"><span>Status</span></label>
+        <label class="dCheck"><input type="checkbox" id="hudFps" onchange="csHudSet('fps',this.checked)"><span>FPS</span></label>
+        <label class="dCheck"><input type="checkbox" id="hudPing" onchange="csHudSet('ping',this.checked)"><span>Ping</span></label>
+      </div>
+      <div class="setSection">
+        <h3>LIVE</h3>
+        <div class="setRow"><span>Signal</span>
+          <span class="connBars" id="connBarsSettings">
+            <span class="bar on" style="height:30%"></span>
+            <span class="bar on" style="height:55%"></span>
+            <span class="bar on" style="height:78%"></span>
+            <span class="bar on" style="height:100%"></span>
+          </span>
+        </div>
+        <div class="setRow"><span>Status</span><span id="connServer" style="color:#4caf50;">●●● online</span></div>
+        <div class="setRow"><span>FPS</span><span id="connFpsVal" style="color:#4caf50;">60</span></div>
+        <div class="setRow"><span>Ping</span><span><span id="connPing" style="color:#4caf50;font-weight:bold;">12</span><span style="color:#4caf50;font-weight:bold;margin-left:2px;">ms</span></span></div>
+      </div>
+    </div>
+
+    <!-- GAME DETAILS -->
+    <div class="dPane" data-dpane="details">
+      <div class="setSection">
+        <h3>GAME DETAILS</h3>
+        <div id="versionRow">
+          <div class="setRow"><span>Name</span><span style="color:#f1c40f;font-weight:bold;letter-spacing:2px;">CHESS STAR</span></div>
+          <div class="setRow"><span>Version</span><span id="versionLabel" style="color:#4caf50;font-weight:bold;letter-spacing:2px;">v0.11</span></div>
+          <div class="setRow"><span>Server</span><span style="color:#42a5f5;letter-spacing:1px;">Socket.io</span></div>
+        </div>
       </div>
     </div>
   </div>
 </div>
+<!-- legacy screen kept empty so old goTo('settingsScreen') calls are harmless -->
+<div id="settingsScreen" class="screen"></div>
+<div id="matchHud"></div>
 
 <!-- v0.06 — LEADERBOARD SCREEN -->
 <div id="leaderboardScreen" class="screen">
@@ -1512,7 +1613,7 @@ body.lightTheme .msReward{color:#a08060;}
 <div id="acctModal">
   <div id="acctModalInner">
     <div id="acctTitle">CHESS STAR</div>
-    <div id="acctSub">v0.10 — Sign in or create your account</div>
+    <div id="acctSub">v0.11 — Sign in or create your account</div>
     <div class="acctTabRow">
       <div class="acctTab on" data-acct="create" onclick="acctSwitch('create')">CREATE</div>
       <div class="acctTab" data-acct="login" onclick="acctSwitch('login')">LOGIN</div>
@@ -2978,18 +3079,18 @@ function launchLPS(type){
   const mmCnt=document.getElementById('mmPlayerCount');
   const mmSub=document.getElementById('mmSub');
   const mmSecs=document.getElementById('mmCountSecs');
-  if(ov){
-    if(mmNeed) mmNeed.textContent=needed;
-    if(mmIco) mmIco.textContent=pieceIcons[type]||'♟';
-    if(mmCnt) mmCnt.textContent='1';
-    if(mmSub) mmSub.textContent='LAST PIECE STANDING';
-    if(mmSecs) mmSecs.textContent='3';
-    ov.classList.add('show');
-    let s=3; const tick=setInterval(()=>{ s--; if(mmSecs)mmSecs.textContent=s; if(s<=0){ clearInterval(tick); ov.classList.remove('show'); startLoading('Last Piece Standing',()=>{ initLPS(type); showEventOverlay('lpsEvOverlay','LAST PIECE STANDING',()=>{ if(lpsTurn!==0 && lpsRunning) setTimeout(lpsAiTurn, 380); }); }); } }, 1000);
-  } else {
-    // Fallback: start directly
-    startLoading('Last Piece Standing',()=>{ initLPS(type); showEventOverlay('lpsEvOverlay','LAST PIECE STANDING',()=>{ if(lpsTurn!==0 && lpsRunning) setTimeout(lpsAiTurn, 380); }); });
-  }
+  const begin = ()=>startLoading('Last Piece Standing',()=>{
+    initLPS(type);
+    showEventOverlay('lpsEvOverlay','LAST PIECE STANDING',()=>{ if(lpsTurn!==0 && lpsRunning) setTimeout(lpsAiTurn, 380); });
+  });
+  if(mmIco) mmIco.textContent=pieceIcons[type]||'♟';
+  if(mmNeed) mmNeed.textContent=needed;
+  if(mmCnt) mmCnt.textContent='1';
+  // Real search first (5s, stretched to ~10s when other players are queueing);
+  // the AI only fills the remaining seats when the search times out.
+  if(window.showMatchmaking){ window.showMatchmaking('LAST PIECE STANDING', begin, needed); }
+  else if(ov){ ov.classList.add('show'); setTimeout(()=>{ ov.classList.remove('show'); begin(); }, 3000); }
+  else { begin(); }
 }
 function lpsGoMenu(){
   lpsRunning=false;
@@ -3085,7 +3186,12 @@ function initLPSStandard(type){
   // 6 spawn positions
   const spawnPos=[{x:0,y:7},{x:7,y:7},{x:7,y:4},{x:7,y:0},{x:0,y:0},{x:0,y:3}];
   for(let i=spawnPos.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[spawnPos[i],spawnPos[j]]=[spawnPos[j],spawnPos[i]];}
-  const p0SpawnIdx=Math.floor(Math.random()*6);
+  // A bishop only moves on diagonals, so the player's spawn has to be a dark
+  // square when they picked one. Every other type may spawn anywhere.
+  const darkSpawns=[0,1,2,3,4,5].filter(i=>(spawnPos[i].x+spawnPos[i].y)%2===1);
+  const p0SpawnIdx = (type==='B' && darkSpawns.length)
+    ? darkSpawns[Math.floor(Math.random()*darkSpawns.length)]
+    : Math.floor(Math.random()*6);
   const otherTypes = [];
   const cnt = {N:0, R:0, B:0};
   cnt[type] = 1;
@@ -3106,10 +3212,13 @@ function initLPSStandard(type){
     else pool.push(otherTypes[oi++]);
   }
   // Bishops must land on dark squares only — swap any bishop on a light square
-  // with a non-bishop on a dark square so diagonal movement is always valid
+  // with a non-bishop on a dark square so diagonal movement is always valid.
+  // The player's own slot is never a swap source or target: their pick is fixed.
   for(let i=0;i<6;i++){
+    if(i===p0SpawnIdx) continue;
     if(pool[i]==='B' && (spawnPos[i].x+spawnPos[i].y)%2===0){
       for(let j=0;j<6;j++){
+        if(j===p0SpawnIdx) continue;
         if(i!==j && pool[j]!=='B' && (spawnPos[j].x+spawnPos[j].y)%2===1){
           const tmp=pool[i]; pool[i]=pool[j]; pool[j]=tmp; break;
         }
@@ -3194,7 +3303,7 @@ function initLPSQueen(){
 }
 
 function lpsGetMoves(x,y){
-  const p=lpsBoard[y][x];if(!p)return[];
+  const p=lpsBoard[y][x];if(!p||p.dyingAt)return[];
   const m=[];
   // FIX (new batch): LPS Pawn — omnidirectional 1-square move (4 cardinal dirs,
   // empty squares only) + diagonal capture in any of the 4 diagonal directions.
@@ -3272,7 +3381,12 @@ function lpsNextTurn(){
     if(p&&p.player===lpsTurn){
       if(lpsPoison(x,y)){p.poisonTurns++;lpsSkulls.push({x:x*LTL+LTL/2,y:y*LTL+LTL/2,life:40});}
       else p.poisonTurns=0;
-      if(p.poisonTurns>=3){if(p.player===0){lpsStats.killer='Poison ☠';if(lpsAlive().length===2)window._lps2ndPlace=true;}lpsBoard[y][x]=null;}
+      if(p.poisonTurns>=3 && !p.dyingAt){
+        if(p.player===0){lpsStats.killer='Poison ☠';if(lpsAlive().length===2)window._lps2ndPlace=true;}
+        // Die a beat later: a piece that just made the last kill must win
+        // before the smog takes it. lpsUpdate() removes it and re-checks the result.
+        p.dyingAt=Date.now()+100;
+      }
     }
   }));
   const alive=lpsAlive();
@@ -3291,7 +3405,7 @@ function lpsNextTurn(){
 function lpsDoMove(sx,sy,dx,dy){
   if(!lpsRunning) return false;
   const piece=lpsBoard[sy]&&lpsBoard[sy][sx];
-  if(!piece || piece.player!==lpsTurn) return false;
+  if(!piece || piece.player!==lpsTurn || piece.dyingAt) return false;
   const move=lpsGetMoves(sx,sy).find(m=>m.x===dx&&m.y===dy);
   if(!move) return false;
   const target=lpsBoard[dy][dx];
@@ -3424,6 +3538,24 @@ function lpsEnd(alive){
 
 function lpsUpdate(){
   const now=Date.now();
+  let died=false;
+  lpsBoard.forEach((row,y)=>row.forEach((p,x)=>{
+    if(p && p.dyingAt && now>=p.dyingAt){
+      lpsBoard[y][x]=null; died=true;
+      // Removal happens here (not inside lpsDoMove), so the shared FX layer would
+      // otherwise never see the poison death: report it on the square it died on.
+      try{ window.csFx && window.csFx.noteDeath('lps',y,x,p,'poison'); }catch(e){}
+    }
+  }));
+  if(died && lpsRunning){
+    const alive=lpsAlive();
+    document.getElementById('lpsExitWrap').style.display=(!alive.includes(0)&&alive.length>1)?'block':'none';
+    if(alive.length<=1){
+      try{ window._pushRepFrame && window._pushRepFrame(window._snapLpsBoard()); }catch(e){}
+      lpsEnd(alive);
+      return;
+    }
+  }
   lpsBoard.forEach((row,y)=>row.forEach((p,x)=>{
     if(!p)return;
     if(p.knockback){
@@ -3475,6 +3607,7 @@ function lpsDraw(){
       }
     }
   }
+  if(window.csFx&&window.csFx.paintMove) window.csFx.paintMove(lpsX,'lps',{sq:LTL,ox:0,oy:0});
   // Pieces
   lpsBoard.forEach((row,y)=>row.forEach((p,x)=>{
     if(!p)return;
@@ -3856,6 +3989,7 @@ function ccDraw(){
     if(c===0){ccX.fillStyle=(r%2===0)?'#b58863':'#f0d9b5';ccX.font='bold 9px Verdana';ccX.textAlign='left';ccX.textBaseline='top';ccX.fillText(8-r,2,r*CTL+2);}
     if(r===7){ccX.fillStyle=(c%2===0)?'#b58863':'#f0d9b5';ccX.font='bold 9px Verdana';ccX.textAlign='right';ccX.textBaseline='bottom';ccX.fillText(String.fromCharCode(65+c),c*CTL+CTL-2,(r+1)*CTL-2);}
   }
+  if(window.csFx&&window.csFx.paintMove) window.csFx.paintMove(ccX,'cc',{sq:CTL,ox:0,oy:0});
   // FIX 4: Pieces use canvas drawing with current skins (so skins apply during the actual game)
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
     const p=ccBoard[r][c];if(!p)continue;
@@ -4230,6 +4364,7 @@ function gtsDraw(){
       }
     }
   }
+  if(window.csFx&&window.csFx.paintMove) window.csFx.paintMove(gtsX,'gts',{sq:GTL,ox:0,oy:0});
   // Pieces
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
     const p=gtsBoard[r][c];if(!p)continue;
@@ -4496,6 +4631,7 @@ function hideInfoModal(){
       const f1=document.getElementById('connFpsVal'); if(f1) f1.textContent=fps;
       // Random ping wobble for cosmetic display
       const ping = 8 + Math.floor(Math.random()*22);
+      window.csFps = fps; window.csPing = ping;   // read by the in-match HUD
       const p1=document.getElementById('connPing'); if(p1) p1.textContent=ping;
       const sigEl=document.getElementById('connSig');
       if(sigEl){
@@ -4858,6 +4994,7 @@ function qocDraw(){
       }
     }
   }
+  if(window.csFx&&window.csFx.paintMove) window.csFx.paintMove(qocX,'qoc',{sq:QTL,ox:0,oy:0});
   // Pieces — use chess-style pawn for checker, queen for promoted
   for(let r=0;r<8;r++) for(let c=0;c<8;c++){
     const p = qocBoard[r][c]; if(!p) continue;
@@ -5164,6 +5301,7 @@ function drawThumbQOC(){
 
   function $(id){ return document.getElementById(id); }
   function setServerStatus(on){
+    window.csServerOnline = (on===true) ? true : (on===false ? false : window.csServerOnline);
     const dot=$('serverDot'), txt=$('serverTxt');
     if(!dot||!txt) return;
     dot.classList.remove('on','off');
@@ -5264,7 +5402,7 @@ function drawThumbQOC(){
       } else {
         const cd = ($('acctCodeInp').value||'').replace(/^#+/,'').trim().toUpperCase();
         if(cd.length<12||cd.length>13){ $('acctErr').textContent='Invalid code — paste your full code'; return; }
-        resp = await fetch('/api/account/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cd})});
+        resp = await fetch('/api/account/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cd,create:false})});
       }
       if(!resp.ok){
         const j = await resp.json().catch(()=>({error:'Server error'}));
@@ -5307,8 +5445,8 @@ function drawThumbQOC(){
     const cd = (inp.value||'').replace(/^#+/,'').trim().toUpperCase();
     if(cd.length<12||cd.length>13){ showToast('Invalid code — paste your full code'); return; }
     try{
-      const r = await fetch('/api/account/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cd})});
-      if(!r.ok){ showToast('Invalid code'); return; }
+      const r = await fetch('/api/account/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cd,create:false})});
+      if(!r.ok){ showToast("Account doesn't exist"); return; }
       const j = await r.json();
       myCode = j.code; localStorage.setItem(ACCT_KEY,myCode);
       if(j.name){ profile.name = j.name; savePersistedProfile(); }
@@ -5449,8 +5587,14 @@ function drawThumbQOC(){
     const cd=inp.value.replace(/^#+/,'').trim().toUpperCase();
     if(cd.length<12||cd.length>13){showToast('Invalid code — paste your full code');return;}
     try{
-      const r=await fetch('/api/account/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:cd})});
-      if(!r.ok){showToast('Code not found');return;}
+      // Look up only — an unknown code must not create a new account
+      const r=await fetch('/api/account/me?code='+encodeURIComponent(cd));
+      if(!r.ok){
+        _maLookedUp=null;
+        $('maPreview').style.display='none';
+        showToast("Account doesn't exist");
+        return;
+      }
       const j=await r.json();
       _maLookedUp=j;
       $('maPreviewIco').textContent='🎭';
@@ -6047,19 +6191,21 @@ function drawThumbQOC(){
     if(window.recentResults.length>10) window.recentResults = window.recentResults.slice(-10);
     localStorage.setItem('chessstar_recent', JSON.stringify(window.recentResults));
   }
-  // role: 'ally' (a bit easier, we like our teammates) | 'enemy' (a bit harder)
+  // role: 'ally' (teammate, always level 5) | 'enemy' (adapts, never below 6)
   window.aiLevel = function(role){
+    // The teammate always plays a solid, readable level 5 — weaker allies made
+    // team modes feel like the bot was not even trying.
+    if(role==='ally') return 5;
     const last = window.recentResults.slice(-6);
     const w = last.filter(r=>r==='win').length;
     const l = last.filter(r=>r==='loss').length;
-    let base = 5;
-    if(l - w >= 3) base = 2 + Math.floor(Math.random()*3);  // 2..4 — losing streak → easier
-    else if(w - l >= 3) base = 6 + Math.floor(Math.random()*3); // 6..8 — winning streak → harder
-    else base = 4 + Math.floor(Math.random()*3); // 4..6
-    if(role==='ally') base = Math.max(1, base-1);
-    if(role==='enemy') base = Math.min(10, base+1);
-    return base;
+    let base;
+    if(l - w >= 3)      base = 5 + Math.floor(Math.random()*2);  // 5..6 — losing streak: still fair
+    else if(w - l >= 3) base = 8 + Math.floor(Math.random()*3);  // 8..10 — winning streak: sharper
+    else                base = 6 + Math.floor(Math.random()*3);  // 6..8 — normal
+    return Math.max(6, Math.min(10, base));
   };
+  window.csPushResult = pushResult;
   // Backward-compat shim used by older code (returns 1..3 bucket from the new 1..10 scale).
   window.aiDifficulty = function(){
     const lvl = window.aiLevel('enemy');
@@ -6071,6 +6217,16 @@ function drawThumbQOC(){
     if(level<=7) return Math.random()<0.60;     // mid bots sometimes refuse
     return Math.random()<0.35;                  // pro bots are picky
   };
+  // recentResults used to be read but never written, so the enemy AI sat at the
+  // bottom of its range forever. Feed every finished match into it.
+  if(window.notifyMatchFinished){
+    const _nmfForLevel = window.notifyMatchFinished;
+    window.notifyMatchFinished = function(result, opts){
+      const out = _nmfForLevel.apply(this, arguments);
+      try{ if(result==='win'||result==='loss') pushResult(result); }catch(e){}
+      return out;
+    };
+  }
   // Render replay list
   const _origGoTo = window.goTo;
   window.goTo = function(id){
@@ -6629,7 +6785,7 @@ function drawThumbQOC(){
   }
 
   // Generic walk overlay for any game (CC/GTS/QOC)
-  function _openWalkOverlay(board, playerColor, ownsFunc, getMovesFunc, doMoveFunc, srcCanvas){
+  function _openWalkOverlay(board, playerColor, ownsFunc, getMovesFunc, doMoveFunc, srcCanvas, canPlay){
     const msgEl=document.getElementById('walkSelMsg');
     const ov=document.getElementById('walkSelOverlay');
     _walkSelState={selR:-1,selC:-1,selMoves:null};
@@ -6666,10 +6822,13 @@ function drawThumbQOC(){
             setTimeout(()=>{
               window.csWalkWaiting(false);
               if(!acc){ showToast('✕ Teammate declined the walk'); return; }
-              let stillOk=false;
-              try{ stillOk=!!(getMovesFunc(fr,fc)||[]).find(m=>m.r===r&&m.c===c); }catch(e){ stillOk=false; }
-              if(!stillOk){ showToast('✕ The piece can no longer go there'); return; }
-              try{ doMoveFunc(fr,fc,r,c); }catch(e){}
+              if(canPlay && !canPlay()){ showToast('✕ The turn already changed'); return; }
+              // The move object is not optional: doMoveFunc reads .castle/.ep/.safe
+              // off it, and without it the piece never actually moved.
+              let mvObj=null;
+              try{ mvObj=(getMovesFunc(fr,fc)||[]).find(m=>m.r===r&&m.c===c); }catch(e){ mvObj=null; }
+              if(!mvObj){ showToast('✕ The piece can no longer go there'); return; }
+              try{ doMoveFunc(fr,fc,r,c,mvObj); }catch(e){}
               showToast('🤝 Teammate accepted — piece moved!');
             }, replyMs);
           }
@@ -6690,21 +6849,24 @@ function drawThumbQOC(){
     // ── CC TEAM MODE ──────────────────────────────────────────────────────
     if(window.ccPickedTypes && typeof ccRunning!=='undefined' && ccRunning && ccTurn===classicPlayerColor){
       const ownsFunc=(p,_c)=> p.c===classicPlayerColor && !window.ccPlayerOwns(p,_c);
-      _openWalkOverlay(ccBoard, classicPlayerColor, ownsFunc, ccLegal, ccDoMove, document.getElementById('classicCanvas'));
+      const canPlay=()=>typeof ccRunning!=='undefined'&&ccRunning&&!ccGameOver&&ccTurn===classicPlayerColor;
+      _openWalkOverlay(ccBoard, classicPlayerColor, ownsFunc, ccLegal, ccDoMove, document.getElementById('classicCanvas'), canPlay);
       return;
     }
     // ── GTS TEAM MODE ─────────────────────────────────────────────────────
     if(window.gtsPickedTypes && typeof gtsRunning!=='undefined' && gtsRunning && gtsTurn===(window.gtsPlayerColor||'w')){
       const pc=window.gtsPlayerColor||'w';
       const ownsFunc=(p,_c)=> p.c===pc && !window.gtsPlayerOwns(p,_c);
-      _openWalkOverlay(gtsBoard, pc, ownsFunc, gtsGetMoves, gtsDoMove, document.getElementById('gtsCanvas'));
+      const canPlay=()=>typeof gtsRunning!=='undefined'&&gtsRunning&&!gtsGameOver&&gtsTurn===pc;
+      _openWalkOverlay(gtsBoard, pc, ownsFunc, gtsGetMoves, gtsDoMove, document.getElementById('gtsCanvas'), canPlay);
       return;
     }
     // ── QOC TEAM MODE ─────────────────────────────────────────────────────
     if(window.qocSlotsActive && typeof qocRunning!=='undefined' && qocRunning && qocTurn===(window.qocPlayerColor||'w')){
       const pc=window.qocPlayerColor||'w';
       const ownsFunc=(p,_c)=> p.c===pc && !window.qocPlayerOwns(p);
-      _openWalkOverlay(qocBoard, pc, ownsFunc, qocGetMoves, qocDoMove, document.getElementById('qocCanvas'));
+      const canPlay=()=>typeof qocRunning!=='undefined'&&qocRunning&&!qocOver&&qocTurn===pc;
+      _openWalkOverlay(qocBoard, pc, ownsFunc, qocGetMoves, qocDoMove, document.getElementById('qocCanvas'), canPlay);
       return;
     }
     // ── Not in a valid team game ───────────────────────────────────────────
@@ -6959,7 +7121,7 @@ function drawThumbQOC(){
   //  - Version-required gate
   //  - Profile stats refresh on Profile screen open
   // ════════════════════════════════════════════════════════════════
-  const APP_VERSION = 'v0.10';
+  const APP_VERSION = 'v0.11';
   // Single source of truth: every visible version label follows APP_VERSION, so a
   // release only needs this constant (and the one in server.js) bumped.
   (function syncVersionLabels(){
@@ -6973,7 +7135,7 @@ function drawThumbQOC(){
   // ── i18n ──
   const I18N = {
     en: {
-      'menu.subtitle':'v0.10 — ONLINE — SELECT AN EVENT',
+      'menu.subtitle':'v0.11 — ONLINE — SELECT AN EVENT',
       'profile.title':'PROFILE','profile.wins':'WINS','profile.trophies':'TROPHIES','profile.pieces':'PIECES',
       'profile.name':'PLAYER NAME (MAX 10 CHARS)','profile.color':'NAME COLOR','profile.icon':'PROFILE ICON','profile.save':'SAVE',
       'settings.theme':'THEME','settings.dark':'DARK','settings.light':'LIGHT','settings.language':'LANGUAGE',
@@ -6986,7 +7148,7 @@ function drawThumbQOC(){
       'stats.captures':'Captures','stats.checks':'Checks given','stats.safeHits':'Safe hits','stats.queens':'Queens promoted'
     },
     ro: {
-      'menu.subtitle':'v0.06 — ONLINE — ALEGE UN EVENIMENT',
+      'menu.subtitle':'v0.11 — ONLINE — ALEGE UN EVENIMENT',
       'profile.title':'PROFIL','profile.wins':'VICTORII','profile.trophies':'TROFEE','profile.pieces':'PIESE',
       'profile.name':'NUMELE JUCĂTORULUI (MAX 10)','profile.color':'CULOARE NUME','profile.icon':'PICTOGRAMĂ PROFIL','profile.save':'SALVEAZĂ',
       'settings.theme':'TEMĂ','settings.dark':'ÎNTUNECAT','settings.light':'LUMINOS','settings.language':'LIMBĂ',
@@ -6999,7 +7161,7 @@ function drawThumbQOC(){
       'stats.captures':'Capturi','stats.checks':'Șahuri date','stats.safeHits':'Lovituri seif','stats.queens':'Regine promovate'
     },
     ru: {
-      'menu.subtitle':'v0.06 — ОНЛАЙН — ВЫБЕРИ СОБЫТИЕ',
+      'menu.subtitle':'v0.11 — ОНЛАЙН — ВЫБЕРИ СОБЫТИЕ',
       'profile.title':'ПРОФИЛЬ','profile.wins':'ПОБЕДЫ','profile.trophies':'ТРОФЕИ','profile.pieces':'ФИГУРЫ',
       'profile.name':'ИМЯ ИГРОКА (МАКС 10)','profile.color':'ЦВЕТ ИМЕНИ','profile.icon':'ИКОНКА ПРОФИЛЯ','profile.save':'СОХРАНИТЬ',
       'settings.theme':'ТЕМА','settings.dark':'ТЁМНАЯ','settings.light':'СВЕТЛАЯ','settings.language':'ЯЗЫК',
@@ -7452,6 +7614,15 @@ function drawThumbQOC(){
       // A shielded safe takes no damage: do not throw away a useful turn on it.
       // hp = hits left before the safe breaks, so a safe at 1-2 is nearly a win.
       s += shield>0 ? -42 : (hp<=1 ? 95 : (hp===2 ? 62 : 24+(4-hp)*7));
+      if(shield<=0 && hp>1){
+        // Grinding is cheap work: spend pawns and knights on it, not the queen,
+        // and never open the game by throwing the queen at the safe.
+        const atkVal=PIECE_VAL[mv.piece]||1;
+        s -= atkVal*2.2;
+        if(mv.piece==='Q') s -= 12;
+        const men=gtsBoard.reduce((n,row)=>n+row.filter(p=>p&&p.t!=='SAFE').length,0);
+        if(men>22) s -= 26;
+      }
     } else if(target&&target.c!==aiColor){
       s+=(PIECE_VAL[target.t]||0)*5;
     }
@@ -8214,7 +8385,13 @@ function drawThumbQOC(){
         clearInterval(pollT);
         // Leave queue
         fetch('/api/queue/leave',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:sessId})}).catch(()=>{});
-        titleEl.textContent = 'AI FILLING SLOTS';
+        const aiSlots = Math.max(0, needed - Math.max(1, found));
+        if(found > 1){
+          titleEl.textContent = found + ' PLAYER' + (found===1?'':'S') + ' FOUND';
+          subEl.textContent   = aiSlots + ' SLOT' + (aiSlots===1?'':'S') + ' FILLED BY AI';
+        } else {
+          titleEl.textContent = 'AI FILLING SLOTS';
+        }
         countEl.textContent = needed;
         setTimeout(()=>{
           overlay.classList.remove('show');
@@ -8946,6 +9123,10 @@ window.openLpsPick = function(onConfirm){
         card.classList.add('on'); _v08LpsPickSel=p.t;
         const gb=$$('v08LpsPickGo'); if(gb) gb.disabled=false;
       };
+    } else {
+      // A locked card used to swallow the tap, so the previous pick (or nothing)
+      // stayed selected and the match started with a different piece.
+      card.onclick=()=>{ if(window.showToast) window.showToast('🔒 '+p.name+' unlocks at '+p.wins+' wins'); };
     }
     grid.appendChild(card);
   });
@@ -9206,7 +9387,8 @@ window.refreshFriends=async function(){
       fetch('/api/account/sync-wins',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         code, wins:window.totalWins||0, best_streak:window.bestStreak||0, trophies:window.totalTrophies||0,
         name:(profile&&profile.name)||'Player', color:(profile&&profile.color)||'#3498db',
-        icon:localStorage.getItem('chessstar_profile_icon')||''
+        icon:localStorage.getItem('chessstar_profile_icon')||'',
+        claims:{ wins:[...readClaims('wins',code)], trophies:[...readClaims('trophies',code)] }
       })}).catch(()=>{});
     }catch(e){}
   }
@@ -9278,6 +9460,17 @@ window.refreshFriends=async function(){
 
     if(code){
       migrateClaims(code);
+      // Claims live on the server too, so a second device (or a wiped browser)
+      // cannot collect a tier this account already collected.
+      if(data.claims && typeof data.claims==='object'){
+        ['wins','trophies'].forEach(kind=>{
+          const incoming = Array.isArray(data.claims[kind]) ? data.claims[kind] : [];
+          if(!incoming.length) return;
+          const merged = readClaims(kind, code);
+          incoming.forEach(t=>{ const n=Number(t); if(Number.isFinite(n)) merged.add(n); });
+          writeClaims(kind, code, merged);
+        });
+      }
       if(typeof data.icon==='string'){
         try{
           localStorage.setItem('chessstar_profile_icon', data.icon);
@@ -9361,6 +9554,10 @@ window.refreshFriends=async function(){
           if(fresh.has(t)) return; // already claimed — ignore repeat taps
           fresh.add(t);
           writeClaims(kind, code, fresh);
+          try{
+            fetch('/api/account/claims',{method:'POST',headers:{'Content-Type':'application/json'},
+              body:JSON.stringify({ code, kind, tier:t })}).catch(()=>{});
+          }catch(e){}
           window.showToast && window.showToast('Claimed '+t+(isWins?' wins':' trophies')+'!');
           window.openMilestone(kind);
           window.updateMilestones && window.updateMilestones();
@@ -9601,13 +9798,16 @@ window.showComingSoon = function(feature) {
   let musicBuf=null, moveBuf=null, clickBuf=null, startBuf=null;
   let musicSrc=null;
   let musicPlaying=false, musicLoaded=false, interacted=false;
-  let restartTimer=null;
   let fxActive=false;
 
   // FX canvas state
   const rings=[], sparks=[];
   let fxCv=null, fxX=null;
   let bassPrev=0, midPrev=0, frameN=0, lastBeat=0;
+
+  function screenId(){ const a=document.querySelector('.screen.active'); return a?a.id:''; }
+  // Music belongs to the menus only. Matches and replay playback are game screens.
+  function musicWanted(){ return MENU_SCREENS.has(screenId()); }
 
   // ── AudioContext ──────────────────────────────────────────────────
   function ensureCtx(){
@@ -9622,7 +9822,8 @@ window.showComingSoon = function(feature) {
       musicGain.connect(analyser);
       analyser.connect(actx.destination);
       sfxGain.connect(actx.destination);
-      applyVols(); return true;
+      applyVols();
+      return true;
     }catch(e){ return false; }
   }
 
@@ -9656,37 +9857,46 @@ window.showComingSoon = function(feature) {
     ]).then(function(bufs){
       musicBuf=bufs[0]; moveBuf=bufs[1]; clickBuf=bufs[2]; startBuf=bufs[3];
       musicLoaded=true;
-      var a=document.querySelector('.screen.active');
-      if(a && MENU_SCREENS.has(a.id)) startMusic();
+      syncMusic();
     }).catch(function(e){ console.warn('[audio]',e); });
   }
 
   // ── Music playback ────────────────────────────────────────────────
+  // One source, looped, started once per menu visit. Nothing here polls or
+  // restarts on a timer, so the track can never restart in a loop.
   function startMusic(){
-    if(!musicLoaded||musicPlaying||!actx) return;
+    if(!musicLoaded||!musicBuf||!actx||musicPlaying) return;
     if(musicSrc){ try{musicSrc.stop();}catch(e){} musicSrc=null; }
-    musicSrc=actx.createBufferSource();
-    musicSrc.buffer=musicBuf;
-    musicSrc.connect(musicGain);
-    musicSrc.start(0);
-    musicPlaying=true;
-    fxActive=true;
-    musicSrc.onended=function(){
-      if(!musicPlaying) return; // was stopped externally
-      musicPlaying=false;
-      fxActive=false; // effects pause during the 3-second gap
-      if(restartTimer) clearTimeout(restartTimer);
-      restartTimer=setTimeout(function(){
-        var a=document.querySelector('.screen.active');
-        if(a && MENU_SCREENS.has(a.id)){ fxActive=true; startMusic(); }
-      }, 3000);
-    };
+    try{
+      var src=actx.createBufferSource();
+      src.buffer=musicBuf;
+      src.loop=true;
+      src.connect(musicGain);
+      src.onended=function(){ if(musicSrc===src){ musicSrc=null; musicPlaying=false; } };
+      src.start(0);
+      musicSrc=src; musicPlaying=true; fxActive=true;
+    }catch(e){ musicPlaying=false; }
   }
 
   function stopMusic(){
-    if(restartTimer){clearTimeout(restartTimer);restartTimer=null;}
     fxActive=false;
-    if(musicPlaying){ musicPlaying=false; if(musicSrc){try{musicSrc.stop();}catch(e){} musicSrc=null;} }
+    if(musicSrc){ var s=musicSrc; musicSrc=null; try{s.stop();}catch(e){} }
+    musicPlaying=false;
+  }
+
+  // Single entry point: play on menu screens, stay silent everywhere else.
+  function syncMusic(){
+    if(musicWanted()) startMusic(); else stopMusic();
+  }
+  window.csMusicSync = syncMusic;
+  window.csMusicPlaying = function(){ return musicPlaying; };
+
+  // Browsers keep a fresh AudioContext suspended until a gesture. Resume it as
+  // soon as allowed; the source is already running, so it starts right there.
+  function tryResume(){
+    if(!actx) return;
+    if(actx.state==='running'){ syncMusic(); return; }
+    try{ actx.resume().then(function(){ syncMusic(); }).catch(function(){}); }catch(e){}
   }
 
   // ── SFX helper ───────────────────────────────────────────────────
@@ -9695,14 +9905,16 @@ window.showComingSoon = function(feature) {
     var s=actx.createBufferSource(); s.buffer=buf; s.connect(sfxGain); s.start(0);
   }
 
-  // ── First user gesture bootstrap ─────────────────────────────────
-  function onFirstTap(){
-    if(interacted) return;
-    interacted=true;
-    document.removeEventListener('click',onFirstTap,true);
-    if(ensureCtx()) loadAll();
-  }
-  document.addEventListener('click',onFirstTap,{capture:true,passive:true});
+  // ── Bootstrap: no click needed ───────────────────────────────────
+  ensureCtx();
+  loadAll();
+  ['pointerdown','touchstart','mousedown','keydown'].forEach(function(ev){
+    document.addEventListener(ev,function(){
+      interacted=true;
+      ensureCtx();
+      tryResume();
+    },{capture:true,passive:true});
+  });
 
   // ── Global button click SFX ──────────────────────────────────────
   document.addEventListener('click',function(e){
@@ -9723,7 +9935,10 @@ window.showComingSoon = function(feature) {
        t.classList.contains('fBtnSm')||t.closest('.fBtnSm')||
        t.classList.contains('langBtn')||t.closest('.langBtn')||
        t.classList.contains('themeToggle')||t.closest('.themeToggle')||
+       t.classList.contains('dTab')||t.closest('.dTab')||
+       t.classList.contains('dCheck')||t.closest('.dCheck')||
        t.id==='settingsBtn'||t.closest('#settingsBtn')||
+       t.id==='drawerBtn'||t.closest('#drawerBtn')||
        t.id==='profileBox'||t.closest('#profileBox')||
        t.id==='lpsExitBtn'||t.closest('#lpsExitBtn')||
        t.id==='lbRefreshBtn'||t.closest('#lbRefreshBtn')||
@@ -9736,13 +9951,8 @@ window.showComingSoon = function(feature) {
   var _origGoTo=window.goTo;
   window.goTo=function(id){
     if(typeof _origGoTo==='function') _origGoTo.call(this,id);
-    if(!actx) return;
-    if(MENU_SCREENS.has(id)){
-      fxActive=true;
-      if(!musicPlaying&&!restartTimer) startMusic();
-    } else if(GAME_SCREENS.has(id)){
-      stopMusic();
-    }
+    fxActive = musicWanted();
+    syncMusic();
   };
 
   // ── startSelectedEvent hook — start SFX + stop music ─────────────
@@ -9763,9 +9973,8 @@ window.showComingSoon = function(feature) {
   }
   document.addEventListener('visibilitychange',function(){
     if(document.visibilityState==='hidden'){ silenceAllAudio(); return; }
-    try{ if(actx && actx.state==='suspended') actx.resume(); }catch(e){}
-    var a=document.querySelector('.screen.active');
-    if(a && MENU_SCREENS.has(a.id) && !musicPlaying) startMusic();
+    try{ if(actx && actx.state==='suspended') actx.resume().then(syncMusic).catch(function(){}); }catch(e){}
+    syncMusic();
   });
   window.addEventListener('pagehide',silenceAllAudio);
   window.addEventListener('blur',function(){ if(document.visibilityState==='hidden') silenceAllAudio(); });
@@ -9926,13 +10135,20 @@ window.showComingSoon = function(feature) {
    One registry feeds both the live boards and Matches Replay, so an effect
    registered here is recorded in the match and replayed with it. */
 (function(){
-  const TTL = 6000;
+  const TTL = 10000;   // 5s hold + 5s fade-out
+  const HOLD = 5000;
   const COLORS = { green:'46,204,113', red:'231,76,60', blue:'52,152,219' };
   const effects = [];
   const state = {};                     // kind -> { move, deaths, parts }
 
   function st(kind){
     return state[kind] || (state[kind] = { move:null, deaths:[], parts:[] });
+  }
+
+  // 1 while the move is fresh, then a linear fade over the remaining 5s.
+  function moveAlpha(age){
+    if(age <= HOLD) return 1;
+    return Math.max(0, 1 - (age-HOLD)/(TTL-HOLD));
   }
 
   function paintSquares(ctx, m, sq, ox, oy, alpha){
@@ -9982,13 +10198,18 @@ window.showComingSoon = function(feature) {
   }
 
   // ── effect 1: last move ──────────────────────────────────────────
+  // The last-move tint is painted by each board draw right after the squares and
+  // before the pieces, so it never covers a piece or its name. The live() hook is a
+  // no-op on purpose; paintMove() is what the boards call.
+  function paintMoveNow(ctx, kind, g){
+    const s = st(kind), m = s.move;
+    if(!m || !ctx) return;
+    const age = Date.now() - m.t;
+    if(age > TTL){ s.move = null; return; }
+    paintSquares(ctx, m, g.sq, g.ox, g.oy, moveAlpha(age));
+  }
   effects.push({
-    live: function(ctx, s, g){
-      const m = s.move; if(!m) return;
-      const age = Date.now() - m.t;
-      if(age > TTL){ s.move = null; return; }
-      paintSquares(ctx, m, g.sq, g.ox, g.oy, Math.max(0, 1 - age/TTL));
-    },
+    live: function(){},
     replay: function(ctx, frame, prev, t, g){
       if(frame.last) paintSquares(ctx, frame.last, g.sq, g.ox, g.oy, 1);
     }
@@ -10032,6 +10253,7 @@ window.showComingSoon = function(feature) {
         deaths: s.deaths.splice(0, s.deaths.length)
       };
     },
+    paintMove: function(ctx, kind, geom){ paintMoveNow(ctx, kind, geom); },
     paintLive: function(ctx, kind, geom){
       const s = st(kind);
       effects.forEach(function(e){ try{ e.live(ctx, s, geom); }catch(err){} });
@@ -10054,7 +10276,7 @@ window.showComingSoon = function(feature) {
     return m;
   }
   // A piece "died" when the object is gone from the board (identity survives moves).
-  function diffDeaths(kind, before, board, move){
+  function diffDeaths(kind, before, board, move, moverPos){
     if(!board) return;
     const alive = new Set();
     for(let r=0;r<8;r++) for(let c=0;c<8;c++){
@@ -10062,13 +10284,21 @@ window.showComingSoon = function(feature) {
       if(p) alive.add(p);
     }
     Object.keys(before).forEach(function(k){
-      if(alive.has(before[k])) return;
-      const rc = k.split(',');
-      const r0 = +rc[0], c0 = +rc[1];
+      const dead = before[k];
+      if(alive.has(dead)) return;
+      let r0, c0;
+      if(moverPos && moverPos.piece === dead){
+        // It moved, then the poison ring took it: the burst belongs on the
+        // square it landed on, not on the one it left.
+        r0 = moverPos.r; c0 = moverPos.c;
+      } else {
+        const rc = k.split(',');
+        r0 = +rc[0]; c0 = +rc[1];
+      }
       // A piece that vanished from the move's destination was captured; anything
       // else that disappeared in LPS was eaten by the poison ring.
       const captured = !!(move && move.tr===r0 && move.tc===c0);
-      window.csFx.noteDeath(kind, r0, c0, before[k], captured ? 'capture' : (kind==='lps' ? 'poison' : 'capture'));
+      window.csFx.noteDeath(kind, r0, c0, dead, captured ? 'capture' : (kind==='lps' ? 'poison' : 'capture'));
     });
   }
   function moveColor(piece, myColor, ownsFn){
@@ -10118,7 +10348,8 @@ window.showComingSoon = function(feature) {
       if(moved){
         window.csFx.noteMove('lps', sy, sx, dy, dx, piece.player===0 ? 'green' : 'red');
       }
-      diffDeaths('lps', before, lpsBoard, moved ? {tr:dy, tc:dx} : null);
+      diffDeaths('lps', before, lpsBoard, moved ? {tr:dy, tc:dx} : null,
+        moved ? {piece:piece, r:dy, c:dx} : null);
       return ok;
     };
     const _lpsNext = window.lpsNextTurn;
@@ -10147,6 +10378,124 @@ window.showComingSoon = function(feature) {
   hookDraw('cc',  function(){ return ccX;  }, CTL);
   hookDraw('gts', function(){ return gtsX; }, GTL);
   hookDraw('qoc', function(){ return qocX; }, QTL);
+})();
+</script>
+
+<script>
+/* ════════════════════════════════════════════════════════════════════
+   v0.11 — DRAWER MENU + IN-MATCH HUD
+   The corner button opens a right-side drawer (Settings / Account /
+   Mailbox / Replays / Connection / Game Details). The Connection tab
+   decides which live readouts are drawn during a match.
+   ════════════════════════════════════════════════════════════════════ */
+(function(){
+  const btn    = document.getElementById('drawerBtn');
+  const drawer = document.getElementById('appDrawer');
+  const scrim  = document.getElementById('drawerScrim');
+  let open = false;
+
+  function selectTab(name){
+    document.querySelectorAll('.dTab').forEach(t=>t.classList.toggle('on', t.dataset.dtab===name));
+    document.querySelectorAll('.dPane').forEach(p=>p.classList.toggle('on', p.dataset.dpane===name));
+    const panes=document.getElementById('drawerPanes'); if(panes) panes.scrollTop=0;
+  }
+
+  window.openDrawer = function(tab){
+    open = true;
+    if(drawer) drawer.classList.add('open');
+    if(scrim)  scrim.classList.add('open');
+    if(btn)    btn.classList.add('open');
+    if(drawer) drawer.setAttribute('aria-hidden','false');
+    selectTab(tab || 'settings');
+    try{ window.csHudSync && window.csHudSync(); }catch(e){}
+  };
+  window.closeDrawer = function(){
+    open = false;
+    if(drawer) drawer.classList.remove('open');
+    if(scrim)  scrim.classList.remove('open');
+    if(btn)    btn.classList.remove('open');
+    if(drawer) drawer.setAttribute('aria-hidden','true');
+  };
+  window.toggleDrawer = function(){ open ? window.closeDrawer() : window.openDrawer(); };
+  window.drawerTab = function(name){ selectTab(name); };
+
+  document.addEventListener('keydown', function(e){
+    if(e.key==='Escape' && open) window.closeDrawer();
+  });
+
+  // Old code still navigates to 'settingsScreen' — that screen is gone, so the
+  // drawer takes its place instead of showing an empty page.
+  const _origGoTo = window.goTo;
+  window.goTo = function(id){
+    if(id==='settingsScreen'){ window.openDrawer(); return; }
+    if(open) window.closeDrawer();
+    return _origGoTo.apply(this, arguments);
+  };
+})();
+
+(function(){
+  const KEY = 'chessstar_hud_opts';
+  const OPTS = { signal:false, status:false, fps:false, ping:false };
+  const GAME_SCREENS = new Set(['lpsScreen','classicScreen','gtsScreen','qocScreen']);
+  try{
+    const saved = JSON.parse(localStorage.getItem(KEY)||'{}');
+    Object.keys(OPTS).forEach(k=>{ OPTS[k] = !!saved[k]; });
+  }catch(e){}
+
+  const el = document.getElementById('matchHud');
+  const idFor = k => 'hud'+k.charAt(0).toUpperCase()+k.slice(1);
+
+  window.csHudSync = function(){
+    ['signal','status','fps','ping'].forEach(k=>{
+      const box=document.getElementById(idFor(k));
+      if(box) box.checked = !!OPTS[k];
+    });
+  };
+  window.csHudSet = function(k, v){
+    OPTS[k] = !!v;
+    try{ localStorage.setItem(KEY, JSON.stringify(OPTS)); }catch(e){}
+    render();
+  };
+  window.csHudGet = function(){ return Object.assign({}, OPTS); };
+
+  function onGameScreen(){
+    const a=document.querySelector('.screen.active');
+    return !!(a && GAME_SCREENS.has(a.id));
+  }
+  function bar(v){ // 4-step signal glyph
+    const n = v>=50?4 : v>=35?3 : v>=20?2 : 1;
+    return '●'.repeat(n)+'○'.repeat(4-n);
+  }
+  function row(label, value, cls){
+    return '<div class="hudRow"><span>'+label+'</span><span class="hv '+(cls||'')+'">'+value+'</span></div>';
+  }
+  function render(){
+    if(!el) return;
+    const any = OPTS.signal||OPTS.status||OPTS.fps||OPTS.ping;
+    if(!any || !onGameScreen()){ el.classList.remove('show'); el.innerHTML=''; return; }
+    const fps  = Math.round(window.csFps||0);
+    const ping = Math.round(window.csPing||0);
+    const online = window.csServerOnline;
+    let html='';
+    if(OPTS.signal) html += row('SIG', bar(online===false?0:fps), online===false?'bad':(fps>=45?'':'mid'));
+    if(OPTS.status) html += row('NET', online===true?'online':(online===false?'offline':'…'), online===true?'':(online===false?'bad':'mid'));
+    if(OPTS.fps)    html += row('FPS', fps, fps>=45?'':(fps>=28?'mid':'bad'));
+    if(OPTS.ping)   html += row('PING', ping+'ms', ping<80?'':(ping<160?'mid':'bad'));
+    el.innerHTML = html;
+    el.classList.add('show');
+  }
+  window.csHudRender = render;
+
+  // Repaint whenever the active screen changes or a second passes.
+  const _origGoTo2 = window.goTo;
+  window.goTo = function(id){
+    const out = _origGoTo2.apply(this, arguments);
+    setTimeout(render, 30);
+    return out;
+  };
+  setInterval(render, 1000);
+  window.csHudSync();
+  setTimeout(render, 300);
 })();
 </script>
 
