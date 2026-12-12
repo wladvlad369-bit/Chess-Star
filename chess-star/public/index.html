@@ -8446,7 +8446,9 @@ function drawThumbQOC(){
         // the teammate spends the team turn on one of ITS OWN pieces instead.
         const wo=document.getElementById('walkSelOverlay'), ww=document.getElementById('csWalkWait');
         const walkBusy=(wo&&wo.classList.contains('show'))||(ww&&ww.style.display&&ww.style.display!=='none');
-        if(walkBusy){ _resetTimer(); return; }
+        // A teammate move already scheduled must be left to finish its think time
+        const allyPending=['classic-ally','classic-ally-move','gts-ally','gts-ally-move','qoc-ally','qoc-ally-move'].some(k=>botActionTimers.has(k));
+        if(walkBusy||allyPending){ _resetTimer(); return; }
         const tp=window.csTeammatePlay||{};
         if(typeof ccRunning!=='undefined' && ccRunning && window.ccPickedTypes && tp.classic) tp.classic();
         else if(typeof gtsRunning!=='undefined' && gtsRunning && window.gtsPickedTypes && tp.gts) tp.gts();
