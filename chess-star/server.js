@@ -750,7 +750,7 @@ io.on("connection", (sock) => {
       lobby.players = lobby.players.filter(p => p.code !== myCode);
       lobby.ready.delete(myCode);
       if (!lobby.players.length) { lobbies.delete(lid); continue; }
-      io.to("lobby_" + lid).emit("team_lobby_update", { players: _pubPlayers(lobby, myCode), event: lobby.event, mode: lobby.mode, hostPid: pidFor(lobby.hostCode) });
+      io.to("lobby_" + lid).emit("team_lobby_update", { lobbyId: lid, players: _pubPlayers(lobby, myCode), event: lobby.event, mode: lobby.mode, hostPid: pidFor(lobby.hostCode) });
     }
   });
 });
