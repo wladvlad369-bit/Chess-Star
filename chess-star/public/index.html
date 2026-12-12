@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Chess Star v0.11</title>
-<script src="/socket.io/socket.io.js" defer></script>
+<script src="/api/socket/socket.io.js" defer></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
 html,body{width:100%;height:100%;margin:0;padding:0;background:#0a0500;font-family:'Verdana',sans-serif;color:#fff;overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent;}
@@ -82,8 +82,16 @@ body.lightTheme #appDrawer{background:linear-gradient(180deg,#fff8e8 0%,#f0e2c8 
 #drawerHead{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 10px;border-bottom:1px solid rgba(93,64,55,.6);}
 #drawerTitle{font-size:13px;font-weight:bold;letter-spacing:3px;color:#f1c40f;}
 body.lightTheme #drawerTitle{color:#7a4e20;}
-#drawerClose{background:none;border:none;color:#a08060;font-size:14px;cursor:pointer;padding:4px 6px;}
-#drawerClose:hover{color:#f1c40f;}
+/* The drawer slides over the corner button, so its header carries the same
+   three lines and finishes the morph into the "<-" close arrow. */
+#drawerClose{position:relative;width:36px;height:36px;flex-shrink:0;border:2px solid #f1c40f;border-radius:7px;background:#241000;cursor:pointer;}
+#drawerClose .db{position:absolute;left:9px;top:50%;margin-top:-1.25px;width:16px;height:2.5px;border-radius:2px;background:#f1c40f;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s ease;}
+#drawerClose .db1{transform:translateY(-6px);}
+#drawerClose .db3{transform:translateY(6px);}
+#drawerClose.arrow .db1{width:12px;transform:translateY(0) rotate(-42deg);transform-origin:left center;}
+#drawerClose.arrow .db3{width:12px;transform:translateY(0) rotate(42deg);transform-origin:left center;}
+body.lightTheme #drawerClose{background:#fff8e8;border-color:#a08060;}
+body.lightTheme #drawerClose .db{background:#7a4e20;}
 #drawerTabs{display:flex;flex-direction:column;padding:8px 8px 4px;gap:2px;}
 .dTab{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:7px;font-size:11px;font-weight:bold;letter-spacing:1px;color:#c9a87c;cursor:pointer;transition:background .18s,color .18s,transform .18s;}
 .dTab:hover{background:rgba(241,196,15,.08);color:#f1c40f;}
@@ -1451,7 +1459,7 @@ body.lightTheme .msReward{color:#a08060;}
 <div id="appDrawer" aria-hidden="true">
   <div id="drawerHead">
     <span id="drawerTitle">GENERAL</span>
-    <button id="drawerClose" onclick="closeDrawer()">✕</button>
+    <div id="drawerClose" onclick="closeDrawer()" title="Close" aria-label="Close menu"><span class="db db1"></span><span class="db db2"></span><span class="db db3"></span></div>
   </div>
   <div id="drawerTabs">
     <div class="dTab on" data-dtab="settings" onclick="drawerTab('settings')"><span class="dIco">⚙</span><span>Settings</span></div>
@@ -6349,6 +6357,8 @@ function drawThumbQOC(){
       }
       x.restore();
     }
+    // Last-move tint sits between the squares and the pieces, like on the live boards.
+    if(window.csFx && window.csFx.paintReplayMove) window.csFx.paintReplayMove(x, f, {sq:tl, ox:ox, oy:oy});
     if(f && f.pieces){
       // Build prev positions map for interpolation
       const prevPos={};
@@ -7555,6 +7565,8 @@ function drawThumbQOC(){
     }
     return false;
   }
+  window.csTeammatePlay=window.csTeammatePlay||{};
+  window.csTeammatePlay.classic=ccTeammateAiPlay;
   function ccTeammateAiPlay(){
     if(!ccRunning || ccGameOver || ccPromoting) return;
     if(ccTurn !== classicPlayerColor) return;
@@ -7631,6 +7643,15 @@ function drawThumbQOC(){
     s+=(1-Math.abs(mv.dr-enemySafeRow)/7)*0.7;
     if(mv.dr>=3&&mv.dr<=4&&mv.dc>=3&&mv.dc<=4) s+=0.45;
     if(mv.piece==='P'&&(mv.dr===0||mv.dr===7)) s+=22;
+    // Opening: develop minors and central pawns first; an early queen walk just
+    // gets chased around, so it needs a real capture to be worth it.
+    const men0=gtsBoard.reduce((n,row)=>n+row.filter(p=>p&&p.t!=='SAFE').length,0);
+    if(men0>24){
+      if((mv.piece==='N'||mv.piece==='B')&&(mv.sr===0||mv.sr===7)) s+=0.9;
+      if(mv.piece==='P'&&mv.dc>=2&&mv.dc<=5) s+=0.35;
+      if(mv.piece==='Q'&&!(target&&target.c!==aiColor&&target.t!=='SAFE')) s-=1.6;
+      if(mv.piece==='K') s-=1.2;
+    }
 
     const liveBoard=gtsBoard;
     try{
@@ -7735,6 +7756,7 @@ function drawThumbQOC(){
     }
     return false;
   }
+  window.csTeammatePlay.gts=gtsTeammateAiPlay;
   function gtsTeammateAiPlay(){
     if(!gtsRunning || gtsGameOver || gtsPromoting) return;
     const myCol = window.gtsPlayerColor || 'w';
@@ -7825,6 +7847,7 @@ function drawThumbQOC(){
     }
     return false;
   }
+  window.csTeammatePlay.qoc=qocTeammateAiPlay;
   function qocTeammateAiPlay(){
     if(!qocRunning || qocOver) return;
     const my = window.qocPlayerColor || 'w';
@@ -8350,14 +8373,15 @@ function drawThumbQOC(){
     // 5s when nobody else is searching this event, 10s when real players are around
     // (and the queues of every mode of the same event are merged).
     let found = 1, secs = 5;
-    let deadline = Date.now() + 5000;
+    const searchStart = Date.now();
+    let deadline = searchStart + 5000;
     let extended = false;
     const seenPlayers = (d)=>{
       const same = Math.max(1, d.count||1);
       const event = Math.max(1, d.total||same);
       if(!extended && event > 1){
         extended = true;
-        deadline = Math.max(deadline, Date.now() + 5000); // ~10s total
+        deadline = Math.max(deadline, searchStart + 10000); // 10s total when players are around
         if(subEl) subEl.textContent = (eventName||'').toUpperCase()+' • PLAYERS FOUND — WAITING FOR THEM';
       }
       return same;
@@ -8393,17 +8417,18 @@ function drawThumbQOC(){
           titleEl.textContent = 'AI FILLING SLOTS';
         }
         countEl.textContent = needed;
+        // Keep the result readable before the match loads
         setTimeout(()=>{
           overlay.classList.remove('show');
           if(onReady) onReady();
-        }, 700);
+        }, 1500);
       }
     }, 1000);
   };
 
   // ── v0.06 PLAYER INACTIVITY AUTO-MOVE (7.5s) ─────────────────────
-  // If the player is in a local/AI game and doesn't move for 7.5s, a
-  // random valid move is executed on their behalf to prevent stalling.
+  // If the player is in a local/AI team game and doesn't move for 7.5s,
+  // the teammate bot plays one of its own pieces so the match does not stall.
   (function(){
     let _iTimer = null;
     function _resetTimer(){
@@ -8415,51 +8440,15 @@ function drawThumbQOC(){
         const _teamMode = window.currentMode==='2v2'||window.currentMode==='4v4';
         // Auto-move only applies in team modes (prevents random moves in 1v1)
         if(!_teamMode||currentEvent==='lps'){ _resetTimer(); return; }
-        // Classic chess — use correct variable names ccRunning/ccTurn (NOT classicRunning/classicTurn)
-        if(typeof ccRunning!=='undefined' && ccRunning && typeof ccTurn!=='undefined'){
-          const pc = typeof classicPlayerColor!=='undefined' ? classicPlayerColor : 'w';
-          if(ccTurn!==pc){ _resetTimer(); return; }
-          const mvs = [];
-          for(let r=0;r<8;r++) for(let c=0;c<8;c++){
-            const p = ccBoard[r][c]; if(!p||p.c!==pc||!window.ccPlayerOwns(p,c)) continue;
-            try{ ccLegal(r,c).forEach(m=>mvs.push({fr:r,fc:c,tr:m.r,tc:m.c,mv:m})); }catch(e){}
-          }
-          if(mvs.length){
-            const move=mvs[Math.floor(Math.random()*mvs.length)];
-            try{ccDoMove(move.fr,move.fc,move.tr,move.tc,move.mv);if(ccPromoting)ccPromote('Q');}catch(e){}
-          }
-          _resetTimer(); return;
-        }
-        // GTS
-        if(typeof gtsRunning!=='undefined' && gtsRunning && typeof gtsTurn!=='undefined'){
-          const pc = typeof gtsPlayerColor!=='undefined' ? gtsPlayerColor : 'w';
-          if(gtsTurn!==pc){ _resetTimer(); return; }
-          const mvs = [];
-          for(let r=0;r<8;r++) for(let c=0;c<8;c++){
-            const p = gtsBoard[r][c]; if(!p||p.c!==pc||!window.gtsPlayerOwns(p,c)) continue;
-            try{ gtsGetMoves(r,c).forEach(m=>mvs.push({fr:r,fc:c,tr:m.r,tc:m.c,mv:m})); }catch(e){}
-          }
-          if(mvs.length){
-            const move=mvs[Math.floor(Math.random()*mvs.length)];
-            try{gtsDoMove(move.fr,move.fc,move.tr,move.tc,move.mv);if(gtsPromoting)gtsPromote('Q');}catch(e){}
-          }
-          _resetTimer(); return;
-        }
-        // QOC — pick random valid move for player
-        if(typeof qocRunning!=='undefined' && qocRunning && !qocOver){
-          const pc = typeof qocPlayerColor!=='undefined' ? qocPlayerColor : 'w';
-          if(qocTurn!==pc){ _resetTimer(); return; }
-          const mvs = [];
-          for(let r=0;r<8;r++) for(let c=0;c<8;c++){
-            const p = qocBoard[r][c]; if(!p||p.c!==pc||!window.qocPlayerOwns(p)) continue;
-            if(qocMustChain&&(qocMustChain.r!==r||qocMustChain.c!==c)) continue;
-            try{ qocGetMoves(r,c).forEach(m=>mvs.push({fr:r,fc:c,m})); }catch(e){}
-          }
-          const mustCap=!!qocMustChain||qocAnyCaptures(pc);
-          const pool=mustCap?mvs.filter(x=>x.m.atk):mvs;
-          if(pool.length){ const pk=pool[Math.floor(Math.random()*pool.length)]; try{qocDoMove(pk.fr,pk.fc,pk.m.r,pk.m.c,pk.m);}catch(e){} }
-          _resetTimer(); return;
-        }
+        // The teammate bot never touches the player's pieces: when the player stalls,
+        // the teammate spends the team turn on one of ITS OWN pieces instead.
+        const wo=document.getElementById('walkSelOverlay'), ww=document.getElementById('csWalkWait');
+        const walkBusy=(wo&&wo.classList.contains('show'))||(ww&&ww.style.display&&ww.style.display!=='none');
+        if(walkBusy){ _resetTimer(); return; }
+        const tp=window.csTeammatePlay||{};
+        if(typeof ccRunning!=='undefined' && ccRunning && window.ccPickedTypes && tp.classic) tp.classic();
+        else if(typeof gtsRunning!=='undefined' && gtsRunning && window.gtsPickedTypes && tp.gts) tp.gts();
+        else if(typeof qocRunning!=='undefined' && qocRunning && !qocOver && window.qocSlotsActive && tp.qoc) tp.qoc();
       }catch(e){}
       _resetTimer();
     }
@@ -9458,6 +9447,7 @@ window.refreshFriends=async function(){
     try{ savePersistedProfile(); }catch(e){}
     try{ if(profile&&profile.name) localStorage.setItem('chessstar_acct_name', profile.name); }catch(e){}
 
+    let claimsBehind = false;
     if(code){
       migrateClaims(code);
       // Claims live on the server too, so a second device (or a wiped browser)
@@ -9465,8 +9455,11 @@ window.refreshFriends=async function(){
       if(data.claims && typeof data.claims==='object'){
         ['wins','trophies'].forEach(kind=>{
           const incoming = Array.isArray(data.claims[kind]) ? data.claims[kind] : [];
-          if(!incoming.length) return;
           const merged = readClaims(kind, code);
+          const known = new Set(incoming.map(Number));
+          // Tiers collected here before claims were server-side must reach the server too
+          if([...merged].some(t=>!known.has(Number(t)))) claimsBehind = true;
+          if(!incoming.length) return;
           incoming.forEach(t=>{ const n=Number(t); if(Number.isFinite(n)) merged.add(n); });
           writeClaims(kind, code, merged);
         });
@@ -9483,7 +9476,7 @@ window.refreshFriends=async function(){
     refreshUi();
     // Switch handlers repaint the code label synchronously after this returns — repaint once more on the next tick
     setTimeout(()=>{ try{ window.updateSaveCodeUI && window.updateSaveCodeUI(); }catch(e){} }, 0);
-    if(code && (serverWins===null || next.wins>serverWins || next.trophies>(serverTrophies||0))) pushProgress();
+    if(code && (claimsBehind || serverWins===null || next.wins>serverWins || next.trophies>(serverTrophies||0))) pushProgress();
     try{ window._csNotifRequestPerm && window._csNotifRequestPerm(); }catch(e){}
   }
   window.applyAccountFromServer = applyAccount;
@@ -9786,7 +9779,7 @@ window.showComingSoon = function(feature) {
 
   // ── Screen classification ─────────────────────────────────────────
   const MENU_SCREENS = new Set([
-    'menuScreen','loadingScreen','splashScreen','colorRandScreen',
+    'menuScreen','splashScreen','colorRandScreen',
     'profileScreen','settingsScreen','piecesMenuScreen','eventsScreen',
     'selectScreen','skinsScreen','catalogScreen','pieceDetailScreen',
     'replaysScreen','leaderboardScreen','friendsScreen'
@@ -9806,8 +9799,10 @@ window.showComingSoon = function(feature) {
   let bassPrev=0, midPrev=0, frameN=0, lastBeat=0;
 
   function screenId(){ const a=document.querySelector('.screen.active'); return a?a.id:''; }
-  // Music belongs to the menus only. Matches and replay playback are game screens.
-  function musicWanted(){ return MENU_SCREENS.has(screenId()); }
+  // Music belongs to the menus only. Matches, the pre-match loading screen and
+  // replay playback (an overlay on the replays screen) stay silent.
+  function replayOpen(){ const r=document.getElementById('repPlayer'); return !!(r && r.classList.contains('show')); }
+  function musicWanted(){ return MENU_SCREENS.has(screenId()) && !replayOpen(); }
 
   // ── AudioContext ──────────────────────────────────────────────────
   function ensureCtx(){
@@ -9962,6 +9957,13 @@ window.showComingSoon = function(feature) {
     stopMusic();
     if(typeof _origSSE==='function') _origSSE.apply(this,arguments);
   };
+
+  // ── Replay player opens/closes as an overlay, not a screen ─────────
+  (function watchReplay(){
+    const r=document.getElementById('repPlayer');
+    if(!r){ document.addEventListener('DOMContentLoaded', watchReplay, {once:true}); return; }
+    new MutationObserver(function(){ fxActive=musicWanted(); syncMusic(); }).observe(r,{attributes:true,attributeFilter:['class']});
+  })();
 
   // ── Expose piece move SFX ─────────────────────────────────────────
   window._sfxMove=function(){ playSFX(moveBuf); };
@@ -10210,9 +10212,7 @@ window.showComingSoon = function(feature) {
   }
   effects.push({
     live: function(){},
-    replay: function(ctx, frame, prev, t, g){
-      if(frame.last) paintSquares(ctx, frame.last, g.sq, g.ox, g.oy, 1);
-    }
+    replay: function(){}   // painted under the pieces by paintReplayMove()
   });
 
   // ── effect 2: death burst ────────────────────────────────────────
@@ -10254,6 +10254,10 @@ window.showComingSoon = function(feature) {
       };
     },
     paintMove: function(ctx, kind, geom){ paintMoveNow(ctx, kind, geom); },
+    paintReplayMove: function(ctx, frame, geom){
+      const fr = (frame && frame.fx) || frame || {};
+      if(fr.last) paintSquares(ctx, fr.last, geom.sq, geom.ox, geom.oy, 1);
+    },
     paintLive: function(ctx, kind, geom){
       const s = st(kind);
       effects.forEach(function(e){ try{ e.live(ctx, s, geom); }catch(err){} });
@@ -10405,6 +10409,8 @@ window.showComingSoon = function(feature) {
     if(drawer) drawer.classList.add('open');
     if(scrim)  scrim.classList.add('open');
     if(btn)    btn.classList.add('open');
+    const cls=document.getElementById('drawerClose');
+    if(cls){ cls.classList.remove('arrow'); requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(open) cls.classList.add('arrow'); })); }
     if(drawer) drawer.setAttribute('aria-hidden','false');
     selectTab(tab || 'settings');
     try{ window.csHudSync && window.csHudSync(); }catch(e){}
@@ -10414,6 +10420,7 @@ window.showComingSoon = function(feature) {
     if(drawer) drawer.classList.remove('open');
     if(scrim)  scrim.classList.remove('open');
     if(btn)    btn.classList.remove('open');
+    const cls=document.getElementById('drawerClose'); if(cls) cls.classList.remove('arrow');
     if(drawer) drawer.setAttribute('aria-hidden','true');
   };
   window.toggleDrawer = function(){ open ? window.closeDrawer() : window.openDrawer(); };
