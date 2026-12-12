@@ -682,7 +682,7 @@ io.on("connection", (sock) => {
       lobby.players.push({ code: myCode, name: a ? a.name : "Player", icon: a ? (a.icon || "🎭") : "🎭", sockId: sock.id });
     }
     sock.join("lobby_" + lobbyId);
-    io.to("lobby_" + lobbyId).emit("team_lobby_update", { players: _pubPlayers(lobby, myCode), event: lobby.event, mode: lobby.mode, hostPid: pidFor(lobby.hostCode) });
+    io.to("lobby_" + lobbyId).emit("team_lobby_update", { lobbyId, players: _pubPlayers(lobby, myCode), event: lobby.event, mode: lobby.mode, hostPid: pidFor(lobby.hostCode) });
   });
 
   sock.on("team_lobby_set_event", ({ lobbyId, event, mode }) => {
@@ -692,7 +692,7 @@ io.on("connection", (sock) => {
     lobby.event = event || "classic";
     lobby.mode  = mode  || "2v2";
     lobby.ready = new Set();
-    io.to("lobby_" + lobbyId).emit("team_lobby_update", { players: _pubPlayers(lobby, myCode), event: lobby.event, mode: lobby.mode, hostPid: pidFor(lobby.hostCode) });
+    io.to("lobby_" + lobbyId).emit("team_lobby_update", { lobbyId, players: _pubPlayers(lobby, myCode), event: lobby.event, mode: lobby.mode, hostPid: pidFor(lobby.hostCode) });
   });
 
   sock.on("team_lobby_ready", ({ lobbyId }) => {
@@ -715,7 +715,7 @@ io.on("connection", (sock) => {
       lobby.ready.delete(myCode);
       sock.leave("lobby_" + lobbyId);
       if (!lobby.players.length) lobbies.delete(lobbyId);
-      else io.to("lobby_" + lobbyId).emit("team_lobby_update", { players: _pubPlayers(lobby, myCode), event: lobby.event, mode: lobby.mode, hostPid: pidFor(lobby.hostCode) });
+      else io.to("lobby_" + lobbyId).emit("team_lobby_update", { lobbyId, players: _pubPlayers(lobby, myCode), event: lobby.event, mode: lobby.mode, hostPid: pidFor(lobby.hostCode) });
     }
   });
 

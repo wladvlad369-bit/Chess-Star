@@ -8097,6 +8097,7 @@ function drawThumbQOC(){
       window.currentMode = inv.mode || '2v2';
       if(inv.lobbyId){
         // Join the lobby room the inviter already created
+        window._currentLobbyId = inv.lobbyId;
         try{ window.netSend && window.netSend('team_lobby_join', { lobbyId: inv.lobbyId }); }catch(e){}
       } else {
         try{ window.netSend && window.netSend('invite_accept', { from: inv.fromCode }); }catch(e){}
