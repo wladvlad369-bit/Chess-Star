@@ -6890,7 +6890,8 @@ function drawThumbQOC(){
   // Switching accounts must re-authenticate the live socket, otherwise the server keeps
   // routing invites/lobbies/match results to the account that was active when it connected.
   window.csReauthSocket = function(){
-    try{ if(sock && sock.connected && myCode) sock.emit('auth', { code: myCode }); }catch(e){}
+    // auth_ok re-applies the account, which lands here again: only re-auth on a real switch
+    try{ if(sock && sock.connected && myCode && sock._csAuthCode!==myCode){ sock._csAuthCode=myCode; sock.emit('auth', { code: myCode }); } }catch(e){}
   };
   window.currentMatch = null;
   function applyAccountFromServer(account){
@@ -6941,6 +6942,7 @@ function drawThumbQOC(){
       sock.on('connect', ()=>{
         setServerStatus(true);
         const cs=$('connServer'); if(cs){ cs.textContent='●●● online'; cs.style.color='#4caf50'; }
+        sock._csAuthCode = myCode;
         sock.emit('auth', { code: myCode });
       });
       sock.on('disconnect', ()=>{
