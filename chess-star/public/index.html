@@ -7000,7 +7000,12 @@ function drawThumbQOC(){
         showToast('Starting '+m.event+' '+m.mode+'!');
         setTimeout(()=>{ try{ startSelectedEvent(); }catch(e){} }, 400);
       });
-      sock.on('team_lobby_error',(m)=>{ showToast('Lobby: '+(m.msg||'Error')); });
+      sock.on('team_lobby_error',(m)=>{
+        // A failed invite join must not leave a dead lobby id behind
+        const tl=document.getElementById('teamLobbyModal');
+        if(!(tl&&tl.classList.contains('show'))) window._currentLobbyId=null;
+        showToast('Lobby: '+(m.msg||'Error'));
+      });
       // Move relay for team games
       sock.on('team_move',(m)=>{
         try{ window.csWalkWaiting && window.csWalkWaiting(false); }catch(e){}
