@@ -5518,6 +5518,7 @@ function drawThumbQOC(){
     const sig = myCode+'|'+all.map(a=>[a.code,a.name,a.wins,a.color].join('~')).join('|');
     if(!force && sig===_maListSig) return;
     _maListSig = sig;
+    if(window._v08RenderAccountsList){ window._v08RenderAccountsList(); return; }
     list.innerHTML='';
     if(!all.length){
       list.innerHTML='<div style="font-size:10px;color:#888;text-align:center;padding:8px;">No saved accounts yet</div>';
@@ -9014,6 +9015,7 @@ window.maToggleAllAccounts = function(){
   _v08RenderAccountsList();
 };
 
+window._v08RenderAccountsList = function(){ _v08RenderAccountsList(); };
 function _v08RenderAccountsList(){
   const list=$$('maAllAcctsList'); if(!list) return;
   const SA_KEY='chessstar_saved_accts';
