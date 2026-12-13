@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Chess Star v0.11</title>
-<script src="/socket.io/socket.io.js" defer></script>
+<script src="/api/socket/socket.io.js" defer></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
 html,body{width:100%;height:100%;margin:0;padding:0;background:#0a0500;font-family:'Verdana',sans-serif;color:#fff;overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent;}
@@ -73,28 +73,35 @@ body.lightTheme #root{background:#f5ecd8;border-color:#a08060;}
 body.lightTheme #drawerBtn{background:#fff8e8;border-color:#a08060;}
 body.lightTheme #drawerBtn .db{background:#7a4e20;}
 
-/* v0.11 — drawer menu */
+/* v0.11 — drawer menu: a narrow list of tabs, each opens its own full screen */
 #drawerScrim{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:118;}
 #drawerScrim.open{opacity:1;pointer-events:auto;}
-#appDrawer{position:absolute;top:0;right:0;height:100%;width:286px;max-width:88%;background:linear-gradient(180deg,#1c0e04 0%,#0d0600 100%);border-left:2px solid #5d4037;box-shadow:-10px 0 26px rgba(0,0,0,.65);transform:translateX(102%);transition:transform .34s cubic-bezier(.22,1,.36,1);z-index:120;display:flex;flex-direction:column;will-change:transform;}
+#appDrawer{position:absolute;top:0;right:0;height:100%;width:214px;max-width:64%;background:linear-gradient(180deg,#1c0e04 0%,#0d0600 100%);border-left:2px solid #5d4037;box-shadow:-10px 0 26px rgba(0,0,0,.65);transform:translateX(102%);transition:transform .34s cubic-bezier(.22,1,.36,1);z-index:120;display:flex;flex-direction:column;will-change:transform;}
 #appDrawer.open{transform:translateX(0);}
 body.lightTheme #appDrawer{background:linear-gradient(180deg,#fff8e8 0%,#f0e2c8 100%);border-left-color:#a08060;}
-#drawerHead{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 10px;border-bottom:1px solid rgba(93,64,55,.6);}
-#drawerTitle{font-size:13px;font-weight:bold;letter-spacing:3px;color:#f1c40f;}
+/* right padding leaves room for the corner button, which stays on top of the drawer */
+#drawerHead{height:64px;flex-shrink:0;display:flex;align-items:center;padding:0 58px 0 18px;border-bottom:1px solid rgba(93,64,55,.6);}
+#drawerTitle{font-size:18px;font-weight:bold;letter-spacing:4px;color:#f1c40f;}
 body.lightTheme #drawerTitle{color:#7a4e20;}
-#drawerClose{background:none;border:none;color:#a08060;font-size:14px;cursor:pointer;padding:4px 6px;}
-#drawerClose:hover{color:#f1c40f;}
-#drawerTabs{display:flex;flex-direction:column;padding:8px 8px 4px;gap:2px;}
-.dTab{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:7px;font-size:11px;font-weight:bold;letter-spacing:1px;color:#c9a87c;cursor:pointer;transition:background .18s,color .18s,transform .18s;}
-.dTab:hover{background:rgba(241,196,15,.08);color:#f1c40f;}
-.dTab.on{background:rgba(241,196,15,.14);color:#f1c40f;transform:translateX(2px);}
-.dTab .dIco{width:16px;text-align:center;font-size:12px;}
+#drawerTabs{display:flex;flex-direction:column;padding:12px 10px;gap:6px;overflow-y:auto;}
+.dTab{display:flex;align-items:center;gap:12px;padding:14px 12px;border-radius:8px;font-size:15px;font-weight:bold;letter-spacing:1.5px;color:#c9a87c;cursor:pointer;transition:background .18s,color .18s,transform .18s;}
+.dTab:hover,.dTab:active{background:rgba(241,196,15,.12);color:#f1c40f;transform:translateX(2px);}
+.dTab .dIco{width:22px;text-align:center;font-size:17px;}
 body.lightTheme .dTab{color:#7a5030;}
-body.lightTheme .dTab.on,body.lightTheme .dTab:hover{color:#5a3000;background:rgba(122,78,32,.14);}
-#drawerPanes{flex:1;overflow-y:auto;padding:6px 12px 18px;}
-.dPane{display:none;}
-.dPane.on{display:block;animation:dPaneIn .26s ease;}
-@keyframes dPaneIn{from{opacity:0;transform:translateX(10px);}to{opacity:1;transform:translateX(0);}}
+body.lightTheme .dTab:hover{color:#5a3000;background:rgba(122,78,32,.14);}
+/* Stand-in for #drawerBtn while the drawer is open: same spot, drawn above the
+   drawer, so the three lines visibly fold into "<-" without moving. */
+#drawerToggleFx{position:absolute;display:none;z-index:122;box-sizing:border-box;border:2px solid #f1c40f;border-radius:7px;background:#241000;cursor:pointer;}
+#drawerToggleFx.show{display:block;}
+#drawerToggleFx .db{position:absolute;left:9px;top:50%;margin-top:-1.25px;width:16px;height:2.5px;border-radius:2px;background:#f1c40f;transition:transform .3s cubic-bezier(.4,0,.2,1),width .3s ease;}
+#drawerToggleFx .db1{transform:translateY(-6px);}
+#drawerToggleFx .db3{transform:translateY(6px);}
+#drawerToggleFx.arrow .db1{width:12px;transform:translateY(0) rotate(-42deg);transform-origin:left center;}
+#drawerToggleFx.arrow .db3{width:12px;transform:translateY(0) rotate(42deg);transform-origin:left center;}
+body.lightTheme #drawerToggleFx{background:#fff8e8;border-color:#a08060;}
+body.lightTheme #drawerToggleFx .db{background:#7a4e20;}
+.fsBody{width:100%;max-width:440px;flex:1;overflow-y:auto;padding:14px 16px 28px;display:flex;flex-direction:column;gap:12px;}
+.fsBody .maBtn{background:#1a0800;border:2px solid #5d4037;color:#f1c40f;padding:9px;border-radius:6px;font-size:10px;font-weight:bold;letter-spacing:2px;cursor:pointer;}
 .dHint{font-size:9px;color:#8a6b4a;line-height:1.5;margin-bottom:8px;}
 .dCheck{display:flex;align-items:center;gap:9px;padding:8px 6px;font-size:11px;color:#e0c9a6;font-weight:bold;letter-spacing:1px;cursor:pointer;border-bottom:1px solid rgba(93,64,55,.35);}
 .dCheck input{appearance:none;width:16px;height:16px;border:2px solid #5d4037;border-radius:4px;background:#140800;cursor:pointer;position:relative;flex-shrink:0;transition:background .15s,border-color .15s;}
@@ -1449,21 +1456,22 @@ body.lightTheme .msReward{color:#a08060;}
 <!-- v0.11 — DRAWER MENU (hamburger -> arrow, slides in from the right) -->
 <div id="drawerScrim" onclick="closeDrawer()"></div>
 <div id="appDrawer" aria-hidden="true">
-  <div id="drawerHead">
-    <span id="drawerTitle">GENERAL</span>
-    <button id="drawerClose" onclick="closeDrawer()">✕</button>
-  </div>
+  <div id="drawerHead"><span id="drawerTitle">GENERAL</span></div>
   <div id="drawerTabs">
-    <div class="dTab on" data-dtab="settings" onclick="drawerTab('settings')"><span class="dIco">⚙</span><span>Settings</span></div>
-    <div class="dTab" data-dtab="account" onclick="drawerTab('account')"><span class="dIco">◉</span><span>Account</span></div>
-    <div class="dTab" data-dtab="mailbox" onclick="drawerTab('mailbox')"><span class="dIco">✉</span><span>Mailbox</span></div>
-    <div class="dTab" data-dtab="replays" onclick="drawerTab('replays')"><span class="dIco">▶</span><span>Replays</span></div>
-    <div class="dTab" data-dtab="connection" onclick="drawerTab('connection')"><span class="dIco">≡</span><span>Connection</span></div>
-    <div class="dTab" data-dtab="details" onclick="drawerTab('details')"><span class="dIco">ℹ</span><span>Game Details</span></div>
+    <div class="dTab" onclick="drawerGo('settings')"><span class="dIco">⚙</span><span>Settings</span></div>
+    <div class="dTab" onclick="drawerGo('account')"><span class="dIco">◉</span><span>Account</span></div>
+    <div class="dTab" onclick="drawerGo('mailbox')"><span class="dIco">✉</span><span>Mailbox</span></div>
+    <div class="dTab" onclick="drawerGo('replays')"><span class="dIco">▶</span><span>Replays</span></div>
+    <div class="dTab" onclick="drawerGo('connection')"><span class="dIco">≡</span><span>Connection</span></div>
+    <div class="dTab" onclick="drawerGo('details')"><span class="dIco">ℹ</span><span>Game Details</span></div>
   </div>
-  <div id="drawerPanes">
-    <!-- SETTINGS -->
-    <div class="dPane on" data-dpane="settings">
+</div>
+<div id="drawerToggleFx" onclick="closeDrawer()" title="Close" aria-label="Close menu"><span class="db db1"></span><span class="db db2"></span><span class="db db3"></span></div>
+
+<!-- v0.11 — one full screen per drawer tab; back always returns to the main menu -->
+<div id="settingsScreen" class="screen">
+  <div class="topBar"><button class="backBtn" onclick="goTo('menuScreen')">←</button><span class="topTitle">SETTINGS</span></div>
+  <div class="fsBody">
       <div class="setSection">
         <h3 data-i18n="settings.theme">THEME</h3>
         <div class="themeSwitchWrap">
@@ -1485,40 +1493,62 @@ body.lightTheme .msReward{color:#a08060;}
         <div class="setRow"><span style="min-width:50px;">Music</span><input type="range" id="volMusic" min="0" max="100" value="70" oninput="document.getElementById('volMusicPct').textContent=this.value+'%';try{localStorage.setItem('chessstar_vol_music',this.value);}catch(e){}"><span id="volMusicPct" style="min-width:32px;text-align:right;color:#f1c40f;font-weight:bold;font-size:10px;">70%</span></div>
         <div class="setRow"><span style="min-width:50px;">Effects</span><input type="range" id="volSfx" min="0" max="100" value="80" oninput="document.getElementById('volSfxPct').textContent=this.value+'%';try{localStorage.setItem('chessstar_vol_sfx',this.value);}catch(e){}"><span id="volSfxPct" style="min-width:32px;text-align:right;color:#f1c40f;font-weight:bold;font-size:10px;">80%</span></div>
       </div>
-    </div>
-
-    <!-- ACCOUNT -->
-    <div class="dPane" data-dpane="account">
+      <div class="setSection">
+        <h3>NOTIFICATIONS</h3>
+      <div id="maNotifsStatus" style="font-size:10px;line-height:1.5;color:#a08060;padding:6px 0;"></div>
+      <div style="display:flex;gap:8px;">
+        <button onclick="maNotifsRequest()" id="maNotifsEnableBtn" style="flex:1;background:#1a0800;border:2px solid #5d4037;color:#f1c40f;padding:8px;border-radius:6px;font-size:9px;font-weight:bold;letter-spacing:1px;cursor:pointer;">🔔 ENABLE</button>
+        <button onclick="maNotifsTest()" style="flex:1;background:#1a0800;border:2px solid #5d4037;color:#a08060;padding:8px;border-radius:6px;font-size:9px;font-weight:bold;letter-spacing:1px;cursor:pointer;">🧪 TEST</button>
+      </div>
+      </div>
+  </div>
+</div>
+<div id="accountScreen" class="screen">
+  <div class="topBar"><button class="backBtn" onclick="goTo('menuScreen')">←</button><span class="topTitle">ACCOUNT</span></div>
+  <div class="fsBody">
       <div class="setSection">
         <h3>YOUR ACCOUNT</h3>
         <div id="saveCodeRow">
           <div id="saveCodeBox">#000000000000</div>
           <button class="miniBtn" title="Copy code" onclick="copySaveCode()">📋</button>
         </div>
-        <button class="miniBtn" style="width:100%;margin-top:8px;" onclick="openManageAccounts()">🗂 MANAGE ACCOUNTS</button>
+      </div>
+      <div class="setSection" style="display:flex;flex-direction:column;gap:10px;">
+        <h3 style="margin-bottom:0;">MANAGE ACCOUNTS</h3>
+    <button onclick="maToggleAllAccounts()" id="maAllAcctsBtn" style="background:#1a0800;border:2px solid #5d4037;color:#f1c40f;padding:9px;border-radius:6px;font-size:10px;font-weight:bold;letter-spacing:2px;cursor:pointer;">▼ ALL ACCOUNTS</button>
+    <div id="maAllAcctsList" style="display:none;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto;"></div>
+    <div id="maAddBox" style="display:none;flex-direction:column;gap:8px;">
+      <div style="font-size:9px;color:#888;letter-spacing:1px;padding-top:4px;border-top:1px solid #2a1200;">ADD ACCOUNT BY CODE</div>
+      <input id="maCodeInp" type="text" maxlength="14" placeholder="PASTE CODE (#AAABBBCCCDDDD)" style="background:#0a0500;border:2px solid #5d4037;border-radius:6px;padding:9px;font-size:12px;color:#f1c40f;font-family:monospace;letter-spacing:1px;width:100%;text-transform:uppercase;">
+      <button onclick="maLookupCode()" style="background:#1a0800;border:2px solid #5d4037;color:#f1c40f;padding:8px;border-radius:6px;font-size:10px;font-weight:bold;letter-spacing:2px;cursor:pointer;">🔍 LOOK UP CODE</button>
+      <div id="maPreview" style="display:none;background:#0a0500;border:1px solid #5d4037;border-radius:6px;padding:10px;text-align:center;">
+        <div id="maPreviewIco" style="font-size:28px;margin-bottom:4px;">🎭</div>
+        <div id="maPreviewName" style="font-size:13px;font-weight:bold;color:#f1c40f;"></div>
+        <div id="maPreviewWins" style="font-size:10px;color:#a08060;margin-top:2px;"></div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button onclick="maCancelAdd()" style="flex:1;background:#1a0800;border:2px solid #5d4037;color:#a08060;padding:8px;border-radius:6px;font-size:10px;font-weight:bold;cursor:pointer;">CANCEL</button>
+          <button onclick="maConfirmAdd()" style="flex:1;background:#1565c0;border:2px solid #1976d2;color:#fff;padding:8px;border-radius:6px;font-size:10px;font-weight:bold;cursor:pointer;">✓ SWITCH TO THIS</button>
+        </div>
       </div>
     </div>
-
-    <!-- MAILBOX -->
-    <div class="dPane" data-dpane="mailbox">
+    <button onclick="maShowAddBox()" style="background:none;border:1px dashed #5d4037;color:#a08060;padding:8px;border-radius:6px;font-size:10px;font-weight:bold;letter-spacing:2px;cursor:pointer;">+ ADD ACCOUNT</button>
+    <button onclick="window.maCreateNewAccount&&window.maCreateNewAccount()" style="background:#1a3a05;border:2px solid #4caf50;color:#4caf50;padding:9px;border-radius:6px;font-size:10px;font-weight:bold;letter-spacing:2px;cursor:pointer;">✚ CREATE ACC</button>
+      </div>
+  </div>
+</div>
+<div id="mailboxScreen" class="screen">
+  <div class="topBar"><button class="backBtn" onclick="goTo('menuScreen')">←</button><span class="topTitle">MAILBOX</span></div>
+  <div class="fsBody">
       <div class="dWip">
         <div class="dWipIco">✉</div>
         <div class="dWipTitle">MAILBOX</div>
         <div class="dWipTxt">This feature is under construction and is not ready yet. Messages, gifts and announcements will show up here in a future update.</div>
       </div>
-    </div>
-
-    <!-- REPLAYS -->
-    <div class="dPane" data-dpane="replays">
-      <div class="setSection">
-        <h3 data-i18n="replays.title">MATCHES REPLAY</h3>
-        <div class="setRow" style="font-size:9px;color:#888;margin-bottom:4px;" data-i18n="replays.sub">Last 5 matches saved automatically.</div>
-        <button class="miniBtn" style="width:100%;" onclick="closeDrawer();goTo('replaysScreen')">▶ <span data-i18n="replays.open">OPEN MATCHES REPLAY</span></button>
-      </div>
-    </div>
-
-    <!-- CONNECTION -->
-    <div class="dPane" data-dpane="connection">
+  </div>
+</div>
+<div id="connectionScreen" class="screen">
+  <div class="topBar"><button class="backBtn" onclick="goTo('menuScreen')">←</button><span class="topTitle">CONNECTION</span></div>
+  <div class="fsBody">
       <div class="setSection">
         <h3>IN-MATCH DISPLAY</h3>
         <div class="dHint">Tick what you want to see in the top corner of a match. Nothing is shown until you pick at least one.</div>
@@ -1541,10 +1571,11 @@ body.lightTheme .msReward{color:#a08060;}
         <div class="setRow"><span>FPS</span><span id="connFpsVal" style="color:#4caf50;">60</span></div>
         <div class="setRow"><span>Ping</span><span><span id="connPing" style="color:#4caf50;font-weight:bold;">12</span><span style="color:#4caf50;font-weight:bold;margin-left:2px;">ms</span></span></div>
       </div>
-    </div>
-
-    <!-- GAME DETAILS -->
-    <div class="dPane" data-dpane="details">
+  </div>
+</div>
+<div id="detailsScreen" class="screen">
+  <div class="topBar"><button class="backBtn" onclick="goTo('menuScreen')">←</button><span class="topTitle">GAME DETAILS</span></div>
+  <div class="fsBody">
       <div class="setSection">
         <h3>GAME DETAILS</h3>
         <div id="versionRow">
@@ -1553,11 +1584,8 @@ body.lightTheme .msReward{color:#a08060;}
           <div class="setRow"><span>Server</span><span style="color:#42a5f5;letter-spacing:1px;">Socket.io</span></div>
         </div>
       </div>
-    </div>
   </div>
 </div>
-<!-- legacy screen kept empty so old goTo('settingsScreen') calls are harmless -->
-<div id="settingsScreen" class="screen"></div>
 <div id="matchHud"></div>
 
 <!-- v0.06 — LEADERBOARD SCREEN -->
@@ -1589,7 +1617,7 @@ body.lightTheme .msReward{color:#a08060;}
 
 <!-- v0.06 — MATCHES REPLAY SCREEN -->
 <div id="replaysScreen" class="screen">
-  <div class="topBar"><button class="backBtn" onclick="goTo('settingsScreen')">←</button><span class="topTitle" data-i18n="replays.title">MATCHES REPLAY</span></div>
+  <div class="topBar"><button class="backBtn" onclick="goTo('menuScreen')">←</button><span class="topTitle" data-i18n="replays.title">MATCHES REPLAY</span></div>
   <div id="replaysList"></div>
   <div id="repPlayer">
     <button id="repExitBtn" onclick="repClose()" title="Exit">✕</button>
@@ -1631,43 +1659,6 @@ body.lightTheme .msReward{color:#a08060;}
 </div>
 
 <!-- MANAGE ACCOUNTS MODAL -->
-<div id="manageAcctsModal" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,.93);z-index:210;flex-direction:column;align-items:center;justify-content:flex-start;padding:14px 12px;overflow-y:auto;">
-  <div id="maInner" style="background:linear-gradient(180deg,#1a0a04,#0a0500);border:2px solid #f1c40f;border-radius:12px;padding:16px;width:100%;max-width:320px;display:flex;flex-direction:column;gap:10px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;">
-      <span style="font-size:12px;font-weight:bold;color:#f1c40f;letter-spacing:2px;">MANAGE ACCOUNTS</span>
-      <button onclick="closeManageAccounts()" style="background:none;border:1px solid #5d4037;color:#f1c40f;font-size:13px;padding:3px 8px;border-radius:4px;cursor:pointer;">✕</button>
-    </div>
-    <div style="font-size:9px;color:#888;letter-spacing:1px;">YOUR CURRENT CODE (tap to copy)</div>
-    <div id="maCurCode" onclick="copySaveCode();showToast('Code copied')" style="background:#0a0500;border:2px solid #5d4037;border-radius:6px;padding:10px;font-size:13px;color:#f1c40f;font-family:monospace;font-weight:bold;letter-spacing:2px;text-align:center;cursor:pointer;">#OFFLINE-MODE</div>
-    <button onclick="maToggleAllAccounts()" id="maAllAcctsBtn" style="background:#1a0800;border:2px solid #5d4037;color:#f1c40f;padding:9px;border-radius:6px;font-size:10px;font-weight:bold;letter-spacing:2px;cursor:pointer;">▼ ALL ACCOUNTS</button>
-    <div id="maAllAcctsList" style="display:none;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto;"></div>
-    <div id="maAddBox" style="display:none;flex-direction:column;gap:8px;">
-      <div style="font-size:9px;color:#888;letter-spacing:1px;padding-top:4px;border-top:1px solid #2a1200;">ADD ACCOUNT BY CODE</div>
-      <input id="maCodeInp" type="text" maxlength="14" placeholder="PASTE CODE (#AAABBBCCCDDDD)" style="background:#0a0500;border:2px solid #5d4037;border-radius:6px;padding:9px;font-size:12px;color:#f1c40f;font-family:monospace;letter-spacing:1px;width:100%;text-transform:uppercase;">
-      <button onclick="maLookupCode()" style="background:#1a0800;border:2px solid #5d4037;color:#f1c40f;padding:8px;border-radius:6px;font-size:10px;font-weight:bold;letter-spacing:2px;cursor:pointer;">🔍 LOOK UP CODE</button>
-      <div id="maPreview" style="display:none;background:#0a0500;border:1px solid #5d4037;border-radius:6px;padding:10px;text-align:center;">
-        <div id="maPreviewIco" style="font-size:28px;margin-bottom:4px;">🎭</div>
-        <div id="maPreviewName" style="font-size:13px;font-weight:bold;color:#f1c40f;"></div>
-        <div id="maPreviewWins" style="font-size:10px;color:#a08060;margin-top:2px;"></div>
-        <div style="display:flex;gap:8px;margin-top:10px;">
-          <button onclick="maCancelAdd()" style="flex:1;background:#1a0800;border:2px solid #5d4037;color:#a08060;padding:8px;border-radius:6px;font-size:10px;font-weight:bold;cursor:pointer;">CANCEL</button>
-          <button onclick="maConfirmAdd()" style="flex:1;background:#1565c0;border:2px solid #1976d2;color:#fff;padding:8px;border-radius:6px;font-size:10px;font-weight:bold;cursor:pointer;">✓ SWITCH TO THIS</button>
-        </div>
-      </div>
-    </div>
-    <button onclick="maShowAddBox()" style="background:none;border:1px dashed #5d4037;color:#a08060;padding:8px;border-radius:6px;font-size:10px;font-weight:bold;letter-spacing:2px;cursor:pointer;">+ ADD ACCOUNT</button>
-    <button onclick="window.maCreateNewAccount&&window.maCreateNewAccount()" style="background:#1a3a05;border:2px solid #4caf50;color:#4caf50;padding:9px;border-radius:6px;font-size:10px;font-weight:bold;letter-spacing:2px;cursor:pointer;">✚ CREATE ACC</button>
-    <div style="border-top:1px solid #2a1200;padding-top:10px;display:flex;flex-direction:column;gap:8px;">
-      <div style="font-size:9px;color:#888;letter-spacing:1px;">NOTIFICATIONS</div>
-      <div id="maNotifsStatus" style="font-size:10px;color:#a08060;padding:6px 0;"></div>
-      <div style="display:flex;gap:8px;">
-        <button onclick="maNotifsRequest()" id="maNotifsEnableBtn" style="flex:1;background:#1a0800;border:2px solid #5d4037;color:#f1c40f;padding:8px;border-radius:6px;font-size:9px;font-weight:bold;letter-spacing:1px;cursor:pointer;">🔔 ENABLE</button>
-        <button onclick="maNotifsTest()" style="flex:1;background:#1a0800;border:2px solid #5d4037;color:#a08060;padding:8px;border-radius:6px;font-size:9px;font-weight:bold;letter-spacing:1px;cursor:pointer;">🧪 TEST</button>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- v0.03 — SUGGEST A WALK OVERLAY -->
 <div id="walkOverlay">
   <div id="walkBox">
@@ -5476,15 +5467,7 @@ function drawThumbQOC(){
     if(myCode) _maAddOrUpdate({code:myCode,name:profile.name||'Player',color:profile.color||'#3498db',wins:window.totalWins||0});
   }
 
-  window.openManageAccounts = function(){
-    _maSyncCurrent();
-    const el = $('manageAcctsModal'); if(!el) return;
-    const cc = $('maCurCode'); if(cc) cc.textContent = myCode ? '#'+myCode : '#OFFLINE-MODE';
-    el.style.display='flex';
-    $('maAllAcctsList').style.display='none';
-    $('maAddBox').style.display='none';
-    const btn = $('maAllAcctsBtn'); if(btn) btn.textContent='▼ ALL ACCOUNTS';
-    // Refresh notification status
+  window.csNotifStatusRefresh = function(){
     const ns = $('maNotifsStatus');
     if(ns){
       if(typeof Notification === 'undefined') ns.textContent = 'Notifications not supported on this device.';
@@ -5495,11 +5478,20 @@ function drawThumbQOC(){
     const enBtn = $('maNotifsEnableBtn');
     if(enBtn) enBtn.disabled = typeof Notification !== 'undefined' && Notification.permission === 'granted';
   };
+  // Called whenever the Account screen is shown
+  window.maRefresh = function(){
+    _maSyncCurrent();
+    const cc = $('maCurCode'); if(cc) cc.textContent = myCode ? '#'+myCode : '#OFFLINE-MODE';
+    const list = $('maAllAcctsList'); if(list) list.style.display='none';
+    const add = $('maAddBox'); if(add) add.style.display='none';
+    const btn = $('maAllAcctsBtn'); if(btn) btn.textContent='▼ ALL ACCOUNTS';
+  };
+  window.openManageAccounts = function(){ goTo('accountScreen'); };
   window.maNotifsRequest = function(){
     try{ window._csNotifRequestPerm && window._csNotifRequestPerm(); }catch(e){}
     if(typeof Notification !== 'undefined' && Notification.permission !== 'granted'){
-      Notification.requestPermission().then(()=>{ window.openManageAccounts(); });
-    } else { window.openManageAccounts(); }
+      Notification.requestPermission().then(()=>{ window.csNotifStatusRefresh(); });
+    } else { window.csNotifStatusRefresh(); }
   };
   window.maNotifsTest = function(){
     try{
@@ -5510,8 +5502,11 @@ function drawThumbQOC(){
       }
     }catch(e){ showToast('Notification test failed'); }
   };
+  // Manage Accounts is part of the Account screen now: "closing" it after a
+  // switch just folds the add box and redraws the list for the new account.
   window.closeManageAccounts = function(){
-    const el=$('manageAcctsModal'); if(el) el.style.display='none';
+    const add=$('maAddBox'); if(add) add.style.display='none';
+    _maListSig=''; _maRenderAllAccounts(true);
   };
   // Rows are rebuilt from _maSavedAccts; the live refresher below calls this on a timer.
   let _maListSig = '';
@@ -5523,6 +5518,7 @@ function drawThumbQOC(){
     const sig = myCode+'|'+all.map(a=>[a.code,a.name,a.wins,a.color].join('~')).join('|');
     if(!force && sig===_maListSig) return;
     _maListSig = sig;
+    if(window._v08RenderAccountsList){ window._v08RenderAccountsList(); return; }
     list.innerHTML='';
     if(!all.length){
       list.innerHTML='<div style="font-size:10px;color:#888;text-align:center;padding:8px;">No saved accounts yet</div>';
@@ -6349,6 +6345,8 @@ function drawThumbQOC(){
       }
       x.restore();
     }
+    // Last-move tint sits between the squares and the pieces, like on the live boards.
+    if(window.csFx && window.csFx.paintReplayMove) window.csFx.paintReplayMove(x, f, {sq:tl, ox:ox, oy:oy});
     if(f && f.pieces){
       // Build prev positions map for interpolation
       const prevPos={};
@@ -6880,7 +6878,8 @@ function drawThumbQOC(){
   // Switching accounts must re-authenticate the live socket, otherwise the server keeps
   // routing invites/lobbies/match results to the account that was active when it connected.
   window.csReauthSocket = function(){
-    try{ if(sock && sock.connected && myCode) sock.emit('auth', { code: myCode }); }catch(e){}
+    // auth_ok re-applies the account, which lands here again: only re-auth on a real switch
+    try{ if(sock && sock.connected && myCode && sock._csAuthCode!==myCode){ sock._csAuthCode=myCode; sock.emit('auth', { code: myCode }); } }catch(e){}
   };
   window.currentMatch = null;
   function applyAccountFromServer(account){
@@ -6931,6 +6930,7 @@ function drawThumbQOC(){
       sock.on('connect', ()=>{
         setServerStatus(true);
         const cs=$('connServer'); if(cs){ cs.textContent='●●● online'; cs.style.color='#4caf50'; }
+        sock._csAuthCode = myCode;
         sock.emit('auth', { code: myCode });
       });
       sock.on('disconnect', ()=>{
@@ -6988,7 +6988,12 @@ function drawThumbQOC(){
         showToast('Starting '+m.event+' '+m.mode+'!');
         setTimeout(()=>{ try{ startSelectedEvent(); }catch(e){} }, 400);
       });
-      sock.on('team_lobby_error',(m)=>{ showToast('Lobby: '+(m.msg||'Error')); });
+      sock.on('team_lobby_error',(m)=>{
+        // A failed invite join must not leave a dead lobby id behind
+        const tl=document.getElementById('teamLobbyModal');
+        if(!(tl&&tl.classList.contains('show'))) window._currentLobbyId=null;
+        showToast('Lobby: '+(m.msg||'Error'));
+      });
       // Move relay for team games
       sock.on('team_move',(m)=>{
         try{ window.csWalkWaiting && window.csWalkWaiting(false); }catch(e){}
@@ -7555,6 +7560,8 @@ function drawThumbQOC(){
     }
     return false;
   }
+  window.csTeammatePlay=window.csTeammatePlay||{};
+  window.csTeammatePlay.classic=ccTeammateAiPlay;
   function ccTeammateAiPlay(){
     if(!ccRunning || ccGameOver || ccPromoting) return;
     if(ccTurn !== classicPlayerColor) return;
@@ -7631,6 +7638,15 @@ function drawThumbQOC(){
     s+=(1-Math.abs(mv.dr-enemySafeRow)/7)*0.7;
     if(mv.dr>=3&&mv.dr<=4&&mv.dc>=3&&mv.dc<=4) s+=0.45;
     if(mv.piece==='P'&&(mv.dr===0||mv.dr===7)) s+=22;
+    // Opening: develop minors and central pawns first; an early queen walk just
+    // gets chased around, so it needs a real capture to be worth it.
+    const men0=gtsBoard.reduce((n,row)=>n+row.filter(p=>p&&p.t!=='SAFE').length,0);
+    if(men0>24){
+      if((mv.piece==='N'||mv.piece==='B')&&(mv.sr===0||mv.sr===7)) s+=0.9;
+      if(mv.piece==='P'&&mv.dc>=2&&mv.dc<=5) s+=0.35;
+      if(mv.piece==='Q'&&!(target&&target.c!==aiColor&&target.t!=='SAFE')) s-=1.6;
+      if(mv.piece==='K') s-=1.2;
+    }
 
     const liveBoard=gtsBoard;
     try{
@@ -7735,6 +7751,7 @@ function drawThumbQOC(){
     }
     return false;
   }
+  window.csTeammatePlay.gts=gtsTeammateAiPlay;
   function gtsTeammateAiPlay(){
     if(!gtsRunning || gtsGameOver || gtsPromoting) return;
     const myCol = window.gtsPlayerColor || 'w';
@@ -7825,6 +7842,7 @@ function drawThumbQOC(){
     }
     return false;
   }
+  window.csTeammatePlay.qoc=qocTeammateAiPlay;
   function qocTeammateAiPlay(){
     if(!qocRunning || qocOver) return;
     const my = window.qocPlayerColor || 'w';
@@ -8072,6 +8090,7 @@ function drawThumbQOC(){
       window.currentMode = inv.mode || '2v2';
       if(inv.lobbyId){
         // Join the lobby room the inviter already created
+        window._currentLobbyId = inv.lobbyId;
         try{ window.netSend && window.netSend('team_lobby_join', { lobbyId: inv.lobbyId }); }catch(e){}
       } else {
         try{ window.netSend && window.netSend('invite_accept', { from: inv.fromCode }); }catch(e){}
@@ -8350,14 +8369,15 @@ function drawThumbQOC(){
     // 5s when nobody else is searching this event, 10s when real players are around
     // (and the queues of every mode of the same event are merged).
     let found = 1, secs = 5;
-    let deadline = Date.now() + 5000;
+    const searchStart = Date.now();
+    let deadline = searchStart + 5000;
     let extended = false;
     const seenPlayers = (d)=>{
       const same = Math.max(1, d.count||1);
       const event = Math.max(1, d.total||same);
       if(!extended && event > 1){
         extended = true;
-        deadline = Math.max(deadline, Date.now() + 5000); // ~10s total
+        deadline = Math.max(deadline, searchStart + 10000); // 10s total when players are around
         if(subEl) subEl.textContent = (eventName||'').toUpperCase()+' • PLAYERS FOUND — WAITING FOR THEM';
       }
       return same;
@@ -8393,17 +8413,18 @@ function drawThumbQOC(){
           titleEl.textContent = 'AI FILLING SLOTS';
         }
         countEl.textContent = needed;
+        // Keep the result readable before the match loads
         setTimeout(()=>{
           overlay.classList.remove('show');
           if(onReady) onReady();
-        }, 700);
+        }, 1500);
       }
     }, 1000);
   };
 
   // ── v0.06 PLAYER INACTIVITY AUTO-MOVE (7.5s) ─────────────────────
-  // If the player is in a local/AI game and doesn't move for 7.5s, a
-  // random valid move is executed on their behalf to prevent stalling.
+  // If the player is in a local/AI team game and doesn't move for 7.5s,
+  // the teammate bot plays one of its own pieces so the match does not stall.
   (function(){
     let _iTimer = null;
     function _resetTimer(){
@@ -8415,51 +8436,17 @@ function drawThumbQOC(){
         const _teamMode = window.currentMode==='2v2'||window.currentMode==='4v4';
         // Auto-move only applies in team modes (prevents random moves in 1v1)
         if(!_teamMode||currentEvent==='lps'){ _resetTimer(); return; }
-        // Classic chess — use correct variable names ccRunning/ccTurn (NOT classicRunning/classicTurn)
-        if(typeof ccRunning!=='undefined' && ccRunning && typeof ccTurn!=='undefined'){
-          const pc = typeof classicPlayerColor!=='undefined' ? classicPlayerColor : 'w';
-          if(ccTurn!==pc){ _resetTimer(); return; }
-          const mvs = [];
-          for(let r=0;r<8;r++) for(let c=0;c<8;c++){
-            const p = ccBoard[r][c]; if(!p||p.c!==pc||!window.ccPlayerOwns(p,c)) continue;
-            try{ ccLegal(r,c).forEach(m=>mvs.push({fr:r,fc:c,tr:m.r,tc:m.c,mv:m})); }catch(e){}
-          }
-          if(mvs.length){
-            const move=mvs[Math.floor(Math.random()*mvs.length)];
-            try{ccDoMove(move.fr,move.fc,move.tr,move.tc,move.mv);if(ccPromoting)ccPromote('Q');}catch(e){}
-          }
-          _resetTimer(); return;
-        }
-        // GTS
-        if(typeof gtsRunning!=='undefined' && gtsRunning && typeof gtsTurn!=='undefined'){
-          const pc = typeof gtsPlayerColor!=='undefined' ? gtsPlayerColor : 'w';
-          if(gtsTurn!==pc){ _resetTimer(); return; }
-          const mvs = [];
-          for(let r=0;r<8;r++) for(let c=0;c<8;c++){
-            const p = gtsBoard[r][c]; if(!p||p.c!==pc||!window.gtsPlayerOwns(p,c)) continue;
-            try{ gtsGetMoves(r,c).forEach(m=>mvs.push({fr:r,fc:c,tr:m.r,tc:m.c,mv:m})); }catch(e){}
-          }
-          if(mvs.length){
-            const move=mvs[Math.floor(Math.random()*mvs.length)];
-            try{gtsDoMove(move.fr,move.fc,move.tr,move.tc,move.mv);if(gtsPromoting)gtsPromote('Q');}catch(e){}
-          }
-          _resetTimer(); return;
-        }
-        // QOC — pick random valid move for player
-        if(typeof qocRunning!=='undefined' && qocRunning && !qocOver){
-          const pc = typeof qocPlayerColor!=='undefined' ? qocPlayerColor : 'w';
-          if(qocTurn!==pc){ _resetTimer(); return; }
-          const mvs = [];
-          for(let r=0;r<8;r++) for(let c=0;c<8;c++){
-            const p = qocBoard[r][c]; if(!p||p.c!==pc||!window.qocPlayerOwns(p)) continue;
-            if(qocMustChain&&(qocMustChain.r!==r||qocMustChain.c!==c)) continue;
-            try{ qocGetMoves(r,c).forEach(m=>mvs.push({fr:r,fc:c,m})); }catch(e){}
-          }
-          const mustCap=!!qocMustChain||qocAnyCaptures(pc);
-          const pool=mustCap?mvs.filter(x=>x.m.atk):mvs;
-          if(pool.length){ const pk=pool[Math.floor(Math.random()*pool.length)]; try{qocDoMove(pk.fr,pk.fc,pk.m.r,pk.m.c,pk.m);}catch(e){} }
-          _resetTimer(); return;
-        }
+        // The teammate bot never touches the player's pieces: when the player stalls,
+        // the teammate spends the team turn on one of ITS OWN pieces instead.
+        const wo=document.getElementById('walkSelOverlay'), ww=document.getElementById('csWalkWait');
+        const walkBusy=(wo&&wo.classList.contains('show'))||(ww&&ww.style.display&&ww.style.display!=='none');
+        // A teammate move already scheduled must be left to finish its think time
+        const allyPending=['classic-ally','classic-ally-move','gts-ally','gts-ally-move','qoc-ally','qoc-ally-move'].some(k=>botActionTimers.has(k));
+        if(walkBusy||allyPending){ _resetTimer(); return; }
+        const tp=window.csTeammatePlay||{};
+        if(typeof ccRunning!=='undefined' && ccRunning && window.ccPickedTypes && tp.classic) tp.classic();
+        else if(typeof gtsRunning!=='undefined' && gtsRunning && window.gtsPickedTypes && tp.gts) tp.gts();
+        else if(typeof qocRunning!=='undefined' && qocRunning && !qocOver && window.qocSlotsActive && tp.qoc) tp.qoc();
       }catch(e){}
       _resetTimer();
     }
@@ -9028,6 +9015,7 @@ window.maToggleAllAccounts = function(){
   _v08RenderAccountsList();
 };
 
+window._v08RenderAccountsList = function(){ _v08RenderAccountsList(); };
 function _v08RenderAccountsList(){
   const list=$$('maAllAcctsList'); if(!list) return;
   const SA_KEY='chessstar_saved_accts';
@@ -9458,6 +9446,7 @@ window.refreshFriends=async function(){
     try{ savePersistedProfile(); }catch(e){}
     try{ if(profile&&profile.name) localStorage.setItem('chessstar_acct_name', profile.name); }catch(e){}
 
+    let claimsBehind = false;
     if(code){
       migrateClaims(code);
       // Claims live on the server too, so a second device (or a wiped browser)
@@ -9465,8 +9454,11 @@ window.refreshFriends=async function(){
       if(data.claims && typeof data.claims==='object'){
         ['wins','trophies'].forEach(kind=>{
           const incoming = Array.isArray(data.claims[kind]) ? data.claims[kind] : [];
-          if(!incoming.length) return;
           const merged = readClaims(kind, code);
+          const known = new Set(incoming.map(Number));
+          // Tiers collected here before claims were server-side must reach the server too
+          if([...merged].some(t=>!known.has(Number(t)))) claimsBehind = true;
+          if(!incoming.length) return;
           incoming.forEach(t=>{ const n=Number(t); if(Number.isFinite(n)) merged.add(n); });
           writeClaims(kind, code, merged);
         });
@@ -9483,7 +9475,7 @@ window.refreshFriends=async function(){
     refreshUi();
     // Switch handlers repaint the code label synchronously after this returns — repaint once more on the next tick
     setTimeout(()=>{ try{ window.updateSaveCodeUI && window.updateSaveCodeUI(); }catch(e){} }, 0);
-    if(code && (serverWins===null || next.wins>serverWins || next.trophies>(serverTrophies||0))) pushProgress();
+    if(code && (claimsBehind || serverWins===null || next.wins>serverWins || next.trophies>(serverTrophies||0))) pushProgress();
     try{ window._csNotifRequestPerm && window._csNotifRequestPerm(); }catch(e){}
   }
   window.applyAccountFromServer = applyAccount;
@@ -9786,10 +9778,11 @@ window.showComingSoon = function(feature) {
 
   // ── Screen classification ─────────────────────────────────────────
   const MENU_SCREENS = new Set([
-    'menuScreen','loadingScreen','splashScreen','colorRandScreen',
+    'menuScreen','splashScreen','colorRandScreen',
     'profileScreen','settingsScreen','piecesMenuScreen','eventsScreen',
     'selectScreen','skinsScreen','catalogScreen','pieceDetailScreen',
-    'replaysScreen','leaderboardScreen','friendsScreen'
+    'replaysScreen','leaderboardScreen','friendsScreen',
+    'accountScreen','mailboxScreen','connectionScreen','detailsScreen'
   ]);
   const GAME_SCREENS = new Set(['lpsScreen','classicScreen','gtsScreen','qocScreen']);
 
@@ -9806,8 +9799,10 @@ window.showComingSoon = function(feature) {
   let bassPrev=0, midPrev=0, frameN=0, lastBeat=0;
 
   function screenId(){ const a=document.querySelector('.screen.active'); return a?a.id:''; }
-  // Music belongs to the menus only. Matches and replay playback are game screens.
-  function musicWanted(){ return MENU_SCREENS.has(screenId()); }
+  // Music belongs to the menus only. Matches, the pre-match loading screen and
+  // replay playback (an overlay on the replays screen) stay silent.
+  function replayOpen(){ const r=document.getElementById('repPlayer'); return !!(r && r.classList.contains('show')); }
+  function musicWanted(){ return MENU_SCREENS.has(screenId()) && !replayOpen(); }
 
   // ── AudioContext ──────────────────────────────────────────────────
   function ensureCtx(){
@@ -9962,6 +9957,13 @@ window.showComingSoon = function(feature) {
     stopMusic();
     if(typeof _origSSE==='function') _origSSE.apply(this,arguments);
   };
+
+  // ── Replay player opens/closes as an overlay, not a screen ─────────
+  (function watchReplay(){
+    const r=document.getElementById('repPlayer');
+    if(!r){ document.addEventListener('DOMContentLoaded', watchReplay, {once:true}); return; }
+    new MutationObserver(function(){ fxActive=musicWanted(); syncMusic(); }).observe(r,{attributes:true,attributeFilter:['class']});
+  })();
 
   // ── Expose piece move SFX ─────────────────────────────────────────
   window._sfxMove=function(){ playSFX(moveBuf); };
@@ -10210,9 +10212,7 @@ window.showComingSoon = function(feature) {
   }
   effects.push({
     live: function(){},
-    replay: function(ctx, frame, prev, t, g){
-      if(frame.last) paintSquares(ctx, frame.last, g.sq, g.ox, g.oy, 1);
-    }
+    replay: function(){}   // painted under the pieces by paintReplayMove()
   });
 
   // ── effect 2: death burst ────────────────────────────────────────
@@ -10254,6 +10254,10 @@ window.showComingSoon = function(feature) {
       };
     },
     paintMove: function(ctx, kind, geom){ paintMoveNow(ctx, kind, geom); },
+    paintReplayMove: function(ctx, frame, geom){
+      const fr = (frame && frame.fx) || frame || {};
+      if(fr.last) paintSquares(ctx, fr.last, geom.sq, geom.ox, geom.oy, 1);
+    },
     paintLive: function(ctx, kind, geom){
       const s = st(kind);
       effects.forEach(function(e){ try{ e.live(ctx, s, geom); }catch(err){} });
@@ -10392,44 +10396,68 @@ window.showComingSoon = function(feature) {
   const btn    = document.getElementById('drawerBtn');
   const drawer = document.getElementById('appDrawer');
   const scrim  = document.getElementById('drawerScrim');
-  let open = false;
+  const fx     = document.getElementById('drawerToggleFx');
+  const SCREENS = { settings:'settingsScreen', account:'accountScreen', mailbox:'mailboxScreen',
+                    replays:'replaysScreen', connection:'connectionScreen', details:'detailsScreen' };
+  let open = false, fxTimer = null;
 
-  function selectTab(name){
-    document.querySelectorAll('.dTab').forEach(t=>t.classList.toggle('on', t.dataset.dtab===name));
-    document.querySelectorAll('.dPane').forEach(p=>p.classList.toggle('on', p.dataset.dpane===name));
-    const panes=document.getElementById('drawerPanes'); if(panes) panes.scrollTop=0;
+  // #drawerBtn sits in a lower stacking layer than the drawer, so a twin is laid
+  // exactly over it (root is CSS-scaled, hence the k factor) and morphs in place.
+  function placeFx(){
+    const root=document.getElementById('root');
+    const rr=root.getBoundingClientRect(), br=btn.getBoundingClientRect();
+    const k=(rr.width/(root.offsetWidth||rr.width))||1;
+    fx.style.left=((br.left-rr.left)/k - root.clientLeft)+'px';
+    fx.style.top=((br.top-rr.top)/k - root.clientTop)+'px';
+    fx.style.width=(br.width/k)+'px';
+    fx.style.height=(br.height/k)+'px';
   }
 
-  window.openDrawer = function(tab){
+  window.openDrawer = function(){
     open = true;
-    if(drawer) drawer.classList.add('open');
+    clearTimeout(fxTimer);
+    if(drawer){ drawer.classList.add('open'); drawer.setAttribute('aria-hidden','false'); }
     if(scrim)  scrim.classList.add('open');
-    if(btn)    btn.classList.add('open');
-    if(drawer) drawer.setAttribute('aria-hidden','false');
-    selectTab(tab || 'settings');
-    try{ window.csHudSync && window.csHudSync(); }catch(e){}
+    if(btn && fx && btn.offsetParent){
+      placeFx();
+      fx.classList.remove('arrow');
+      fx.classList.add('show');
+      btn.style.visibility='hidden';
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(open) fx.classList.add('arrow'); }));
+    }
   };
-  window.closeDrawer = function(){
+  window.closeDrawer = function(instant){
     open = false;
-    if(drawer) drawer.classList.remove('open');
+    if(drawer){ drawer.classList.remove('open'); drawer.setAttribute('aria-hidden','true'); }
     if(scrim)  scrim.classList.remove('open');
-    if(btn)    btn.classList.remove('open');
-    if(drawer) drawer.setAttribute('aria-hidden','true');
+    if(!fx) return;
+    fx.classList.remove('arrow');
+    clearTimeout(fxTimer);
+    const done=()=>{ fx.classList.remove('show'); if(btn) btn.style.visibility=''; };
+    if(instant===true) done(); else fxTimer=setTimeout(done, 320);
   };
   window.toggleDrawer = function(){ open ? window.closeDrawer() : window.openDrawer(); };
-  window.drawerTab = function(name){ selectTab(name); };
+  // Each tab opens its own full screen; the drawer is gone by then, so that
+  // screen's back button lands on the main menu with the drawer closed.
+  window.drawerGo = function(name){
+    const id=SCREENS[name]; if(!id) return;
+    window.goTo(id);
+  };
 
   document.addEventListener('keydown', function(e){
     if(e.key==='Escape' && open) window.closeDrawer();
   });
 
-  // Old code still navigates to 'settingsScreen' — that screen is gone, so the
-  // drawer takes its place instead of showing an empty page.
   const _origGoTo = window.goTo;
   window.goTo = function(id){
-    if(id==='settingsScreen'){ window.openDrawer(); return; }
-    if(open) window.closeDrawer();
-    return _origGoTo.apply(this, arguments);
+    if(open) window.closeDrawer(true);
+    const out = _origGoTo.apply(this, arguments);
+    try{
+      if(id==='accountScreen' && window.maRefresh) window.maRefresh();
+      if(id==='settingsScreen' && window.csNotifStatusRefresh) window.csNotifStatusRefresh();
+      if(id==='connectionScreen' && window.csHudSync) window.csHudSync();
+    }catch(e){}
+    return out;
   };
 })();
 
