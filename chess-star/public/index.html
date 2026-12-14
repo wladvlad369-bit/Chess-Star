@@ -105,7 +105,8 @@ body.lightTheme #drawerToggleFx .db{background:#7a4e20;}
 .invGroupHead{display:flex;align-items:center;gap:10px;color:#f1c40f;font-size:12px;font-weight:bold;letter-spacing:2px;white-space:nowrap;margin:2px 0 8px;}
 .invGroupHead::before,.invGroupHead::after{content:'';flex:1;height:2px;background:linear-gradient(90deg,transparent,#8d6e63 30%,#8d6e63 70%,transparent);}
 .invGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;}
-.invCell{display:flex;align-items:center;gap:6px;background:rgba(20,8,0,.8);border:2px solid #3e1a00;border-radius:8px;padding:8px 8px 6px;min-width:0;}
+.invCell{display:flex;align-items:center;gap:6px;background:rgba(20,8,0,.8);border:2px solid #3e1a00;border-radius:8px;padding:28px 8px 6px;min-width:0;position:relative;}
+.invInfo{position:absolute;top:4px;left:4px;z-index:2;}
 .invPic{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;}
 .invImg{width:48px;height:48px;object-fit:contain;animation:invGlow 2.6s ease-in-out infinite;}
 .invImg.strong{animation-name:invGlowStrong;}
@@ -140,7 +141,7 @@ body.lightTheme .dCheck{color:#5a3a18;border-bottom-color:rgba(160,128,96,.3);}
 /* Old connBars — hidden, lives in settings modal now */
 #connBars{display:none!important;}
 #fpsLbl{display:none;}
-.infoBtn{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#1976d2;color:#fff;font-size:11px;font-weight:bold;font-family:Georgia,serif;border:1px solid #0d47a1;cursor:pointer;font-style:italic;transition:transform .15s,background .15s;}
+.infoBtn{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;border-radius:50%;background:#1976d2;color:#fff;font-size:11px;font-weight:bold;font-family:Georgia,serif;border:1px solid #0d47a1;cursor:pointer;font-style:italic;transition:transform .15s,background .15s;}
 .infoBtn:hover{background:#42a5f5;transform:scale(1.1);}
 /* piecesBtn override reset */
 #piecesBtn{position:static!important;transform:none!important;width:100%!important;border:none!important;border-radius:0!important;background:transparent!important;}
@@ -1179,22 +1180,22 @@ body.lightTheme .msReward{color:#a08060;}
   </div>
   <div id="evScroll">
     <div class="eCard sel" id="card_lps" onclick="selectEv('lps',this)">
-      <div class="infoBtn" onclick="event.stopPropagation();showInfoModal('lps')">i</div>
+      <button class="infoBtn" type="button" data-info-key="lps" aria-label="About Last Piece Standing">i</button>
       <div class="cThumb"><canvas id="thumbLPS" width="182" height="96"></canvas><span class="cBadge bSel" id="bdg_lps">SELECTED</span></div>
       <div class="cBody"><div class="cTitle">Last Piece Standing</div><div class="cDesc">6 players, 1 survivor. Poison, shields, pure combat.</div></div>
     </div>
     <div class="eCard" id="card_classic" onclick="selectEv('classic',this)">
-      <div class="infoBtn" onclick="event.stopPropagation();showInfoModal('classic')">i</div>
+      <button class="infoBtn" type="button" data-info-key="classic" aria-label="About Classic Chess">i</button>
       <div class="cThumb"><canvas id="thumbClassic" width="182" height="96"></canvas><span class="cBadge bAv" id="bdg_classic">AVAILABLE</span></div>
       <div class="cBody"><div class="cTitle">Classic Chess</div><div class="cDesc">Classic 1v1 chess: check, mate, castling, en passant, promotion.</div></div>
     </div>
     <div class="eCard" id="card_qoc" onclick="selectEv('qoc',this)">
-      <div class="infoBtn" onclick="event.stopPropagation();showInfoModal('qoc')">i</div>
+      <button class="infoBtn" type="button" data-info-key="qoc" aria-label="About Queens on Color">i</button>
       <div class="cThumb"><canvas id="thumbQOC" width="182" height="96"></canvas><span class="cBadge bAv" id="bdg_qoc">NEW!</span></div>
       <div class="cBody"><div class="cTitle">Queens On Color</div><div class="cDesc">Checkers-style with queens. Spin the wheel for piece &amp; color!</div></div>
     </div>
     <div class="eCard" id="card_gts" onclick="selectEv('gts',this)">
-      <div class="infoBtn" onclick="event.stopPropagation();showInfoModal('gts')">i</div>
+      <button class="infoBtn" type="button" data-info-key="gts" aria-label="About Grind the Safe">i</button>
       <div class="cThumb"><canvas id="thumbGTS" width="182" height="96"></canvas><span class="cBadge bAv" id="bdg_gts">AVAILABLE</span></div>
       <div class="cBody"><div class="cTitle">Grind The Safe</div><div class="cDesc">Crack the enemy safe! Two safes, knockback, half-HP shields.</div></div>
     </div>
@@ -1707,22 +1708,11 @@ body.lightTheme .msReward{color:#a08060;}
   <div id="milestoneModalInner">
     <div style="display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:4px;">
       <h2 id="msTitle" style="margin:0;">WINS</h2>
-      <button id="msTrophyInfoBtn" class="infoBtn" onclick="showTrophyInfo()" style="position:absolute;right:0;display:none;" title="About Trophies">ⓘ</button>
+      <button id="msTrophyInfoBtn" class="infoBtn" type="button" data-info-key="trophies" style="position:absolute;right:0;display:none;" title="About Trophies" aria-label="About Trophies">ⓘ</button>
     </div>
     <div class="msSubt" id="msSubtitle">Wins are forever — they never decrease.</div>
     <div id="msList"></div>
     <button id="msClose" onclick="closeMilestone()">CLOSE</button>
-  </div>
-</div>
-
-<!-- v0.04 — TROPHY INFO MODAL -->
-<div id="trophyInfoModal" onclick="if(event.target.id==='trophyInfoModal')closeTrophyInfo()">
-  <div id="trophyInfoInner">
-    <h3>🏆 ABOUT TROPHIES</h3>
-    <p>Trophies are a <b>better version of wins</b>, and because it's better it's also <b>harder to achieve</b> one of them.</p>
-    <p>You can also <b>lose</b> them — you get <b>±1 per win/loss</b> in special events.</p>
-    <p>You can achieve them in <b>special events</b>, like <b>ChampionShip</b>.</p>
-    <button id="tInfoClose" onclick="closeTrophyInfo()">GOT IT</button>
   </div>
 </div>
 
@@ -4589,6 +4579,27 @@ const INFO_CONTENT = {
     B:{t:'BISHOP',b:'Slides any number of squares diagonally.'},
     Q:{t:'QUEEN', b:'Slides any number of squares in any of the 8 directions. Strongest piece.'},
     K:{t:'KING',  b:'Moves 1 square in any direction. Most valuable — protect it!'},
+    amethyst:{t:'AMETHYST',b:'A crystal used to upgrade pieces power levels and unlock new ability slots. It is also used to craft items, often powerful ones, and for other features.'},
+    coal:{t:'COAL',b:'A mineral used to buy Ember (available at power level 5 for each piece) or recharge it for the next game. It also has other uses.'},
+    'stellar-point':{t:'STELLAR POINT(S)',b:'Points used to unlock new pieces, then advance in Vogue to earn new items. They may also have other uses.'},
+    emerald:{t:'EMERALD',b:'A valuable gem used in the shop to buy items, drops, crates and offers, and to unlock special rewards. It may also have other uses.'},
+    marble:{t:'MARBLES',b:'Marbles are used to buy cosmetic items and crates that drop them. They are broken to release their color, giving you more cosmetic colors to choose from.'},
+    bronze:{t:'BRONZE',b:'Bronze scrap is used to craft safes with good rewards or a special bronze skin for each piece.'},
+    silver:{t:'SILVER',b:'Silver scrap is used to craft safes with valuable rewards or a special silver skin for each piece.'},
+    gold:{t:'GOLD',b:'Gold scrap is used to craft safes with amazing rewards or a rare gold skin for each piece.'},
+    obsidian:{t:'OBSIDIAN',b:'The rarest scrap. Use it to craft safes with the best rewards or an exceptionally rare obsidian skin for each piece.'},
+    key:{t:'KEY',b:'A simple key mainly used to unlock metal safes. It can also be upgraded into a Power Key and has other uses.'},
+    'sheet-of-paper':{t:'SHEET(S) OF PAPER',b:'Paper is mainly used to send messages. A message cost depends on where it is sent and how long it is. Paper is also used to craft a Book and for other purposes.'},
+    'xp-book':{t:'XP BOOK(S)',b:'Books are mainly used to craft Brighty and to save up to 10 match replays of your choice in your New Album. They may also have other uses.'},
+    brighty:{t:'BRIGHTY',b:'A Bright Power-based token or currency, mainly used to buy Brighty or upgrade it to its maximum level. It may also have other uses.'},
+    totem:{t:'TOTEM',b:'Totems come in different varieties for different situations. They occupy one or two piece-upgrade slots, provide 5–10 match uses, and can be assigned to a piece and repositioned before a match. Slots unlock at power levels 2 and 4.'},
+    potion:{t:'POTION',b:'An ability-based substance used during a match to apply an effect to a specific place or area for a duration, whether or not your piece is upgraded. Potions can be crafted or bought in the Shop when on sale.'},
+    thytsfire:{t:'THYSTFIRE',b:'A powerful mystical material combining Fire and Thyst (from Amethyst). You can read its name like “Fist” or “Tyst”. It is mainly used for powerful crafts, to add 50% to the rewards of the next drop or crate, or to smelt surplus items into items you need. It may also have other uses.'},
+    'power-key':{t:'POWER KEY',b:'An upgraded key mainly used to open powerful safes and crates. It can also unlock Ember slots at power level 5 and other features.'},
+    matter:{t:'MATTER',b:'An unknown substance used in different crafting recipes, including the Galaxy Crate. It may also have other uses.'},
+    nova:{t:'NOVA',b:'A rare item used to upgrade quests or challenges, pay for crafting, and for other purposes.'},
+    gleam:{t:'GLEAM',b:'An obtained light-like substance mainly used to refresh or reopen a quest, drop, crate, or other feature. It can also be used to edit a special message and for other purposes.'},
+    trophies:{t:'ABOUT TROPHIES',b:'Trophies are a more valuable and harder-to-earn version of wins. You can gain or lose one for a win or loss in special events, and earn them in events such as Championship.'},
   },
   ro: {
     conn:    {t:'CONEXIUNE',                b:'Puterea semnalului în timp real, ping (ms) și rata cadrelor (FPS). Verde = puternic, galben = ok, roșu = slab. Barele apar și în ecranul SETĂRI.'},
@@ -4602,6 +4613,27 @@ const INFO_CONTENT = {
     B:{t:'NEBUN',    b:'Alunecă pe orice număr de căsuțe în diagonală.'},
     Q:{t:'REGINĂ',   b:'Alunecă pe orice număr de căsuțe în oricare din cele 8 direcții. Cea mai puternică piesă.'},
     K:{t:'REGE',     b:'Se mișcă 1 căsuță în orice direcție. Cea mai valoroasă piesă — protejează-o!'},
+    amethyst:{t:'AMETIST',b:'Cristal folosit pentru a crește nivelul de putere al pieselor și a debloca sloturi noi pentru abilități. Se folosește și la fabricarea obiectelor, adesea puternice, și pentru alte funcții.'},
+    coal:{t:'CĂRBUNE',b:'Mineral folosit pentru a cumpăra Ember (disponibil la nivelul de putere 5 pentru fiecare piesă) sau pentru a-l reîncărca pentru următorul meci. Are și alte utilizări.'},
+    'stellar-point':{t:'PUNCT(E) STELAR(E)',b:'Puncte folosite pentru a debloca piese noi, apoi pentru a avansa în Vogue și a obține obiecte noi. Pot avea și alte utilizări.'},
+    emerald:{t:'SMARALD',b:'Piatră prețioasă folosită în magazin pentru a cumpăra obiecte, drop-uri, lăzi și oferte și pentru a debloca recompense speciale. Poate avea și alte utilizări.'},
+    marble:{t:'BILE COLORATE',b:'Bilele colorate se folosesc pentru a cumpăra obiecte cosmetice și lăzi din care le poți obține. Sunt sparte pentru a elibera culoarea și a-ți oferi mai multe culori cosmetice din care să alegi.'},
+    bronze:{t:'BRONZ',b:'Resturile de bronz se folosesc pentru a fabrica seifuri cu recompense bune sau un aspect special din bronz pentru fiecare piesă.'},
+    silver:{t:'ARGINT',b:'Resturile de argint se folosesc pentru a fabrica seifuri cu recompense valoroase sau un aspect special din argint pentru fiecare piesă.'},
+    gold:{t:'AUR',b:'Resturile de aur se folosesc pentru a fabrica seifuri cu recompense excelente sau un aspect rar din aur pentru fiecare piesă.'},
+    obsidian:{t:'OBSIDIAN',b:'Cel mai rar tip de resturi. Se folosește la fabricarea seifurilor cu cele mai bune recompense sau a unui aspect extrem de rar din obsidian pentru fiecare piesă.'},
+    key:{t:'CHEIE',b:'Cheie simplă folosită în principal pentru a descuia seifuri metalice. Poate fi îmbunătățită într-o Cheie de Putere și are și alte utilizări.'},
+    'sheet-of-paper':{t:'FOAIE(I) DE HÂRTIE',b:'Hârtia se folosește în principal pentru trimiterea mesajelor. Costul unui mesaj depinde de locul unde este trimis și de lungimea lui. Hârtia se folosește și la fabricarea unei Cărți și în alte scopuri.'},
+    'xp-book':{t:'CARTE(I) XP',b:'Cărțile se folosesc în principal pentru a fabrica Brighty și pentru a salva până la 10 reluări de meci la alegere în Albumul Nou. Pot avea și alte utilizări.'},
+    brighty:{t:'BRIGHTY',b:'Resursă bazată pe Bright Power, folosită în principal pentru a cumpăra Brighty sau a-l îmbunătăți la nivelul maxim. Poate avea și alte utilizări.'},
+    totem:{t:'TOTEM',b:'Există variante de totemuri pentru situații diferite. Ocupă unul sau două sloturi de îmbunătățire a pieselor, au 5–10 utilizări (una pe meci) și pot fi atribuite unei piese și mutate înainte de meci. Sloturile se deblochează la nivelurile de putere 2 și 4.'},
+    potion:{t:'POȚIUNE',b:'Substanță bazată pe abilități, folosită în timpul meciului pentru a aplica un efect temporar într-un loc sau într-o zonă, indiferent dacă piesa este îmbunătățită. Poțiunile pot fi fabricate sau cumpărate din Magazin când sunt la ofertă.'},
+    thytsfire:{t:'THYSTFIRE',b:'Material mistic puternic, o combinație de Foc și Thyst (din Ametist). Numele se poate citi ca „Fist” sau „Tyst”. Se folosește mai ales la fabricări puternice, pentru a mări cu 50% recompensele următorului drop sau ale următoarei lăzi ori pentru a topi obiectele în surplus în obiecte de care ai nevoie. Poate avea și alte utilizări.'},
+    'power-key':{t:'CHEIE DE PUTERE',b:'Versiune îmbunătățită a cheii, folosită mai ales pentru a deschide seifuri și lăzi puternice. Poate debloca și sloturile Ember la nivelul de putere 5, precum și alte funcții.'},
+    matter:{t:'MATERIE',b:'Substanță necunoscută folosită în diverse rețete de fabricare, inclusiv pentru Lada Galactică. Poate avea și alte utilizări.'},
+    nova:{t:'NOVA',b:'Obiect rar folosit pentru a îmbunătăți misiuni sau provocări, pentru a plăti fabricarea și în alte scopuri.'},
+    gleam:{t:'STRĂLUCIRE',b:'Substanță luminoasă obținută în joc, folosită mai ales pentru a reîmprospăta sau redeschide o misiune, un drop, o ladă sau altă funcție. Poate fi folosită și pentru editarea unui mesaj special și în alte scopuri.'},
+    trophies:{t:'DESPRE TROFEE',b:'Trofeele sunt o variantă mai valoroasă și mai greu de obținut a victoriilor. Poți câștiga sau pierde câte unul pentru o victorie sau înfrângere în evenimente speciale și le poți obține în evenimente precum Championship.'},
   },
   ru: {
     conn:    {t:'СОЕДИНЕНИЕ',           b:'Сила сигнала, пинг (мс) и текущий FPS. Зелёный = сильный, жёлтый = ок, красный = слабый. Полоски также показаны в экране НАСТРОЙКИ.'},
@@ -4615,18 +4647,54 @@ const INFO_CONTENT = {
     B:{t:'СЛОН',   b:'Скользит по диагонали на любое число клеток.'},
     Q:{t:'ФЕРЗЬ',  b:'Скользит на любое число клеток в любом из 8 направлений. Самая сильная фигура.'},
     K:{t:'КОРОЛЬ', b:'Ходит на 1 клетку в любую сторону. Самая ценная — береги её!'},
+    amethyst:{t:'АМЕТИСТ',b:'Кристалл для повышения уровня силы фигур и открытия новых ячеек способностей. Также используется для создания предметов, часто мощных, и других функций.'},
+    coal:{t:'УГОЛЬ',b:'Минерал, который используют для покупки Ember (доступен для каждой фигуры на 5-м уровне силы) или его перезарядки к следующему матчу. Есть и другие применения.'},
+    'stellar-point':{t:'ЗВЁЗДНЫЕ ОЧКИ',b:'Очки для открытия новых фигур, а затем продвижения в Vogue и получения новых предметов. Возможны и другие применения.'},
+    emerald:{t:'ИЗУМРУД',b:'Драгоценный камень для покупки в магазине предметов, дропов, ящиков и предложений, а также открытия особых наград. Возможны и другие применения.'},
+    marble:{t:'МРАМОРНЫЕ ШАРИКИ',b:'Шарики используют для покупки косметических предметов и ящиков, из которых их можно получить. Их разбивают, чтобы высвободить цвет и получить больше косметических цветов на выбор.'},
+    bronze:{t:'БРОНЗА',b:'Бронзовый лом используют для создания сейфов с хорошими наградами или особого бронзового облика для каждой фигуры.'},
+    silver:{t:'СЕРЕБРО',b:'Серебряный лом используют для создания сейфов с ценными наградами или особого серебряного облика для каждой фигуры.'},
+    gold:{t:'ЗОЛОТО',b:'Золотой лом используют для создания сейфов с превосходными наградами или редкого золотого облика для каждой фигуры.'},
+    obsidian:{t:'ОБСИДИАН',b:'Самый редкий лом. Используется для создания сейфов с лучшими наградами или исключительно редкого обсидианового облика для каждой фигуры.'},
+    key:{t:'КЛЮЧ',b:'Обычный ключ, в основном используемый для открытия металлических сейфов. Его можно улучшить до Силового ключа; есть и другие применения.'},
+    'sheet-of-paper':{t:'ЛИСТ(Ы) БУМАГИ',b:'Бумага нужна главным образом для отправки сообщений. Стоимость зависит от места отправки и длины сообщения. Бумага также используется для создания Книги и других целей.'},
+    'xp-book':{t:'КНИГИ ОПЫТА',b:'Книги нужны главным образом для создания Brighty и сохранения до 10 выбранных повторов матчей в Новом альбоме. Возможны и другие применения.'},
+    brighty:{t:'BRIGHTY',b:'Токен или валюта на основе Bright Power, в основном для покупки Brighty или улучшения его до максимального уровня. Возможны и другие применения.'},
+    totem:{t:'ТОТЕМ',b:'Есть разные тотемы для разных ситуаций. Они занимают одну или две ячейки улучшения фигуры, дают 5–10 применений (одно за матч), назначаются фигуре и переставляются до матча. Ячейки открываются на 2-м и 4-м уровнях силы.'},
+    potion:{t:'ЗЕЛЬЕ',b:'Способность в виде вещества: во время матча накладывает временный эффект на выбранное место или область, независимо от улучшения фигуры. Зелья можно создать или купить в магазине, когда они появятся в продаже.'},
+    thytsfire:{t:'THYSTFIRE',b:'Мощный мистический материал — сочетание Fire и Thyst (из аметиста). Название можно произносить как “Fist” или “Tyst”. Нужен для сильных рецептов, увеличения наград следующего дропа или ящика на 50% либо переплавки ненужных предметов в нужные. Возможны и другие применения.'},
+    'power-key':{t:'СИЛОВОЙ КЛЮЧ',b:'Улучшенная версия ключа, в основном для открытия мощных сейфов и ящиков. Также открывает ячейки Ember на 5-м уровне силы и другие функции.'},
+    matter:{t:'МАТЕРИЯ',b:'Неизвестное вещество для разных рецептов, включая Галактический ящик. Возможны и другие применения.'},
+    nova:{t:'НОВА',b:'Редкий предмет для улучшения заданий или испытаний, оплаты создания предметов и других целей.'},
+    gleam:{t:'СИЯНИЕ',b:'Получаемое в игре светящееся вещество, в основном для обновления или повторного открытия задания, дропа, ящика и других функций. Также используется для редактирования особого сообщения и других целей.'},
+    trophies:{t:'О ТРОФЕЯХ',b:'Трофеи — более ценный и труднодоступный вариант побед. В особых событиях за победу или поражение можно получить или потерять один трофей; их также можно заработать в событиях вроде Championship.'},
   }
 };
 function showInfoModal(key){
   const lang = (window.currentLang && INFO_CONTENT[window.currentLang]) ? window.currentLang : 'en';
-  const data = (INFO_CONTENT[lang] && INFO_CONTENT[lang][key]) || INFO_CONTENT.en[key] || {t:'INFO', b:'No info available.'};
+  const missingInfo = {
+    en:{t:'INFO',b:'No info available.'},
+    ro:{t:'INFORMAȚII',b:'Nu există informații disponibile.'},
+    ru:{t:'ИНФОРМАЦИЯ',b:'Информация недоступна.'}
+  };
+  const data = (INFO_CONTENT[lang] && INFO_CONTENT[lang][key]) || INFO_CONTENT.en[key] || missingInfo[lang] || missingInfo.en;
   document.getElementById('infoModalTitle').textContent = data.t;
   document.getElementById('infoModalText').textContent  = data.b;
+  document.getElementById('infoModalClose').textContent = {en:'CLOSE',ro:'ÎNCHIDE',ru:'ЗАКРЫТЬ'}[lang] || 'CLOSE';
   document.getElementById('infoModal').classList.add('show');
+  window.activeInfoKey = key;
 }
 function hideInfoModal(){
   document.getElementById('infoModal').classList.remove('show');
+  window.activeInfoKey = null;
 }
+document.addEventListener('click',function(event){
+  const button=event.target.closest('[data-info-key]');
+  if(!button) return;
+  event.preventDefault();
+  event.stopPropagation();
+  showInfoModal(button.dataset.infoKey);
+},true);
 
 // ═══════════════════════════════════════════
 // CONNECTION + FPS TICKER (FIX new batch)
@@ -5306,8 +5374,8 @@ function drawThumbQOC(){
     modal.classList.add('show');
   };
   window.closeMilestone = function(){ const m=document.getElementById('milestoneModal'); if(m) m.classList.remove('show'); };
-  window.showTrophyInfo = function(){ const m=document.getElementById('trophyInfoModal'); if(m) m.classList.add('show'); };
-  window.closeTrophyInfo = function(){ const m=document.getElementById('trophyInfoModal'); if(m) m.classList.remove('show'); };
+  window.showTrophyInfo = function(){ showInfoModal('trophies'); };
+  window.closeTrophyInfo = hideInfoModal;
 
   function $(id){ return document.getElementById(id); }
   function setServerStatus(on){
@@ -7219,6 +7287,7 @@ function drawThumbQOC(){
     window.currentLang = lang;
     try{ localStorage.setItem('chessstar_lang', lang); }catch(e){}
     applyI18n();
+    if(window.activeInfoKey) showInfoModal(window.activeInfoKey);
     showToast({en:'Language: English',ro:'Limba: Română',ru:'Язык: Русский'}[lang]);
   };
   setTimeout(applyI18n, 50);
@@ -10569,7 +10638,7 @@ window.showComingSoon = function(feature) {
       {id:'totem', name:'Totem', color:'#ffc400', strong:true},
       {id:'potion', name:'Potion', color:'#c04dff'}]},
     {title:'Mystic & Magic', items:[
-      {id:'thytsfire', name:'Thytsfire', color:'#a64dff', strong:true},
+      {id:'thytsfire', name:'Thystfire', color:'#a64dff', strong:true},
       {id:'power-key', name:'Power Key', color:'#c25cff', strong:true},
       {id:'matter', name:'Matter', color:'#2fd8f0', strong:true},
       {id:'nova', name:'Nova', color:'#5a4dff', strong:true},
@@ -10590,12 +10659,14 @@ window.showComingSoon = function(feature) {
       const grid=document.createElement('div'); grid.className='invGrid';
       g.items.forEach(it=>{
         const cell=document.createElement('div'); cell.className='invCell';
+        const info=document.createElement('button'); info.type='button'; info.className='infoBtn invInfo';
+        info.dataset.infoKey=it.id; info.title='About '+it.name; info.setAttribute('aria-label','About '+it.name); info.textContent='i';
         const pic=document.createElement('div'); pic.className='invPic';
         const img=document.createElement('img'); img.className='invImg'+(it.strong?' strong':'');
         img.src='/icons/items/'+it.id+'.webp'; img.alt=it.name; img.style.setProperty('--gc',it.color);
         const nm=document.createElement('div'); nm.className='invName'; nm.textContent=it.name;
         const q=document.createElement('div'); q.className='invQty'; q.textContent=Math.max(0,parseInt(inv[it.id],10)||0);
-        pic.appendChild(img); pic.appendChild(nm); cell.appendChild(pic); cell.appendChild(q); grid.appendChild(cell);
+        pic.appendChild(img); pic.appendChild(nm); cell.appendChild(info); cell.appendChild(pic); cell.appendChild(q); grid.appendChild(cell);
       });
       sec.appendChild(head); sec.appendChild(grid); box.appendChild(sec);
     });
