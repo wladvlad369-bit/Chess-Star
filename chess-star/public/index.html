@@ -102,8 +102,8 @@ body.lightTheme #drawerToggleFx{background:#fff8e8;border-color:#a08060;}
 body.lightTheme #drawerToggleFx .db{background:#7a4e20;}
 .fsBody{width:100%;max-width:440px;flex:1;overflow-y:auto;padding:14px 16px 28px;display:flex;flex-direction:column;gap:12px;}
 #invList{gap:16px;}
-.invGroupHead{display:flex;align-items:center;gap:10px;color:#f1c40f;font-size:12px;font-weight:bold;letter-spacing:2px;white-space:nowrap;margin:2px 0 8px;}
-.invGroupHead::before,.invGroupHead::after{content:'';flex:1;height:2px;background:linear-gradient(90deg,transparent,#8d6e63 30%,#8d6e63 70%,transparent);}
+.groupHead{display:flex;align-items:center;gap:10px;color:#f1c40f;font-size:12px;font-weight:bold;letter-spacing:2px;white-space:nowrap;margin:2px 0 8px;}
+.groupHead::before,.groupHead::after{content:'';flex:1;height:2px;background:linear-gradient(90deg,transparent,#8d6e63 30%,#8d6e63 70%,transparent);}
 .invGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;}
 .invCell{display:flex;align-items:center;gap:6px;background:rgba(20,8,0,.8);border:2px solid #3e1a00;border-radius:8px;padding:28px 8px 6px;min-width:0;position:relative;}
 .invInfo{position:absolute;top:4px;left:4px;z-index:2;}
@@ -116,7 +116,7 @@ body.lightTheme #drawerToggleFx .db{background:#7a4e20;}
 .invQty{flex-shrink:0;min-width:22px;text-align:right;font-size:17px;font-weight:bold;color:#f1c40f;}
 body.lightTheme .invCell{background:#fff8e8;border-color:#a08060;}
 body.lightTheme .invName{color:#3a2306;}
-body.lightTheme .invQty,body.lightTheme .invGroupHead{color:#7a4e20;}
+body.lightTheme .invQty,body.lightTheme .groupHead{color:#7a4e20;}
 .fsBody .maBtn{background:#1a0800;border:2px solid #5d4037;color:#f1c40f;padding:9px;border-radius:6px;font-size:10px;font-weight:bold;letter-spacing:2px;cursor:pointer;}
 .dHint{font-size:9px;color:#8a6b4a;line-height:1.5;margin-bottom:8px;}
 .dCheck{display:flex;align-items:center;gap:9px;padding:8px 6px;font-size:11px;color:#e0c9a6;font-weight:bold;letter-spacing:1px;cursor:pointer;border-bottom:1px solid rgba(93,64,55,.35);}
@@ -202,7 +202,9 @@ body.lightTheme .dCheck{color:#5a3a18;border-bottom-color:rgba(160,128,96,.3);}
 
 /* EVENTS */
 #eventsScreen{justify-content:flex-start;}
-#evScroll{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:min-content;gap:12px;padding:12px;width:100%;flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;align-content:center;}
+#evScroll{display:flex;flex-direction:column;gap:16px;padding:12px;width:100%;flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;}
+.evGroup{display:flex;flex-direction:column;gap:10px;flex-shrink:0;}
+.evGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
 #evScroll::-webkit-scrollbar{display:none;}
 .eCard{min-width:0;width:100%;height:auto;border-radius:10px;border:2px solid #3e1a00;background:#140800;cursor:pointer;transition:border-color .2s,transform .15s,box-shadow .2s;overflow:hidden;display:flex;flex-direction:column;position:relative;}
 .eCard:hover{border-color:#c8a060;transform:translateY(-2px);}
@@ -681,22 +683,13 @@ body.lightTheme .eCard h3,body.lightTheme .pieceCard .pcName,body.lightTheme .pp
 #infoModalInner{background:linear-gradient(180deg,#1a0a04,#0a0500);border:3px solid #1976d2;border-radius:12px;padding:18px;max-width:300px;box-shadow:0 0 30px rgba(25,118,210,.5);}
 #infoModalTitle{font-size:14px;color:#42a5f5;font-weight:bold;letter-spacing:2px;margin-bottom:10px;text-align:center;font-family:Georgia,serif;}
 #infoModalText{font-size:11px;color:#c8a060;line-height:1.5;text-align:left;}
-#infoModalSub{font-size:9px;color:#8a6a3a;line-height:1.6;text-align:center;margin:-6px 0 10px;letter-spacing:.2px;}
-#infoModalSub b{color:#c8a060;}
-.infoTr{white-space:nowrap;}
-body.lightTheme #infoModalSub{color:#7a4e20;}
-body.lightTheme #infoModalSub b{color:#3a2306;}
 /* Event legend in the Game Details drawer */
 .evLegendRow{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid rgba(241,196,15,.12);}
 .evLegendRow:last-child{border-bottom:none;}
 .evCode{color:#f1c40f;font-weight:bold;font-size:10px;letter-spacing:1px;min-width:46px;padding-top:1px;}
 .evLong{font-size:9px;color:#c8a060;line-height:1.5;flex:1;min-width:0;}
-.evLong b{display:block;color:#e6cba0;font-size:10px;letter-spacing:.3px;}
-.evTr{display:block;color:#8a6a3a;font-size:8px;letter-spacing:.2px;}
 body.lightTheme .evCode{color:#8a5a10;}
 body.lightTheme .evLong{color:#7a4e20;}
-body.lightTheme .evLong b{color:#3a2306;}
-body.lightTheme .evTr{color:#8a6a3a;}
 #infoModalClose{margin-top:14px;width:100%;padding:9px;background:#1976d2;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;letter-spacing:1px;font-size:11px;}
 #infoModalClose:hover{background:#42a5f5;}
 
@@ -1198,25 +1191,35 @@ body.lightTheme .msReward{color:#a08060;}
     </div>
   </div>
   <div id="evScroll">
-    <div class="eCard sel" id="card_lps" onclick="selectEv('lps',this)">
-      <button class="infoBtn" type="button" data-info-key="lps" aria-label="About Last Piece Standing">i</button>
-      <div class="cThumb"><img src="/events/lps.jpg" alt="Last Piece Standing" draggable="false"><span class="cBadge bSel" id="bdg_lps">SELECTED</span></div>
-      <div class="cBody"><div class="cTitle">LPS</div></div>
+    <div class="evGroup">
+      <div class="groupHead" data-i18n="evGroup.classics">CLASSICS</div>
+      <div class="evGrid">
+        <div class="eCard" id="card_classic" onclick="selectEv('classic',this)">
+          <button class="infoBtn" type="button" data-info-key="classic" aria-label="About Classic Chess">i</button>
+          <div class="cThumb"><img src="/events/classic.jpg" alt="Classic Chess" draggable="false"><span class="cBadge bAv" id="bdg_classic">AVAILABLE</span></div>
+          <div class="cBody"><div class="cTitle">CChess</div></div>
+        </div>
+        <div class="eCard" id="card_qoc" onclick="selectEv('qoc',this)">
+          <button class="infoBtn" type="button" data-info-key="qoc" aria-label="About Queens on Color">i</button>
+          <div class="cThumb"><img src="/events/qoc.jpg" alt="Queens on Color" draggable="false"><span class="cBadge bAv" id="bdg_qoc">NEW!</span></div>
+          <div class="cBody"><div class="cTitle">QOC</div></div>
+        </div>
+      </div>
     </div>
-    <div class="eCard" id="card_classic" onclick="selectEv('classic',this)">
-      <button class="infoBtn" type="button" data-info-key="classic" aria-label="About Classic Chess">i</button>
-      <div class="cThumb"><img src="/events/classic.jpg" alt="Classic Chess" draggable="false"><span class="cBadge bAv" id="bdg_classic">AVAILABLE</span></div>
-      <div class="cBody"><div class="cTitle">CChess</div></div>
-    </div>
-    <div class="eCard" id="card_qoc" onclick="selectEv('qoc',this)">
-      <button class="infoBtn" type="button" data-info-key="qoc" aria-label="About Queens on Color">i</button>
-      <div class="cThumb"><img src="/events/qoc.jpg" alt="Queens on Color" draggable="false"><span class="cBadge bAv" id="bdg_qoc">NEW!</span></div>
-      <div class="cBody"><div class="cTitle">QOC</div></div>
-    </div>
-    <div class="eCard" id="card_gts" onclick="selectEv('gts',this)">
-      <button class="infoBtn" type="button" data-info-key="gts" aria-label="About Grind the Safe">i</button>
-      <div class="cThumb"><img src="/events/gts.jpg" alt="Grind the Safe" draggable="false"><span class="cBadge bAv" id="bdg_gts">AVAILABLE</span></div>
-      <div class="cBody"><div class="cTitle">GTS</div></div>
+    <div class="evGroup">
+      <div class="groupHead" data-i18n="evGroup.fun">FUN &amp; ACTION</div>
+      <div class="evGrid">
+        <div class="eCard sel" id="card_lps" onclick="selectEv('lps',this)">
+          <button class="infoBtn" type="button" data-info-key="lps" aria-label="About Last Piece Standing">i</button>
+          <div class="cThumb"><img src="/events/lps.jpg" alt="Last Piece Standing" draggable="false"><span class="cBadge bSel" id="bdg_lps">SELECTED</span></div>
+          <div class="cBody"><div class="cTitle">LPS</div></div>
+        </div>
+        <div class="eCard" id="card_gts" onclick="selectEv('gts',this)">
+          <button class="infoBtn" type="button" data-info-key="gts" aria-label="About Grind the Safe">i</button>
+          <div class="cThumb"><img src="/events/gts.jpg" alt="Grind the Safe" draggable="false"><span class="cBadge bAv" id="bdg_gts">AVAILABLE</span></div>
+          <div class="cBody"><div class="cTitle">GTS</div></div>
+        </div>
+      </div>
     </div>
   </div>
   <button id="evSelectBtn" onclick="confirmEv()">✓ SELECT EVENT</button>
@@ -1743,7 +1746,6 @@ body.lightTheme .msReward{color:#a08060;}
 <div id="infoModal" onclick="if(event.target.id==='infoModal')hideInfoModal()">
   <div id="infoModalInner">
     <div id="infoModalTitle">INFO</div>
-    <div id="infoModalSub"></div>
     <div id="infoModalText"></div>
     <button id="infoModalClose" onclick="hideInfoModal()">CLOSE</button>
   </div>
@@ -4583,16 +4585,19 @@ const INFO_NAMES = {
   gts:     {code:'GTS',    en:'Grind the Safe',      ro:'Sparge seiful',            ru:'Вскрой сейф'}
 };
 
-(function renderEvLegend(){
+window.renderEvLegend = function(){
   const box = document.getElementById('evLegend');
   if(!box) return;
+  let lang = window.currentLang;
+  if(!lang){ try{ lang = localStorage.getItem('chessstar_lang'); }catch(e){} }
+  if(!INFO_NAMES.lps[lang]) lang = 'en';
   box.innerHTML = Object.keys(INFO_NAMES).map(k=>{
     const n = INFO_NAMES[k];
     return '<div class="evLegendRow"><span class="evCode">'+n.code+'</span>'
-         + '<span class="evLong"><b>'+n.en+'</b>'
-         + '<span class="evTr"><span class="infoTr">RO: '+n.ro+'</span> · <span class="infoTr">RU: '+n.ru+'</span></span></span></div>';
+         + '<span class="evLong">'+n[lang]+'</span></div>';
   }).join('');
-})();
+};
+window.renderEvLegend();
 
 function showInfoModal(key){
   const lang = (window.currentLang && INFO_CONTENT[window.currentLang]) ? window.currentLang : 'en';
@@ -4605,16 +4610,6 @@ function showInfoModal(key){
   document.getElementById('infoModalTitle').textContent = data.t;
   document.getElementById('infoModalText').textContent  = data.b;
   document.getElementById('infoModalClose').textContent = {en:'CLOSE',ro:'ÎNCHIDE',ru:'ЗАКРЫТЬ'}[lang] || 'CLOSE';
-  const sub = document.getElementById('infoModalSub');
-  const names = INFO_NAMES[key];
-  if(sub){
-    sub.innerHTML = names
-      ? '<span class="infoTr"><b>EN</b> '+names.en+'</span> · '
-      + '<span class="infoTr"><b>RO</b> '+names.ro+'</span> · '
-      + '<span class="infoTr"><b>RU</b> '+names.ru+'</span>'
-      : '';
-    sub.style.display = names ? 'block' : 'none';
-  }
   document.getElementById('infoModal').classList.add('show');
   window.activeInfoKey = key;
 }
@@ -7138,7 +7133,7 @@ function qocApplyPerk(perk){
       'profile.title':'PROFILE','profile.wins':'WINS','profile.trophies':'TROPHIES','profile.pieces':'PIECES',
       'profile.name':'PLAYER NAME (MAX 10 CHARS)','profile.color':'NAME COLOR','profile.icon':'PROFILE ICON','profile.save':'SAVE',
       'settings.theme':'THEME','settings.dark':'DARK','settings.light':'LIGHT','settings.language':'LANGUAGE',
-      'invite.invites':'invites you to play','invite.event':'EVENT','invite.mode':'MODE','invite.accept':'ACCEPT','invite.decline':'DECLINE',
+      'invite.invites':'invites you to play','invite.event':'EVENT','invite.mode':'MODE','invite.accept':'ACCEPT','invite.decline':'DECLINE','evGroup.classics':'CLASSICS','evGroup.fun':'FUN & ACTION',
       'version.title':'UPDATE REQUIRED','version.body':'A newer version of Chess Star is available. Please refresh the page to continue playing.',
       'version.you':'You have','version.latest':'Latest','version.refresh':'REFRESH NOW',
       'prepick.title':'CHOOSE YOUR PIECES','prepick.sub':'Pick the pieces your team will use this match.',
@@ -7152,7 +7147,7 @@ function qocApplyPerk(perk){
       'profile.title':'PROFIL','profile.wins':'VICTORII','profile.trophies':'TROFEE','profile.pieces':'PIESE',
       'profile.name':'NUMELE JUCĂTORULUI (MAX 10)','profile.color':'CULOARE NUME','profile.icon':'PICTOGRAMĂ PROFIL','profile.save':'SALVEAZĂ',
       'settings.theme':'TEMĂ','settings.dark':'ÎNTUNECAT','settings.light':'LUMINOS','settings.language':'LIMBĂ',
-      'invite.invites':'te invită să joci','invite.event':'EVENIMENT','invite.mode':'MOD','invite.accept':'ACCEPTĂ','invite.decline':'REFUZĂ',
+      'invite.invites':'te invită să joci','invite.event':'EVENIMENT','invite.mode':'MOD','invite.accept':'ACCEPTĂ','invite.decline':'REFUZĂ','evGroup.classics':'CLASICE','evGroup.fun':'DISTRACȚIE & ACȚIUNE',
       'version.title':'ACTUALIZARE NECESARĂ','version.body':'O versiune mai nouă de Chess Star este disponibilă. Reîncarcă pagina pentru a continua.',
       'version.you':'Ai','version.latest':'Cea mai nouă','version.refresh':'REÎNCARCĂ',
       'prepick.title':'ALEGE PIESELE','prepick.sub':'Alege piesele pe care le va folosi echipa ta.',
@@ -7166,7 +7161,7 @@ function qocApplyPerk(perk){
       'profile.title':'ПРОФИЛЬ','profile.wins':'ПОБЕДЫ','profile.trophies':'ТРОФЕИ','profile.pieces':'ФИГУРЫ',
       'profile.name':'ИМЯ ИГРОКА (МАКС 10)','profile.color':'ЦВЕТ ИМЕНИ','profile.icon':'ИКОНКА ПРОФИЛЯ','profile.save':'СОХРАНИТЬ',
       'settings.theme':'ТЕМА','settings.dark':'ТЁМНАЯ','settings.light':'СВЕТЛАЯ','settings.language':'ЯЗЫК',
-      'invite.invites':'приглашает тебя сыграть','invite.event':'СОБЫТИЕ','invite.mode':'РЕЖИМ','invite.accept':'ПРИНЯТЬ','invite.decline':'ОТКЛОНИТЬ',
+      'invite.invites':'приглашает тебя сыграть','invite.event':'СОБЫТИЕ','invite.mode':'РЕЖИМ','invite.accept':'ПРИНЯТЬ','invite.decline':'ОТКЛОНИТЬ','evGroup.classics':'КЛАССИКА','evGroup.fun':'РАЗВЛЕЧЕНИЯ И ЭКШЕН',
       'version.title':'НУЖНО ОБНОВЛЕНИЕ','version.body':'Доступна новая версия Chess Star. Обнови страницу, чтобы продолжить.',
       'version.you':'У тебя','version.latest':'Последняя','version.refresh':'ОБНОВИТЬ',
       'prepick.title':'ВЫБЕРИ ФИГУРЫ','prepick.sub':'Выбери фигуры, которыми будет играть твоя команда.',
@@ -7197,6 +7192,7 @@ function qocApplyPerk(perk){
     window.currentLang = lang;
     try{ localStorage.setItem('chessstar_lang', lang); }catch(e){}
     applyI18n();
+    if(window.renderEvLegend) window.renderEvLegend();
     if(window.activeInfoKey) showInfoModal(window.activeInfoKey);
     showToast({en:'Language: English',ro:'Limba: Română',ru:'Язык: Русский'}[lang]);
   };
@@ -10570,7 +10566,7 @@ window.showComingSoon = function(feature) {
     box.innerHTML='';
     ITEM_GROUPS.forEach(g=>{
       const sec=document.createElement('div');
-      const head=document.createElement('div'); head.className='invGroupHead'; head.textContent=g.title;
+      const head=document.createElement('div'); head.className='groupHead'; head.textContent=g.title;
       const grid=document.createElement('div'); grid.className='invGrid';
       g.items.forEach(it=>{
         const cell=document.createElement('div'); cell.className='invCell';
