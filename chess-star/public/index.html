@@ -488,6 +488,8 @@ body.lightTheme #iconSelectBtn,body.lightTheme #nameSelectBtn{background:#1976d2
 .sdSkinCard{flex:1;min-width:0;border:2px solid #3e1a00;border-radius:8px;background:#140800;cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:6px 2px 5px;gap:2px;transition:border-color .15s;}
 .sdSkinCard:hover{border-color:#f1c40f;}
 .sdSkinCard.on{border-color:#f1c40f;box-shadow:0 0 10px rgba(241,196,15,.35);}
+.sdSkinCard.lockedSkin,.skinCard.lockedSkin{opacity:.55;filter:grayscale(.65);cursor:not-allowed;}
+.sdSkinLock{font-size:7px;color:#c8a060;font-weight:bold;letter-spacing:.5px;line-height:1;}
 .sdSkinCardCanvas{width:54px;height:54px;}
 .sdSkinCardName{font-size:8px;color:#f1c40f;font-weight:bold;text-align:center;line-height:1.1;}
 #sdSeeMore{flex-shrink:0;width:54px;border:2px solid #5d4037;border-radius:8px;background:#1a0800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 2px;gap:3px;color:#f1c40f;font-size:8px;font-weight:bold;letter-spacing:1px;transition:border-color .15s;}
@@ -511,6 +513,7 @@ body.lightTheme #iconSelectBtn,body.lightTheme #nameSelectBtn{background:#1976d2
 .skinCard{width:98px;border:2px solid #3e1a00;border-radius:8px;background:#140800;cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:8px 4px 6px;gap:4px;transition:border-color .15s;}
 .skinCard:hover{border-color:#f1c40f;}
 .skinCard.activeSkin{border-color:#f1c40f;box-shadow:0 0 10px rgba(241,196,15,.3);}
+.skinCard.lockedSkin:hover{border-color:#3e1a00;}
 .skinCardCanvas{width:64px;height:64px;}
 .skinCardName{font-size:10px;color:#f1c40f;font-weight:bold;text-align:center;}
 .skinCardSub{font-size:8px;color:#a08060;letter-spacing:1px;}
@@ -2231,55 +2234,18 @@ function getPal(isLight, skin){
   return isLight ? PAL_LIGHT : PAL_DARK;
 }
 
-// ── CLASSIC IMAGE PIECES ──
-// Each piece image: top half = BLACK piece, bottom half = WHITE piece (outline style)
-// We flood-fill from edges to isolate background (pure white) → set transparent.
-// Result: clean transparent-background pieces for any background color.
+// ── MAIN IMAGE PIECES ──
+// Cropped RGBA sprites keep the source artwork's shading and transparent edges.
 const CLASSIC_IMGS = {};
 const CLASSIC_PROC = {}; // keys: 'P_b','P_w','R_b','R_w', etc.
 
-function _floodFillBg(d, W, H){
-  // BFS from all 4 edges; marks near-white pixels reachable from outside as background
-  const bg = new Uint8Array(W * H);
-  const q = [];
-  const isNearWhite = i => d[i]>185 && d[i+1]>185 && d[i+2]>185;
-  function seed(x, y){ const p=y*W+x; if(!bg[p]&&isNearWhite(p*4)){bg[p]=1;q.push(p);} }
-  for(let x=0;x<W;x++){seed(x,0);seed(x,H-1);}
-  for(let y=0;y<H;y++){seed(0,y);seed(W-1,y);}
-  let qi=0;
-  while(qi<q.length){
-    const p=q[qi++];
-    const x=p%W, y=Math.floor(p/W);
-    if(x>0){const n=p-1; if(!bg[n]&&isNearWhite(n*4)){bg[n]=1;q.push(n);}}
-    if(x<W-1){const n=p+1; if(!bg[n]&&isNearWhite(n*4)){bg[n]=1;q.push(n);}}
-    if(y>0){const n=p-W; if(!bg[n]&&isNearWhite(n*4)){bg[n]=1;q.push(n);}}
-    if(y<H-1){const n=p+W; if(!bg[n]&&isNearWhite(n*4)){bg[n]=1;q.push(n);}}
-  }
-  return bg;
-}
-
-// Process a FULL piece image (one image = one piece, one color)
-// For white pieces: remove background, preserve dark outline + white interior fill
-// For black pieces: remove background, add subtle white glow outline so visible on light squares
+// Add a subtle white glow to black pieces so they remain visible on light squares.
 function _processFullImg(img, isWhite){
   const W = img.naturalWidth, H = img.naturalHeight;
   const oc = document.createElement('canvas');
   oc.width = W; oc.height = H;
   const ox = oc.getContext('2d');
   ox.drawImage(img, 0, 0, W, H);
-  const id = ox.getImageData(0, 0, W, H);
-  const d = id.data;
-  const bg = _floodFillBg(d, W, H);
-  for(let i=0;i<W*H;i++){
-    if(bg[i]){ d[i*4+3]=0; continue; }
-    if(isWhite){
-      // Interior white pixels → solid cream-white fill
-      const r=d[i*4],g=d[i*4+1],b=d[i*4+2];
-      if(r>180&&g>180&&b>180){ d[i*4]=248;d[i*4+1]=248;d[i*4+2]=240;d[i*4+3]=255; }
-    }
-    // Black piece: dark pixels stay as-is
-  }
-  ox.putImageData(id, 0, 0);
   if(!isWhite){
     // Add thin white halo outline around black piece for readability on any bg
     const oc2 = document.createElement('canvas');
@@ -2308,12 +2274,12 @@ function _cacheClassicPieces(){
 
 function preloadPieceImgs(){
   const srcs = {
-    'P_w':'/icons/piece-pawn-w.jpg',   'P_b':'/icons/piece-pawn-b.jpg',
-    'R_w':'/icons/piece-rook-w.jpg',   'R_b':'/icons/piece-rook-b.jpg',
-    'N_w':'/icons/piece-knight-w.jpg', 'N_b':'/icons/piece-knight-b.jpg',
-    'B_w':'/icons/piece-bishop-w.jpg', 'B_b':'/icons/piece-bishop-b.jpg',
-    'Q_w':'/icons/piece-queen-w.jpg',  'Q_b':'/icons/piece-queen-b.jpg',
-    'K_w':'/icons/piece-king-w.jpg',   'K_b':'/icons/piece-king-b.jpg',
+    'P_w':'/icons/main-piece-pawn-w.png',   'P_b':'/icons/main-piece-pawn-b.png',
+    'R_w':'/icons/main-piece-rook-w.png',   'R_b':'/icons/main-piece-rook-b.png',
+    'N_w':'/icons/main-piece-knight-w.png', 'N_b':'/icons/main-piece-knight-b.png',
+    'B_w':'/icons/main-piece-bishop-w.png', 'B_b':'/icons/main-piece-bishop-b.png',
+    'Q_w':'/icons/main-piece-queen-w.png',  'Q_b':'/icons/main-piece-queen-b.png',
+    'K_w':'/icons/main-piece-king-w.png',   'K_b':'/icons/main-piece-king-b.png',
   };
   let loaded = 0;
   const keys = Object.keys(srcs);
@@ -2701,15 +2667,28 @@ function renderSkinDrawer(){
   // Show first 3 skins horizontally (room for future skins)
   const visible = SKIN_DEFS.slice(0, 3);
   visible.forEach(sk=>{
+    const unlocked=isSkinUnlocked(sk);
+    const lockedLabel=window.tr ? window.tr('skin.locked','LOCKED') : 'LOCKED';
+    const lockedNotice=window.tr ? window.tr('skin.lockedNotice','This skin is locked for now') : 'This skin is locked for now';
     const card = document.createElement('div');
-    card.className = 'sdSkinCard' + (pieceSkins[currentDetailPiece]===sk.id ? ' on' : '');
+    card.className = 'sdSkinCard' + (pieceSkins[currentDetailPiece]===sk.id ? ' on' : '') + (unlocked ? '' : ' lockedSkin');
+    card.setAttribute('aria-disabled',String(!unlocked));
+    card.title=unlocked ? sk.name : lockedNotice;
     const c = document.createElement('canvas');
     c.className = 'sdSkinCardCanvas'; c.width=54; c.height=54;
     const nm = document.createElement('div');
     nm.className = 'sdSkinCardName';
     nm.textContent = sk.name;
     card.appendChild(c); card.appendChild(nm);
+    if(!unlocked){
+      const lock=document.createElement('div');
+      lock.className='sdSkinLock';
+      lock.textContent='🔒 '+lockedLabel;
+      lock.setAttribute('aria-label',lockedNotice);
+      card.appendChild(lock);
+    }
     card.onclick = ()=>{
+      if(!unlocked){ showToast('🔒 '+lockedNotice); return; }
       pieceSkins[currentDetailPiece] = sk.id;
       savePersistedSkins();
       renderPieceDetail();
@@ -2729,9 +2708,28 @@ function renderSkinDrawer(){
 // ═══════════════════════════════════════════
 // FIX 10: Skin definitions with category and full naming convention
 const SKIN_DEFS=[
-  {id:'classic',name:'Classic',cat:'classic',catName:'Web Classic'},
+  {id:'classic',name:'Main',cat:'classic',catName:'Main Skin'},
   {id:'wood',   name:'E.Woods',cat:'wood',   catName:'Enchanted Woods'},
 ];
+const MAIN_SKIN_ID='classic';
+function isSkinUnlocked(skin){
+  return skin.id===MAIN_SKIN_ID;
+}
+
+// Older saves may contain a skin that is now locked; keep every piece on Main.
+function migrateLockedSkinSelections(){
+  let changed=false;
+  Object.keys(PIECE_NAMES).forEach(type=>{
+    const savedSkin=SKIN_DEFS.find(skin=>skin.id===pieceSkins[type]);
+    if(!savedSkin||!isSkinUnlocked(savedSkin)){
+      pieceSkins[type]=MAIN_SKIN_ID;
+      changed=true;
+    }
+  });
+  if(changed) savePersistedSkins();
+  return changed;
+}
+migrateLockedSkinSelections();
 
 function skinLabelFor(skinId, pieceType){
   const sk = SKIN_DEFS.find(s=>s.id===skinId);
@@ -2742,16 +2740,30 @@ function skinLabelFor(skinId, pieceType){
 function renderSkins(){
   const grid=document.getElementById('skinsGrid'); grid.innerHTML='';
   SKIN_DEFS.forEach(sk=>{
+    const unlocked=isSkinUnlocked(sk);
+    const lockedLabel=window.tr ? window.tr('skin.locked','LOCKED') : 'LOCKED';
+    const lockedNotice=window.tr ? window.tr('skin.lockedNotice','This skin is locked for now') : 'This skin is locked for now';
     const div=document.createElement('div');
-    div.className='skinCard'+(pieceSkins[currentDetailPiece]===sk.id?' activeSkin':'');
+    div.className='skinCard'+(pieceSkins[currentDetailPiece]===sk.id?' activeSkin':'')+(unlocked?'':' lockedSkin');
+    div.dataset.skinId=sk.id;
+    div.setAttribute('aria-disabled',String(!unlocked));
+    div.title=unlocked ? sk.name : lockedNotice;
     const c=document.createElement('canvas'); c.className='skinCardCanvas'; c.width=64;c.height=64;
     const lbl=document.createElement('div'); lbl.className='skinCardName';
-    // FIX 10: label like "Classic Pawn", "E.Wood Pawn"
+    // Keep the Main label distinct from the internal legacy skin ID.
     lbl.textContent=sk.name + ' ' + PIECE_NAMES[currentDetailPiece];
     const sub=document.createElement('div'); sub.className='skinCardSub';
-    sub.textContent=sk.catName.toUpperCase();
+    sub.textContent=unlocked ? sk.catName.toUpperCase() : '🔒 '+lockedLabel;
     div.appendChild(c); div.appendChild(lbl);
-    div.onclick=()=>{ pieceSkins[currentDetailPiece]=sk.id; savePersistedSkins(); renderPieceDetail(); renderSkins(); };
+    div.appendChild(sub);
+    div.onclick=()=>{
+      if(!unlocked){ showToast('🔒 '+lockedNotice); return; }
+      pieceSkins[currentDetailPiece]=sk.id;
+      savePersistedSkins();
+      renderPieceDetail();
+      renderPiecesMenu();
+      renderSkins();
+    };
     grid.appendChild(div);
     const x=c.getContext('2d'); x.save();x.translate(32,52);
     const pal=getPal(pdPreviewColor==='w', sk.id); // respect current color selection
@@ -3110,7 +3122,7 @@ function lpsReplay(){
 
 const lpsC=document.getElementById('lpsCanvas');
 const lpsX=lpsC.getContext('2d');
-const LSZ=352,LTL=44;
+const LSZ=352,LTL=40,LPS_PAD=(LSZ-LTL*8)/2;
 lpsC.width=LSZ;lpsC.height=LSZ;
 
 let lpsBoard=[],lpsTurn=0,lpsSel=null,lpsRunning=false;
@@ -3241,7 +3253,7 @@ function initLPSStandard(type){
     lpsBoard[s.y][s.x]={
       player:pl,type:t,isLight,
       shieldTurns:0,shield:true,poisonTurns:0,
-      px:s.x*LTL,py:s.y*LTL,
+      px:LPS_PAD+s.x*LTL,py:LPS_PAD+s.y*LTL,
       denyAnim:0,knockback:null,rot:0
     };
   });
@@ -3274,7 +3286,7 @@ function initLPSPawn(){
       lpsBoard[pos.y][pos.x] = {
         player: playerId, type: 'P', isLight,
         shieldTurns:0, shield:true, poisonTurns:0,
-        px: pos.x*LTL, py: pos.y*LTL,
+        px: LPS_PAD+pos.x*LTL, py: LPS_PAD+pos.y*LTL,
         denyAnim:0, knockback:null, rot:0,
         dx: set.dx, dy: set.dy
         // FIX (new batch): no facing/rotation — pawns stay upright regardless of direction
@@ -3296,7 +3308,7 @@ function initLPSQueen(){
     lpsBoard[pos.y][pos.x] = {
       player: playerId, type: 'Q', isLight: colors[playerId],
       shieldTurns:0, shield:true, poisonTurns:0,
-      px: pos.x*LTL, py: pos.y*LTL,
+      px: LPS_PAD+pos.x*LTL, py: LPS_PAD+pos.y*LTL,
       denyAnim:0, knockback:null, rot:0
     };
   });
@@ -3379,7 +3391,7 @@ function lpsNextTurn(){
   }
   lpsBoard.forEach((row,y)=>row.forEach((p,x)=>{
     if(p&&p.player===lpsTurn){
-      if(lpsPoison(x,y)){p.poisonTurns++;lpsSkulls.push({x:x*LTL+LTL/2,y:y*LTL+LTL/2,life:40});}
+      if(lpsPoison(x,y)){p.poisonTurns++;lpsSkulls.push({x:LPS_PAD+x*LTL+LTL/2,y:LPS_PAD+y*LTL+LTL/2,life:40});}
       else p.poisonTurns=0;
       if(p.poisonTurns>=3 && !p.dyingAt){
         if(p.player===0){lpsStats.killer='Poison ☠';if(lpsAlive().length===2)window._lps2ndPlace=true;}
@@ -3410,7 +3422,7 @@ function lpsDoMove(sx,sy,dx,dy){
   if(!move) return false;
   const target=lpsBoard[dy][dx];
   if(target && target.player!==lpsTurn && target.shield){
-    piece.knockback={sx:piece.px,sy:piece.py,tx:dx*LTL,ty:dy*LTL,t:0};
+    piece.knockback={sx:piece.px,sy:piece.py,tx:LPS_PAD+dx*LTL,ty:LPS_PAD+dy*LTL,t:0};
     piece.denyAnim=12;
     lpsSel=null;lpsValMoves=[];
     lpsNextTurn();
@@ -3422,9 +3434,9 @@ function lpsDoMove(sx,sy,dx,dy){
       lpsStats.killer='Piece '+(lpsTurn+1);
       if(lpsAlive().length===2) window._lps2ndPlace=true;
     }
-    spawnParticles(lpsParticles,dx*LTL+LTL/2,dy*LTL+LTL/2);
+    spawnParticles(lpsParticles,LPS_PAD+dx*LTL+LTL/2,LPS_PAD+dy*LTL+LTL/2);
   }
-  piece.px=sx*LTL;piece.py=sy*LTL;
+  piece.px=LPS_PAD+sx*LTL;piece.py=LPS_PAD+sy*LTL;
   lpsBoard[dy][dx]=piece;lpsBoard[sy][sx]=null;
   lpsSel=null;lpsValMoves=[];
   lpsNextTurn();
@@ -3563,8 +3575,8 @@ function lpsUpdate(){
       const k=p.knockback;
       p.px=k.sx+(k.tx-k.sx)*Math.sin(k.t);
       p.py=k.sy+(k.ty-k.sy)*Math.sin(k.t);
-      if(k.t>=Math.PI){p.knockback=null;p.px=x*LTL;p.py=y*LTL;}
-    } else {p.px+=(x*LTL-p.px)*.18;p.py+=(y*LTL-p.py)*.18;}
+      if(k.t>=Math.PI){p.knockback=null;p.px=LPS_PAD+x*LTL;p.py=LPS_PAD+y*LTL;}
+    } else {p.px+=(LPS_PAD+x*LTL-p.px)*.18;p.py+=(LPS_PAD+y*LTL-p.py)*.18;}
     if(p.denyAnim>0)p.denyAnim--;
     p.rot=p.poisonTurns>=2?Math.sin(now*.02+p.player)*.3:0;
   }));
@@ -3577,37 +3589,38 @@ function lpsDraw(){
   lpsX.clearRect(0,0,LSZ,LSZ);
   // Board
   for(let y=0;y<8;y++)for(let x=0;x<8;x++){
+    const bx=LPS_PAD+x*LTL,by=LPS_PAD+y*LTL;
     const lt=(x+y)%2===0;
-    const g=lpsX.createLinearGradient(x*LTL,y*LTL,(x+1)*LTL,(y+1)*LTL);
+    const g=lpsX.createLinearGradient(bx,by,bx+LTL,by+LTL);
     if(lt){g.addColorStop(0,'#d4a96a');g.addColorStop(1,'#c49050');}
     else{g.addColorStop(0,'#8b5e2a');g.addColorStop(1,'#7a4e20');}
-    lpsX.fillStyle=g;lpsX.fillRect(x*LTL,y*LTL,LTL,LTL);
+    lpsX.fillStyle=g;lpsX.fillRect(bx,by,LTL,LTL);
     lpsX.strokeStyle=lt?'rgba(200,160,80,.14)':'rgba(0,0,0,.2)';lpsX.lineWidth=1;
-    lpsX.strokeRect(x*LTL+.5,y*LTL+.5,LTL-1,LTL-1);
+    lpsX.strokeRect(bx+.5,by+.5,LTL-1,LTL-1);
     if(lpsTurn===0&&lpsBoard[y][x]&&lpsBoard[y][x].player===lpsTurn&&!(lpsSel&&lpsSel.x===x&&lpsSel.y===y)){
-      lpsX.strokeStyle='#FFD700';lpsX.lineWidth=2.5;lpsX.strokeRect(x*LTL+2,y*LTL+2,LTL-4,LTL-4);
+      lpsX.strokeStyle='#FFD700';lpsX.lineWidth=2.5;lpsX.strokeRect(bx+2,by+2,LTL-4,LTL-4);
     }
     if(lpsPoison(x,y)){
       const pulse=.18+Math.abs(Math.sin(now*.002+x*.5+y*.3))*.13;
-      lpsX.fillStyle=`rgba(0,210,0,${pulse})`;lpsX.fillRect(x*LTL,y*LTL,LTL,LTL);
-      lpsX.strokeStyle='rgba(0,255,0,.18)';lpsX.lineWidth=1;lpsX.strokeRect(x*LTL+.5,y*LTL+.5,LTL-1,LTL-1);
-      if(Math.random()<.007)lpsSkulls.push({x:x*LTL+LTL/2,y:y*LTL+LTL/2,life:30});
+      lpsX.fillStyle=`rgba(0,210,0,${pulse})`;lpsX.fillRect(bx,by,LTL,LTL);
+      lpsX.strokeStyle='rgba(0,255,0,.18)';lpsX.lineWidth=1;lpsX.strokeRect(bx+.5,by+.5,LTL-1,LTL-1);
+      if(Math.random()<.007)lpsSkulls.push({x:bx+LTL/2,y:by+LTL/2,life:30});
     }
     if(lpsSel&&lpsSel.x===x&&lpsSel.y===y){
-      lpsX.fillStyle='rgba(255,215,0,.42)';lpsX.fillRect(x*LTL,y*LTL,LTL,LTL);
+      lpsX.fillStyle='rgba(255,215,0,.42)';lpsX.fillRect(bx,by,LTL,LTL);
     }
     const mv=lpsValMoves.find(m=>m.x===x&&m.y===y);
     if(mv){
       if(mv.atk){
-        lpsX.fillStyle='rgba(220,50,50,.5)';lpsX.fillRect(x*LTL,y*LTL,LTL,LTL);
-        lpsX.strokeStyle='#e74c3c';lpsX.lineWidth=2.5;lpsX.strokeRect(x*LTL+2,y*LTL+2,LTL-4,LTL-4);
+        lpsX.fillStyle='rgba(220,50,50,.5)';lpsX.fillRect(bx,by,LTL,LTL);
+        lpsX.strokeStyle='#e74c3c';lpsX.lineWidth=2.5;lpsX.strokeRect(bx+2,by+2,LTL-4,LTL-4);
       } else {
-        lpsX.fillStyle='rgba(60,220,60,.72)';lpsX.beginPath();lpsX.arc(x*LTL+LTL/2,y*LTL+LTL/2,7,0,Math.PI*2);lpsX.fill();
-        lpsX.strokeStyle='rgba(0,180,0,.8)';lpsX.lineWidth=1.2;lpsX.beginPath();lpsX.arc(x*LTL+LTL/2,y*LTL+LTL/2,7,0,Math.PI*2);lpsX.stroke();
+        lpsX.fillStyle='rgba(60,220,60,.72)';lpsX.beginPath();lpsX.arc(bx+LTL/2,by+LTL/2,7,0,Math.PI*2);lpsX.fill();
+        lpsX.strokeStyle='rgba(0,180,0,.8)';lpsX.lineWidth=1.2;lpsX.beginPath();lpsX.arc(bx+LTL/2,by+LTL/2,7,0,Math.PI*2);lpsX.stroke();
       }
     }
   }
-  if(window.csFx&&window.csFx.paintMove) window.csFx.paintMove(lpsX,'lps',{sq:LTL,ox:0,oy:0});
+  if(window.csFx&&window.csFx.paintMove) window.csFx.paintMove(lpsX,'lps',{sq:LTL,ox:LPS_PAD,oy:LPS_PAD});
   // Pieces
   lpsBoard.forEach((row,y)=>row.forEach((p,x)=>{
     if(!p)return;
@@ -3615,7 +3628,7 @@ function lpsDraw(){
     // all other players render with the default Classic skin so it's clear which is yours
     const pal=getPal(p.isLight, p.player===0 ? pieceSkins[p.type] : 'classic');
     lpsX.save();
-    lpsX.translate(p.px+LTL/2,p.py+LTL/2);
+    lpsX.translate(p.px+LTL/2,p.py+LTL/2+LTL*0.32);
     lpsX.rotate(p.rot||0);
     if(p.denyAnim>0){lpsX.fillStyle='rgba(255,60,60,.75)';lpsX.beginPath();lpsX.arc(0,0,LTL*.44,0,Math.PI*2);lpsX.fill();}
     if(p.shield){
@@ -3637,9 +3650,9 @@ function lpsDraw(){
       const measured=lpsX.measureText(short).width;
       const tw=Math.max(measured+10,24);
       lpsX.fillStyle='rgba(0,0,0,.78)';
-      lpsX.beginPath();lpsX.roundRect(-tw/2,-LTL/2-15,tw,13,3);lpsX.fill();
+      lpsX.beginPath();lpsX.roundRect(-tw/2,-LTL/2-15-LTL*0.32,tw,13,3);lpsX.fill();
       lpsX.fillStyle=p.player===0?profile.color:'#ddd';
-      lpsX.fillText(short,0,-LTL/2-9);
+      lpsX.fillText(short,0,-LTL/2-9-LTL*0.32);
     }
     lpsX.restore();
   }));
@@ -3668,8 +3681,8 @@ lpsC.addEventListener('click',e=>{
   // v0.04 — only the human player (slot 0) reacts to taps; AI plays its own slots.
   if(lpsTurn!==0)return;
   const rect=lpsC.getBoundingClientRect();
-  const cx=Math.floor((e.clientX-rect.left)*(LSZ/rect.width)/LTL);
-  const cy=Math.floor((e.clientY-rect.top)*(LSZ/rect.height)/LTL);
+  const cx=Math.floor(((e.clientX-rect.left)*(LSZ/rect.width)-LPS_PAD)/LTL);
+  const cy=Math.floor(((e.clientY-rect.top)*(LSZ/rect.height)-LPS_PAD)/LTL);
   if(cx<0||cx>7||cy<0||cy>7)return;
   if(lpsSel){
     const mv=lpsValMoves.find(m=>m.x===cx&&m.y===cy);
@@ -3994,8 +4007,8 @@ function ccDraw(){
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
     const p=ccBoard[r][c];if(!p)continue;
     const px=p.px+CTL/2, py=p.py+CTL/2;
-    // FIX (new batch): centered better on its square (was offset down by CTL*0.32)
-    ccX.save();ccX.translate(px,py+CTL*0.18);
+    // Keep the full silhouette inside the first and last ranks.
+    ccX.save();ccX.translate(px,py+CTL*0.32);
     const sc = CTL/44 * 0.95;
     ccX.scale(sc, sc);
     // FIX (new batch): only the user's color uses the chosen skin in Classic Chess
@@ -4022,26 +4035,6 @@ function ccDraw(){
     });
   }
   paintParticles(ccX,ccParticles);
-  // Player name labels on board edges
-  {
-    const pname = (window.profile&&window.profile.name)||'Player';
-    const pcol  = (window.profile&&window.profile.color)||'#fff';
-    const playerAtBottom = (classicPlayerColor === 'w');
-    function _ccLabel(ctx, text, cx, cy, col){
-      ctx.save();
-      ctx.font = 'bold 8px Verdana';
-      const tw = ctx.measureText(text.substring(0,14)).width;
-      const bw = Math.min(tw+14, CSZ-8);
-      ctx.globalAlpha = 0.78;
-      ctx.fillStyle = 'rgba(0,0,0,0.6)';
-      ctx.beginPath(); ctx.roundRect(cx-bw/2, cy-7, bw, 13, 3); ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(text.substring(0,14), cx, cy); ctx.restore();
-    }
-    _ccLabel(ccX, pname, CSZ/2, playerAtBottom ? CSZ-7 : 7, pcol);
-    _ccLabel(ccX, 'AI', CSZ/2, playerAtBottom ? 7 : CSZ-7, '#ef5350');
-  }
 }
 
 function ccLoop(){if(!ccRunning)return;ccUpdate();ccDraw();requestAnimationFrame(ccLoop);}
@@ -4400,8 +4393,8 @@ function gtsDraw(){
         gtsX.strokeStyle='#000';gtsX.lineWidth=.8;gtsX.stroke();
       }
     } else {
-      // FIX (new batch): properly centered (was GTL*0.20 — too low)
-      gtsX.translate(0, GTL*0.10);
+      // Keep the full silhouette inside the first and last ranks.
+      gtsX.translate(0, GTL*0.32);
       const sc = GTL/44 * 0.92;
       gtsX.scale(sc, sc);
       // FIX (new batch): only the user (white) gets the chosen skin in GTS
@@ -4427,26 +4420,6 @@ function gtsDraw(){
     });
   }
   paintParticles(gtsX,gtsParticles);
-  // Player name labels on board edges
-  {
-    const pname = (window.profile&&window.profile.name)||'Player';
-    const pcol  = (window.profile&&window.profile.color)||'#fff';
-    const playerAtBottom = ((window.gtsPlayerColor||'w') === 'w');
-    function _gtsLabel(ctx, text, cx, cy, col){
-      ctx.save();
-      ctx.font = 'bold 8px Verdana';
-      const tw = ctx.measureText(text.substring(0,14)).width;
-      const bw = Math.min(tw+14, GSZ-8);
-      ctx.globalAlpha = 0.78;
-      ctx.fillStyle = 'rgba(0,0,0,0.6)';
-      ctx.beginPath(); ctx.roundRect(cx-bw/2, cy-7, bw, 13, 3); ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(text.substring(0,14), cx, cy); ctx.restore();
-    }
-    _gtsLabel(gtsX, pname, GSZ/2, playerAtBottom ? GSZ-7 : 7, pcol);
-    _gtsLabel(gtsX, 'AI', GSZ/2, playerAtBottom ? 7 : GSZ-7, '#ef5350');
-  }
 }
 
 function gtsLoop(){if(!gtsRunning)return;gtsUpdate();gtsDraw();requestAnimationFrame(gtsLoop);}
@@ -5054,8 +5027,8 @@ function qocDraw(){
   }
   for(let r=0;r<8;r++) for(let c=0;c<8;c++){
     const dark = (r+c)%2===1;
-    let lightCol = qocBoardCol==='b' ? '#403028' : '#d4a96a';
-    let darkCol  = qocBoardCol==='b' ? '#1a1208' : '#7a4e20';
+    let lightCol = qocBoardCol==='b' ? '#b38d5e' : '#d4a96a';
+    let darkCol  = qocBoardCol==='b' ? '#765735' : '#7a4e20';
     qocX.fillStyle = dark ? darkCol : lightCol;
     qocX.fillRect(c*QTL, r*QTL, QTL, QTL);
     if(qocSel && qocSel.r===r && qocSel.c===c){
@@ -5099,26 +5072,6 @@ function qocDraw(){
     drawPieceShape(qocX, p.t==='C' ? 'P' : 'Q', pal, true);
     qocX.restore();
     qocX.restore();
-  }
-  // Player name labels on board edges
-  {
-    const pname = (window.profile&&window.profile.name)||'Player';
-    const pcol  = (window.profile&&window.profile.color)||'#fff';
-    const playerAtBottom = ((qocPlayerColor||'w') === 'w');
-    function _qocLabel(ctx, text, cx, cy, col){
-      ctx.save();
-      ctx.font = 'bold 8px Verdana';
-      const tw = ctx.measureText(text.substring(0,14)).width;
-      const bw = Math.min(tw+14, QSZ-8);
-      ctx.globalAlpha = 0.78;
-      ctx.fillStyle = 'rgba(0,0,0,0.6)';
-      ctx.beginPath(); ctx.roundRect(cx-bw/2, cy-7, bw, 13, 3); ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(text.substring(0,14), cx, cy); ctx.restore();
-    }
-    _qocLabel(qocX, pname, QSZ/2, playerAtBottom ? QSZ-7 : 7, pcol);
-    _qocLabel(qocX, 'AI', QSZ/2, playerAtBottom ? 7 : QSZ-7, '#ef5350');
   }
 }
 function qocLoop(){ if(!qocRunning) return; qocUpdate(); qocDraw(); requestAnimationFrame(qocLoop); }
@@ -6121,7 +6074,9 @@ function drawThumbQOC(){
     if(typeof ccBoard==='undefined') return {pieces};
     for(let r=0;r<8;r++) for(let c=0;c<8;c++){
       const p=ccBoard[r][c]; if(!p) continue;
-      pieces.push({r, c2:c, c:p.c, s:PICO[p.t]||'?'});
+      const isUserPiece=p.c===classicPlayerColor;
+      pieces.push({r, c2:c, c:p.c, s:PICO[p.t]||'?', t:p.t,
+        sk:isUserPiece?(pieceSkins[p.t]||'classic'):'classic'});
     }
     let check=null;
     try{ if(ccCheck){ const k=ccFindKing(ccTurn); if(k) check={r:k.r,c:k.c}; } }catch(e){}
@@ -6134,7 +6089,9 @@ function drawThumbQOC(){
     for(let r=0;r<8;r++) for(let c=0;c<8;c++){
       const p=gtsBoard[r][c]; if(!p) continue;
       const isSafe = p.t==='SAFE';
+      const isUserPiece=p.c===(window.gtsPlayerColor||'w');
       pieces.push({r, c2:c, c:p.c, s:PICO[p.t]||(isSafe?'SAFE':'?'), t:p.t,
+        sk:isUserPiece&&!isSafe?(pieceSkins[p.t]||'classic'):'classic',
         safe: isSafe||undefined,
         hp: isSafe ? (p.c==='w'?gtsHpW:gtsHpB) : undefined});
     }
@@ -6146,7 +6103,10 @@ function drawThumbQOC(){
     if(typeof qocBoard==='undefined') return {pieces};
     for(let r=0;r<8;r++) for(let c=0;c<8;c++){
       const p=qocBoard[r][c]; if(!p) continue;
-      pieces.push({r, c2:c, c:p.c, s:PICO[p.t]||'?'});
+      const t=p.t==='C'?'P':'Q';
+      const isUserPiece=p.c===(qocPlayerColor||'w');
+      pieces.push({r, c2:c, c:p.c, s:PICO[p.t]||'?', t,
+        sk:isUserPiece?(pieceSkins[t]||'classic'):'classic'});
     }
     let forced=[];
     try{
@@ -6386,7 +6346,18 @@ function drawThumbQOC(){
   };
   let _repPrevFrame = null;
   let _repAnimReq = null;
+  const _repTypesByGlyph = {'♜':'R','♖':'R','♞':'N','♘':'N','♝':'B','♗':'B','♛':'Q','♕':'Q','♚':'K','♔':'K','♟':'P','♙':'P'};
+  function normalizeReplayFrame(frame){
+    if(!frame||!Array.isArray(frame.pieces)) return frame;
+    return {...frame,pieces:frame.pieces.map(p=>{
+      if(p.t||p.safe) return p;
+      const t=_repTypesByGlyph[p.s];
+      return t?{...p,t}:p;
+    })};
+  }
   function _drawRepBoard(x, c, f, interp, prevF){
+    f=normalizeReplayFrame(f);
+    prevF=normalizeReplayFrame(prevF);
     const cols = (f && f.cols) || 8, rows = (f && f.rows) || 8;
     const tl = Math.floor(Math.min(c.width/cols, c.height/rows));
     const ox = (c.width-tl*cols)/2, oy=(c.height-tl*rows)/2;
@@ -6432,6 +6403,18 @@ function drawThumbQOC(){
       }
       x.restore();
     }
+    // Board highlights are painted before pieces so they never obscure a sprite.
+    if(f && f.check){
+      x.save(); x.fillStyle='rgba(255,0,0,.35)';
+      x.fillRect(ox+f.check.c*tl, oy+f.check.r*tl, tl, tl);
+      x.restore();
+    }
+    (f.forced||[]).forEach(function(key){
+      const rc=key.split(','), r=+rc[0], c=+rc[1];
+      x.save(); x.strokeStyle='#ff9800'; x.lineWidth=3; x.shadowColor='#ff9800'; x.shadowBlur=8;
+      x.beginPath(); x.arc(ox+c*tl+tl/2, oy+r*tl+tl/2, tl*0.46, 0, Math.PI*2); x.stroke();
+      x.restore();
+    });
     // Last-move tint sits between the squares and the pieces, like on the live boards.
     if(window.csFx && window.csFx.paintReplayMove) window.csFx.paintReplayMove(x, f, {sq:tl, ox:ox, oy:oy});
     if(f && f.pieces){
@@ -6505,6 +6488,16 @@ function drawThumbQOC(){
           }
           x.globalAlpha=1; x.restore();
         }
+        // Keep turn indicators under the piece, matching the live board layer order.
+        const showTurnRing = (f.event==='lps' && f.turn===0 && p.pl===0) ||
+                             (f.event==='gts' && f.turn && (p.safe?false:p.c===f.turn));
+        if(showTurnRing && !(f.fx && f.fx.last && f.fx.last.tr===p.r && f.fx.last.tc===p.c2)){
+          x.save();
+          x.strokeStyle = (f.turn==='b') ? '#FF6B6B' : '#FFD700';
+          x.lineWidth=2;
+          x.strokeRect(ox+p.c2*tl+2, oy+p.r*tl+2, tl-4, tl-4);
+          x.restore();
+        }
         // Determine skin for this piece
         const skin = p.sk || 'classic';
         x.save();
@@ -6540,29 +6533,6 @@ function drawThumbQOC(){
           x.beginPath(); x.arc(px2,py2,tl*0.44,0,Math.PI*2); x.stroke();
           x.shadowBlur=0; x.restore();
         }
-        // Whose turn it is — same ring the live boards draw
-        const showTurnRing = (f.event==='lps' && f.turn===0 && p.pl===0) ||
-                             (f.event==='gts' && f.turn && (p.safe?false:p.c===f.turn));
-        if(showTurnRing && !(f.fx && f.fx.last && f.fx.last.tr===p.r && f.fx.last.tc===p.c2)){
-          x.save();
-          x.strokeStyle = (f.turn==='b') ? '#FF6B6B' : '#FFD700';
-          x.lineWidth=2;
-          x.strokeRect(ox+p.c2*tl+2, oy+p.r*tl+2, tl-4, tl-4);
-          x.restore();
-        }
-      });
-      // King in check (Classic)
-      if(f.check){
-        x.save(); x.fillStyle='rgba(255,0,0,.35)';
-        x.fillRect(ox+f.check.c*tl, oy+f.check.r*tl, tl, tl);
-        x.restore();
-      }
-      // Forced captures (Queens on Color)
-      (f.forced||[]).forEach(function(key){
-        const rc=key.split(','), r=+rc[0], c=+rc[1];
-        x.save(); x.strokeStyle='#ff9800'; x.lineWidth=3; x.shadowColor='#ff9800'; x.shadowBlur=8;
-        x.beginPath(); x.arc(ox+c*tl+tl/2, oy+r*tl+tl/2, tl*0.46, 0, Math.PI*2); x.stroke();
-        x.restore();
       });
     }
     // Shared match FX (last move, deaths) — same painters the live boards use.
@@ -7237,7 +7207,8 @@ function drawThumbQOC(){
       'prepick.title':'CHOOSE YOUR PIECES','prepick.sub':'Pick the pieces your team will use this match.',
       'chat.title':'TEAM CHAT',
       'replays.title':'MATCHES REPLAY','replays.sub':'YOUR LAST 5 MATCHES','replays.open':'MATCHES REPLAY',
-      'stats.captures':'Captures','stats.checks':'Checks given','stats.safeHits':'Safe hits','stats.queens':'Queens promoted'
+      'stats.captures':'Captures','stats.checks':'Checks given','stats.safeHits':'Safe hits','stats.queens':'Queens promoted',
+      'skin.locked':'LOCKED','skin.lockedNotice':'This skin is locked for now'
     },
     ro: {
       'menu.subtitle':'v0.11 — ONLINE — ALEGE UN EVENIMENT',
@@ -7250,7 +7221,8 @@ function drawThumbQOC(){
       'prepick.title':'ALEGE PIESELE','prepick.sub':'Alege piesele pe care le va folosi echipa ta.',
       'chat.title':'CHAT ECHIPĂ',
       'replays.title':'RELUĂRI MECIURI','replays.sub':'ULTIMELE 5 MECIURI','replays.open':'RELUĂRI MECIURI',
-      'stats.captures':'Capturi','stats.checks':'Șahuri date','stats.safeHits':'Lovituri seif','stats.queens':'Regine promovate'
+      'stats.captures':'Capturi','stats.checks':'Șahuri date','stats.safeHits':'Lovituri seif','stats.queens':'Regine promovate',
+      'skin.locked':'BLOCAT','skin.lockedNotice':'Acest skin este blocat momentan'
     },
     ru: {
       'menu.subtitle':'v0.11 — ОНЛАЙН — ВЫБЕРИ СОБЫТИЕ',
@@ -7263,7 +7235,8 @@ function drawThumbQOC(){
       'prepick.title':'ВЫБЕРИ ФИГУРЫ','prepick.sub':'Выбери фигуры, которыми будет играть твоя команда.',
       'chat.title':'ЧАТ КОМАНДЫ',
       'replays.title':'ПОВТОРЫ МАТЧЕЙ','replays.sub':'ПОСЛЕДНИЕ 5 МАТЧЕЙ','replays.open':'ПОВТОРЫ МАТЧЕЙ',
-      'stats.captures':'Захваты','stats.checks':'Шахи','stats.safeHits':'Удары по сейфу','stats.queens':'Превращений в ферзя'
+      'stats.captures':'Захваты','stats.checks':'Шахи','stats.safeHits':'Удары по сейфу','stats.queens':'Превращений в ферзя',
+      'skin.locked':'ЗАБЛОКИРОВАНО','skin.lockedNotice':'Этот скин пока заблокирован'
     }
   };
   let currentLang = (function(){ try{ return localStorage.getItem('chessstar_lang') || 'en'; }catch(e){ return 'en'; } })();
@@ -9068,6 +9041,11 @@ window.maConfirmAdd = async function(){
 const _origLSC = window.loadSaveCode;
 window.loadSaveCode = async function(){
   if(_origLSC) await _origLSC.apply(this,arguments);
+  if(migrateLockedSkinSelections()){
+    renderPieceDetail();
+    renderPiecesMenu();
+    renderSkins();
+  }
   try{
     const mc=(typeof myCode!=='undefined')?myCode:'';
     if(mc){
@@ -10457,16 +10435,16 @@ window.showComingSoon = function(feature) {
   }
 
   // Paint after the board's own draw, exactly like the replay paints after its board.
-  function hookDraw(kind, ctxGetter, sq){
+  function hookDraw(kind, ctxGetter, sq, ox=0, oy=0){
     const orig = window[kind+'Draw'];
     if(typeof orig !== 'function') return;
     window[kind+'Draw'] = function(){
       const out = orig.apply(this, arguments);
-      window.csFx.paintLive(ctxGetter(), kind, {sq:sq, ox:0, oy:0});
+      window.csFx.paintLive(ctxGetter(), kind, {sq:sq, ox:ox, oy:oy});
       return out;
     };
   }
-  hookDraw('lps', function(){ return lpsX; }, LTL);
+  hookDraw('lps', function(){ return lpsX; }, LTL, LPS_PAD, LPS_PAD);
   hookDraw('cc',  function(){ return ccX;  }, CTL);
   hookDraw('gts', function(){ return gtsX; }, GTL);
   hookDraw('qoc', function(){ return qocX; }, QTL);
