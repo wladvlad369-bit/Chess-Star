@@ -38,7 +38,8 @@ chess-star/
 ├── README.md
 └── public/
     ├── index.html     # tot jocul (UI + engine + AI + i18n)
-    └── opengraph.jpg  # preview pentru share-uri
+    ├── opengraph.jpg  # preview pentru share-uri
+    └── events/        # cardurile evenimentelor: lps.jpg, classic.jpg, qoc.jpg, gts.jpg
 ```
 
 ## API

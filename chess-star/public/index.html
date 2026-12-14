@@ -202,18 +202,19 @@ body.lightTheme .dCheck{color:#5a3a18;border-bottom-color:rgba(160,128,96,.3);}
 
 /* EVENTS */
 #eventsScreen{justify-content:flex-start;}
-#evScroll{display:grid;grid-template-rows:1fr 1fr;grid-auto-flow:column;grid-auto-columns:160px;gap:10px;padding:12px;width:100%;flex:1;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x mandatory;}
+#evScroll{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:min-content;gap:12px;padding:12px;width:100%;flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;align-content:center;}
 #evScroll::-webkit-scrollbar{display:none;}
-.eCard{min-width:0;width:160px;height:100%;border-radius:10px;border:2px solid #3e1a00;background:#140800;cursor:pointer;transition:border-color .2s,transform .15s,box-shadow .2s;overflow:hidden;display:flex;flex-direction:column;scroll-snap-align:start;position:relative;}
+.eCard{min-width:0;width:100%;height:auto;border-radius:10px;border:2px solid #3e1a00;background:#140800;cursor:pointer;transition:border-color .2s,transform .15s,box-shadow .2s;overflow:hidden;display:flex;flex-direction:column;position:relative;}
 .eCard:hover{border-color:#c8a060;transform:translateY(-2px);}
 .eCard.sel{border-color:#f1c40f;box-shadow:0 0 16px rgba(241,196,15,.6),inset 0 0 12px rgba(241,196,15,.2);background:#1f1000;}
 .eCard.locked{opacity:.38;cursor:not-allowed;pointer-events:none;}
 .eCard .infoBtn{position:absolute;top:5px;left:5px;z-index:5;}
-.cThumb{width:100%;height:74px;position:relative;overflow:hidden;background:#0a0500;}
-.cThumb canvas{width:100%;height:100%;display:block;}
+.cThumb{width:100%;flex:0 0 auto;aspect-ratio:16/9;position:relative;overflow:hidden;background:#0a0500;}
+.cThumb img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none;}
 .cBadge{position:absolute;top:4px;right:4px;font-size:8px;padding:2px 5px;border-radius:3px;font-weight:bold;letter-spacing:1px;}
 .bSel{background:#f1c40f;color:#000;}.bAv{background:#2ecc71;color:#000;}.bLock{background:#333;color:#666;}
-.cBody{padding:7px 8px;}.cTitle{font-size:11px;font-weight:bold;color:#f1c40f;margin-bottom:2px;}.cDesc{font-size:8px;color:#a08060;line-height:1.3;}
+.cBody{padding:6px 4px;text-align:center;flex:0 0 auto;border-top:1px solid rgba(241,196,15,.22);}
+.cTitle{font-size:12px;font-weight:bold;color:#f1c40f;letter-spacing:1.5px;margin:0;}
 #evSelectBtn{margin:0 14px 14px;width:calc(100% - 28px);padding:12px;background:#1a0a00;color:#f1c40f;border:2px solid #f1c40f;border-radius:8px;font-weight:bold;font-size:12px;cursor:pointer;letter-spacing:2px;transition:background .15s;flex-shrink:0;}
 #evSelectBtn:hover{background:#f1c40f;color:#000;}
 
@@ -618,9 +619,8 @@ body.lightTheme .topTitle{color:#3a2306;text-shadow:0 1px 0 #fff;-webkit-text-st
 body.lightTheme .backBtn{color:#3a2306;}
 body.lightTheme .eCard,body.lightTheme .ppCard,body.lightTheme .setSection,body.lightTheme .repItem,body.lightTheme .friendItem,body.lightTheme #playerCard,body.lightTheme #profileBox,body.lightTheme #saveCodeBox,body.lightTheme #codeImportBox{background:#fff8e8;color:#3a2306;border-color:#a08060;}
 body.lightTheme .cThumb{background:#0a0500!important;border-color:#3e2723!important;}
-body.lightTheme .cBody{background:#fff8e8;}
+body.lightTheme .cBody{background:#fff8e8;border-top-color:rgba(122,78,32,.25);}
 body.lightTheme .cTitle{color:#3a2306;}
-body.lightTheme .cDesc{color:#7a4e20;}
 body.lightTheme #eventsBtn{background:#fff8e8;border-color:#a08060;}
 body.lightTheme #evLabel{color:#7a4e20;}
 body.lightTheme #evName{color:#3a2306;}
@@ -681,6 +681,22 @@ body.lightTheme .eCard h3,body.lightTheme .pieceCard .pcName,body.lightTheme .pp
 #infoModalInner{background:linear-gradient(180deg,#1a0a04,#0a0500);border:3px solid #1976d2;border-radius:12px;padding:18px;max-width:300px;box-shadow:0 0 30px rgba(25,118,210,.5);}
 #infoModalTitle{font-size:14px;color:#42a5f5;font-weight:bold;letter-spacing:2px;margin-bottom:10px;text-align:center;font-family:Georgia,serif;}
 #infoModalText{font-size:11px;color:#c8a060;line-height:1.5;text-align:left;}
+#infoModalSub{font-size:9px;color:#8a6a3a;line-height:1.6;text-align:center;margin:-6px 0 10px;letter-spacing:.2px;}
+#infoModalSub b{color:#c8a060;}
+.infoTr{white-space:nowrap;}
+body.lightTheme #infoModalSub{color:#7a4e20;}
+body.lightTheme #infoModalSub b{color:#3a2306;}
+/* Event legend in the Game Details drawer */
+.evLegendRow{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid rgba(241,196,15,.12);}
+.evLegendRow:last-child{border-bottom:none;}
+.evCode{color:#f1c40f;font-weight:bold;font-size:10px;letter-spacing:1px;min-width:46px;padding-top:1px;}
+.evLong{font-size:9px;color:#c8a060;line-height:1.5;flex:1;min-width:0;}
+.evLong b{display:block;color:#e6cba0;font-size:10px;letter-spacing:.3px;}
+.evTr{display:block;color:#8a6a3a;font-size:8px;letter-spacing:.2px;}
+body.lightTheme .evCode{color:#8a5a10;}
+body.lightTheme .evLong{color:#7a4e20;}
+body.lightTheme .evLong b{color:#3a2306;}
+body.lightTheme .evTr{color:#8a6a3a;}
 #infoModalClose{margin-top:14px;width:100%;padding:9px;background:#1976d2;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;letter-spacing:1px;font-size:11px;}
 #infoModalClose:hover{background:#42a5f5;}
 
@@ -1184,23 +1200,23 @@ body.lightTheme .msReward{color:#a08060;}
   <div id="evScroll">
     <div class="eCard sel" id="card_lps" onclick="selectEv('lps',this)">
       <button class="infoBtn" type="button" data-info-key="lps" aria-label="About Last Piece Standing">i</button>
-      <div class="cThumb"><canvas id="thumbLPS" width="182" height="96"></canvas><span class="cBadge bSel" id="bdg_lps">SELECTED</span></div>
-      <div class="cBody"><div class="cTitle">Last Piece Standing</div><div class="cDesc">6 players, 1 survivor. Poison, shields, pure combat.</div></div>
+      <div class="cThumb"><img src="/events/lps.jpg" alt="Last Piece Standing" draggable="false"><span class="cBadge bSel" id="bdg_lps">SELECTED</span></div>
+      <div class="cBody"><div class="cTitle">LPS</div></div>
     </div>
     <div class="eCard" id="card_classic" onclick="selectEv('classic',this)">
       <button class="infoBtn" type="button" data-info-key="classic" aria-label="About Classic Chess">i</button>
-      <div class="cThumb"><canvas id="thumbClassic" width="182" height="96"></canvas><span class="cBadge bAv" id="bdg_classic">AVAILABLE</span></div>
-      <div class="cBody"><div class="cTitle">Classic Chess</div><div class="cDesc">Classic 1v1 chess: check, mate, castling, en passant, promotion.</div></div>
+      <div class="cThumb"><img src="/events/classic.jpg" alt="Classic Chess" draggable="false"><span class="cBadge bAv" id="bdg_classic">AVAILABLE</span></div>
+      <div class="cBody"><div class="cTitle">CChess</div></div>
     </div>
     <div class="eCard" id="card_qoc" onclick="selectEv('qoc',this)">
       <button class="infoBtn" type="button" data-info-key="qoc" aria-label="About Queens on Color">i</button>
-      <div class="cThumb"><canvas id="thumbQOC" width="182" height="96"></canvas><span class="cBadge bAv" id="bdg_qoc">NEW!</span></div>
-      <div class="cBody"><div class="cTitle">Queens On Color</div><div class="cDesc">Checkers-style with queens. Spin the wheel for piece &amp; color!</div></div>
+      <div class="cThumb"><img src="/events/qoc.jpg" alt="Queens on Color" draggable="false"><span class="cBadge bAv" id="bdg_qoc">NEW!</span></div>
+      <div class="cBody"><div class="cTitle">QOC</div></div>
     </div>
     <div class="eCard" id="card_gts" onclick="selectEv('gts',this)">
       <button class="infoBtn" type="button" data-info-key="gts" aria-label="About Grind the Safe">i</button>
-      <div class="cThumb"><canvas id="thumbGTS" width="182" height="96"></canvas><span class="cBadge bAv" id="bdg_gts">AVAILABLE</span></div>
-      <div class="cBody"><div class="cTitle">Grind The Safe</div><div class="cDesc">Crack the enemy safe! Two safes, knockback, half-HP shields.</div></div>
+      <div class="cThumb"><img src="/events/gts.jpg" alt="Grind the Safe" draggable="false"><span class="cBadge bAv" id="bdg_gts">AVAILABLE</span></div>
+      <div class="cBody"><div class="cTitle">GTS</div></div>
     </div>
   </div>
   <button id="evSelectBtn" onclick="confirmEv()">✓ SELECT EVENT</button>
@@ -1607,6 +1623,10 @@ body.lightTheme .msReward{color:#a08060;}
           <div class="setRow"><span>Server</span><span style="color:#42a5f5;letter-spacing:1px;">Socket.io</span></div>
         </div>
       </div>
+      <div class="setSection">
+        <h3>EVENTS</h3>
+        <div id="evLegend"></div>
+      </div>
   </div>
 </div>
 <div id="matchHud"></div>
@@ -1723,6 +1743,7 @@ body.lightTheme .msReward{color:#a08060;}
 <div id="infoModal" onclick="if(event.target.id==='infoModal')hideInfoModal()">
   <div id="infoModalInner">
     <div id="infoModalTitle">INFO</div>
+    <div id="infoModalSub"></div>
     <div id="infoModalText"></div>
     <button id="infoModalClose" onclick="hideInfoModal()">CLOSE</button>
   </div>
@@ -1880,7 +1901,6 @@ function goTo(id) {
   document.getElementById(id).classList.add('active');
   if (id==='profileScreen') openProf();
   if (id==='piecesMenuScreen') renderPiecesMenu();
-  if (id==='eventsScreen') setTimeout(renderThumbs, 60);
   if (id==='skinsScreen') renderSkins();
   if (id==='pieceDetailScreen') renderPieceDetail();
   if (id==='catalogScreen') renderCatalog();
@@ -2807,95 +2827,6 @@ function renderCatalog(){
       x.restore();
     });
   });
-}
-
-// ═══════════════════════════════════════════
-// EVENT THUMBNAILS (FIX 6: clearer, centered, better graphics)
-// ═══════════════════════════════════════════
-function renderThumbs(){
-  drawThumbLPS(); drawThumbClassic(); drawThumbGTS(); drawThumbQOC();
-}
-function drawThumbLPS(){
-  const c=document.getElementById('thumbLPS'); if(!c)return;
-  const x=c.getContext('2d'); x.clearRect(0,0,182,96);
-  // Dark green battle arena background
-  const bg=x.createRadialGradient(91,48,4,91,48,90);
-  bg.addColorStop(0,'#1a3520'); bg.addColorStop(.6,'#0a1d10'); bg.addColorStop(1,'#000');
-  x.fillStyle=bg; x.fillRect(0,0,182,96);
-  // Hex pattern grid
-  x.strokeStyle='rgba(80,180,80,.18)'; x.lineWidth=.8;
-  for(let i=0;i<7;i++){
-    x.beginPath(); x.arc(91,48,12+i*7,0,Math.PI*2); x.stroke();
-  }
-  // 6 tiny pieces around the center forming a hexagon (centered)
-  const pieceColors=['#f8f5e8','#221a14','#c49050','#5a3010','#f8f5e8','#221a14'];
-  const pieceTypes=['N','R','B','Q','K','P'];
-  for(let i=0;i<6;i++){
-    const a=(i/6)*Math.PI*2 - Math.PI/2;
-    const px=91+Math.cos(a)*30, py=48+Math.sin(a)*30;
-    x.save(); x.translate(px,py); x.scale(.7,.7);
-    drawPieceShape(x,pieceTypes[i],{fill:pieceColors[i],dark:'#000',light:'#fff',shine:'#fff'},true);
-    x.restore();
-  }
-  // Center skull
-  x.font='bold 36px Arial'; x.textAlign='center'; x.textBaseline='middle';
-  x.shadowColor='#0f0'; x.shadowBlur=14;
-  x.fillStyle='#fff'; x.fillText('💀',91,48);
-  x.shadowBlur=0;
-  // Arena rim
-  x.strokeStyle='rgba(0,255,0,.4)'; x.lineWidth=2;
-  x.beginPath(); x.arc(91,48,46,0,Math.PI*2); x.stroke();
-}
-function drawThumbClassic(){
-  const c=document.getElementById('thumbClassic'); if(!c)return;
-  const x=c.getContext('2d'); x.clearRect(0,0,182,96);
-  // Wood frame
-  const fbg=x.createLinearGradient(0,0,0,96);
-  fbg.addColorStop(0,'#3a2010'); fbg.addColorStop(1,'#1a0a04');
-  x.fillStyle=fbg; x.fillRect(0,0,182,96);
-  // Centered 5x5 board
-  const sq=12, bw=5*sq, bx=(182-bw)/2, by=(96-bw)/2;
-  for(let r=0;r<5;r++)for(let cc=0;cc<5;cc++){
-    x.fillStyle=(r+cc)%2===0?'#f0d9b5':'#b58863';
-    x.fillRect(bx+cc*sq,by+r*sq,sq,sq);
-  }
-  // Frame border
-  x.strokeStyle='#5d4037'; x.lineWidth=2; x.strokeRect(bx-1,by-1,bw+2,bw+2);
-  // Two opposing pieces on board (white knight and black king)
-  x.save(); x.translate(bx+sq*1.5,by+sq*3.5); x.scale(.55,.55);
-  drawPieceShape(x,'N',PAL_LIGHT,true); x.restore();
-  x.save(); x.translate(bx+sq*3.5,by+sq*1.5); x.scale(.55,.55);
-  drawPieceShape(x,'K',PAL_DARK,true); x.restore();
-}
-function drawThumbGTS(){
-  const c=document.getElementById('thumbGTS'); if(!c)return;
-  const x=c.getContext('2d'); x.clearRect(0,0,182,96);
-  // Dark vault background
-  const bg=x.createRadialGradient(91,48,4,91,48,100);
-  bg.addColorStop(0,'#1a1828'); bg.addColorStop(1,'#05030a');
-  x.fillStyle=bg; x.fillRect(0,0,182,96);
-  // Centered ground line
-  x.strokeStyle='rgba(120,100,80,.3)'; x.lineWidth=1;
-  x.beginPath(); x.moveTo(0,72); x.lineTo(182,72); x.stroke();
-  // Two safes on left and right (centered, symmetric, same y)
-  x.save(); x.translate(36,52); x.scale(1.1,1.1);
-  drawSafe(x,{fill:'#7090a8',dark:'#304060',light:'#a0c0d8',shine:'#c0e0f0'}); x.restore();
-  x.save(); x.translate(146,52); x.scale(1.1,1.1);
-  drawSafe(x,{fill:'#7090a8',dark:'#304060',light:'#a0c0d8',shine:'#c0e0f0'}); x.restore();
-  // Center: crossed swords / hammers icon
-  x.save(); x.translate(91,48);
-  x.strokeStyle='#f1c40f'; x.lineWidth=2.5; x.lineCap='round';
-  x.beginPath(); x.moveTo(-9,-9); x.lineTo(9,9); x.stroke();
-  x.beginPath(); x.moveTo(9,-9); x.lineTo(-9,9); x.stroke();
-  x.fillStyle='#f1c40f'; x.beginPath(); x.arc(0,0,3,0,Math.PI*2); x.fill();
-  x.restore();
-  // HP bars above each safe (decorative)
-  for(let s=0;s<2;s++){
-    const baseX = s===0 ? 36 : 146;
-    for(let i=0;i<4;i++){
-      x.fillStyle='#4caf50'; x.fillRect(baseX-12+i*7, 26, 5, 3);
-    }
-  }
 }
 
 // ═══════════════════════════════════════════
@@ -4643,6 +4574,26 @@ const INFO_CONTENT = {
     trophies:{t:'О ТРОФЕЯХ',b:'Трофеи — более ценный и труднодоступный вариант побед. В особых событиях за победу или поражение можно получить или потерять один трофей; их также можно заработать в событиях вроде Championship.'},
   }
 };
+// Long event names. The event cards only show the short code, so the full name
+// in all three languages lives in the "i" popup.
+const INFO_NAMES = {
+  lps:     {code:'LPS',    en:'Last Piece Standing', ro:'Ultima piesă în picioare', ru:'Последняя фигура'},
+  classic: {code:'CChess', en:'Classic Chess',       ro:'Șah clasic',               ru:'Классические шахматы'},
+  qoc:     {code:'QOC',    en:'Queens on Color',     ro:'Regine pe culoare',        ru:'Ферзи по цвету'},
+  gts:     {code:'GTS',    en:'Grind the Safe',      ro:'Sparge seiful',            ru:'Вскрой сейф'}
+};
+
+(function renderEvLegend(){
+  const box = document.getElementById('evLegend');
+  if(!box) return;
+  box.innerHTML = Object.keys(INFO_NAMES).map(k=>{
+    const n = INFO_NAMES[k];
+    return '<div class="evLegendRow"><span class="evCode">'+n.code+'</span>'
+         + '<span class="evLong"><b>'+n.en+'</b>'
+         + '<span class="evTr"><span class="infoTr">RO: '+n.ro+'</span> · <span class="infoTr">RU: '+n.ru+'</span></span></span></div>';
+  }).join('');
+})();
+
 function showInfoModal(key){
   const lang = (window.currentLang && INFO_CONTENT[window.currentLang]) ? window.currentLang : 'en';
   const missingInfo = {
@@ -4654,6 +4605,16 @@ function showInfoModal(key){
   document.getElementById('infoModalTitle').textContent = data.t;
   document.getElementById('infoModalText').textContent  = data.b;
   document.getElementById('infoModalClose').textContent = {en:'CLOSE',ro:'ÎNCHIDE',ru:'ЗАКРЫТЬ'}[lang] || 'CLOSE';
+  const sub = document.getElementById('infoModalSub');
+  const names = INFO_NAMES[key];
+  if(sub){
+    sub.innerHTML = names
+      ? '<span class="infoTr"><b>EN</b> '+names.en+'</span> · '
+      + '<span class="infoTr"><b>RO</b> '+names.ro+'</span> · '
+      + '<span class="infoTr"><b>RU</b> '+names.ru+'</span>'
+      : '';
+    sub.style.display = names ? 'block' : 'none';
+  }
   document.getElementById('infoModal').classList.add('show');
   window.activeInfoKey = key;
 }
@@ -5157,30 +5118,6 @@ function qocApplyPerk(perk){
     }
   }
   document.getElementById('qocMsg').textContent = 'Perk: ' + perk.n;
-}
-
-// QOC thumbnail
-function drawThumbQOC(){
-  const c = document.getElementById('thumbQOC'); if(!c) return;
-  const x = c.getContext('2d'); x.clearRect(0,0,182,96);
-  // Mini checkerboard
-  const sq = 12, ox = 91-sq*4, oy = 48-sq*4;
-  for(let r=0;r<8;r++) for(let cc=0;cc<8;cc++){
-    x.fillStyle = (r+cc)%2===1 ? '#7a4e20' : '#d4a96a';
-    x.fillRect(ox+cc*sq, oy+r*sq, sq, sq);
-  }
-  // A few discs
-  const discs = [{r:0,c:1,col:'#222'},{r:1,c:4,col:'#222'},{r:2,c:3,col:'#222'},{r:5,c:2,col:'#fff8e0'},{r:6,c:5,col:'#fff8e0'},{r:7,c:0,col:'#fff8e0'}];
-  discs.forEach(d=>{
-    const cx = ox+d.c*sq+sq/2, cy = oy+d.r*sq+sq/2;
-    x.fillStyle = d.col; x.beginPath(); x.arc(cx,cy,4.5,0,Math.PI*2); x.fill();
-    x.strokeStyle = d.col==='#222'?'#fff':'#7a6030'; x.lineWidth=.7; x.stroke();
-  });
-  // Title
-  x.fillStyle='#f1c40f'; x.font='bold 10px Verdana'; x.textAlign='center';
-  x.shadowColor='rgba(0,0,0,.7)'; x.shadowBlur=4;
-  x.fillText('QUEENS ON COLOR', 91, 12);
-  x.shadowBlur=0;
 }
 
 // DEV-ONLY: hash-based screen navigation for visual testing (e.g. /game.html#piece-N)
@@ -8560,16 +8497,16 @@ function drawThumbQOC(){
   })();
 
   // ── v0.06 FULL-SCREEN SCALE (9:16 for Median / phone) ─────────────
-  // Scales #root to fill the viewport while maintaining 360×600 aspect ratio.
+  // Scales #root to fill the viewport while maintaining the 360×640 frame.
   (function(){
     function scaleRoot(){
       const r=document.getElementById('root');
       if(!r) return;
-      const vw=window.innerWidth||360, vh=window.innerHeight||600;
-      const s=Math.min(vw/360, vh/600);
+      const vw=window.innerWidth||360, vh=window.innerHeight||640;
+      const s=Math.min(vw/360, vh/640);
       r.style.transform='scale('+s+')';
       r.style.left=Math.round((vw-360*s)/2)+'px';
-      r.style.top=Math.round((vh-600*s)/2)+'px';
+      r.style.top=Math.round((vh-640*s)/2)+'px';
     }
     scaleRoot();
     window.addEventListener('resize', scaleRoot);
