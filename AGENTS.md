@@ -20,7 +20,9 @@ cd chess-star && PORT=12000 node server.js     # http://localhost:12000
 
 - `#evScroll` holds two `.evGroup` blocks ("Classics" = CChess/QOC, "Fun & Action" = LPS/GTS), each with a shared `.groupHead`.
 - Cards show art + short code only (LPS, CChess, QOC, GTS). Long names live in `INFO_NAMES` and `INFO_CONTENT` (en/ro/ru) and render in the `i` popup, current language only.
-- Badges (`AVAILABLE` / `SELECTED` / `NEW!`) are still English-only.
+- `renderEventState()` is the only writer of card badges and the `.sel` outline: the card whose id equals `pendingEvent` reads SELECTED, unseen events in `NEW_EVENTS` read NEW!, the rest AVAILABLE. `selectEv()` only moves `pendingEvent`; `confirmEv()` commits it to `currentEvent` + localStorage (`chessstar_event`, `chessstar_events_seen`); `closeEventsScreen()` throws the tap away.
+- Badge and title strings are localized (`ev.*` keys in `I18N`). They are rendered at block-parse time when `window.tr` does not exist yet, so the startup `applyI18n()` timeout re-renders them.
+- Modes are 1v1 and 2v2 only. 4v4 was removed; `csMode()` maps any stray `'4v4'` to `'2v2'` at the socket/team-lobby entry points.
 
 ## Gotchas
 

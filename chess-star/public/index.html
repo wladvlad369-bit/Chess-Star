@@ -214,9 +214,12 @@ body.lightTheme .dCheck{color:#5a3a18;border-bottom-color:rgba(160,128,96,.3);}
 .cThumb{width:100%;flex:0 0 auto;aspect-ratio:16/9;position:relative;overflow:hidden;background:#0a0500;}
 .cThumb img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none;}
 .cBadge{position:absolute;top:4px;right:4px;font-size:8px;padding:2px 5px;border-radius:3px;font-weight:bold;letter-spacing:1px;}
-.bSel{background:#f1c40f;color:#000;}.bAv{background:#2ecc71;color:#000;}.bLock{background:#333;color:#666;}
-.cBody{padding:6px 4px;text-align:center;flex:0 0 auto;border-top:1px solid rgba(241,196,15,.22);}
+.bSel{background:#f1c40f;color:#000;}.bAv{background:#2ecc71;color:#000;}.bNew{background:#42a5f5;color:#000;}.bLock{background:#333;color:#666;}
+.cBody{padding:6px 4px;display:flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;border-top:1px solid rgba(241,196,15,.22);}
 .cTitle{font-size:12px;font-weight:bold;color:#f1c40f;letter-spacing:1.5px;margin:0;}
+.cPlayers{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:bold;color:#c8a060;letter-spacing:.5px;line-height:1;}
+.cPlayers svg{width:10px;height:10px;fill:currentColor;flex-shrink:0;}
+body.lightTheme .cPlayers{color:#7a4e20;}
 #evSelectBtn{margin:0 14px 14px;width:calc(100% - 28px);padding:12px;background:#1a0a00;color:#f1c40f;border:2px solid #f1c40f;border-radius:8px;font-weight:bold;font-size:12px;cursor:pointer;letter-spacing:2px;transition:background .15s;flex-shrink:0;}
 #evSelectBtn:hover{background:#f1c40f;color:#000;}
 
@@ -379,7 +382,7 @@ body.lightTheme #iconSelectBtn,body.lightTheme #nameSelectBtn{background:#1976d2
 #vgVersions b{color:#fff;}
 #vgRefresh{width:100%;padding:12px;background:#1a0800;color:#4caf50;border:2px solid #4caf50;border-radius:8px;font-weight:bold;letter-spacing:2px;cursor:pointer;font-size:12px;}
 #vgRefresh:hover{background:#4caf50;color:#000;}
-/* v0.05 — pre-game piece picker (for 2v2 / 4v4) */
+/* v0.05 — pre-game piece picker (2v2) */
 #prePickModal{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;justify-content:center;align-items:center;z-index:240;padding:14px;}
 #prePickModal.show{display:flex;}
 #prePickInner{background:#1a0800;border:3px solid #f1c40f;border-radius:14px;padding:16px 14px;max-width:340px;width:100%;}
@@ -1158,7 +1161,7 @@ body.lightTheme .msReward{color:#a08060;}
       <div id="seasonLabel">SEASON <span id="seasonNr">1</span></div>
       <div id="seasonName">The Golden Age</div>
     </div>
-    <div id="eventsBtn" onclick="goTo('eventsScreen')">
+    <div id="eventsBtn" onclick="openEventsScreen()">
       <div id="eventsBtnInner">
         <div id="evLabel">EVENTS:</div>
         <div id="evName">Last Piece Standing</div>
@@ -1182,12 +1185,11 @@ body.lightTheme .msReward{color:#a08060;}
 
 <!-- EVENTS -->
 <div id="eventsScreen" class="screen">
-  <div class="topBar"><button class="backBtn" onclick="goTo('menuScreen')">←</button><span class="topTitle">EVENTS</span></div>
+  <div class="topBar"><button class="backBtn" onclick="closeEventsScreen()">←</button><span class="topTitle" data-i18n="ev.title">EVENTS</span></div>
   <div id="modeSelectorWrap">
     <div id="modeSelectorRow">
       <button class="modeOpt on" data-mode="1v1" onclick="selectMode('1v1')">1v1</button>
       <button class="modeOpt" data-mode="2v2" onclick="selectMode('2v2')">2v2</button>
-      <button class="modeOpt" data-mode="4v4" onclick="selectMode('4v4')">4v4</button>
     </div>
   </div>
   <div id="evScroll">
@@ -1197,12 +1199,12 @@ body.lightTheme .msReward{color:#a08060;}
         <div class="eCard" id="card_classic" onclick="selectEv('classic',this)">
           <button class="infoBtn" type="button" data-info-key="classic" aria-label="About Classic Chess">i</button>
           <div class="cThumb"><img src="/events/classic.jpg" alt="Classic Chess" draggable="false"><span class="cBadge bAv" id="bdg_classic">AVAILABLE</span></div>
-          <div class="cBody"><div class="cTitle">CChess</div></div>
+          <div class="cBody"><div class="cTitle">CChess</div><div class="cPlayers" title="Players"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4.3"/><path d="M2.7 21.5a9.3 9.3 0 0 1 18.6 0Z"/></svg><span>2–4</span></div></div>
         </div>
         <div class="eCard" id="card_qoc" onclick="selectEv('qoc',this)">
           <button class="infoBtn" type="button" data-info-key="qoc" aria-label="About Queens on Color">i</button>
           <div class="cThumb"><img src="/events/qoc.jpg" alt="Queens on Color" draggable="false"><span class="cBadge bAv" id="bdg_qoc">NEW!</span></div>
-          <div class="cBody"><div class="cTitle">QOC</div></div>
+          <div class="cBody"><div class="cTitle">QOC</div><div class="cPlayers" title="Players"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4.3"/><path d="M2.7 21.5a9.3 9.3 0 0 1 18.6 0Z"/></svg><span>2–4</span></div></div>
         </div>
       </div>
     </div>
@@ -1212,17 +1214,17 @@ body.lightTheme .msReward{color:#a08060;}
         <div class="eCard sel" id="card_lps" onclick="selectEv('lps',this)">
           <button class="infoBtn" type="button" data-info-key="lps" aria-label="About Last Piece Standing">i</button>
           <div class="cThumb"><img src="/events/lps.jpg" alt="Last Piece Standing" draggable="false"><span class="cBadge bSel" id="bdg_lps">SELECTED</span></div>
-          <div class="cBody"><div class="cTitle">LPS</div></div>
+          <div class="cBody"><div class="cTitle">LPS</div><div class="cPlayers" title="Players"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4.3"/><path d="M2.7 21.5a9.3 9.3 0 0 1 18.6 0Z"/></svg><span>4–6</span></div></div>
         </div>
         <div class="eCard" id="card_gts" onclick="selectEv('gts',this)">
           <button class="infoBtn" type="button" data-info-key="gts" aria-label="About Grind the Safe">i</button>
           <div class="cThumb"><img src="/events/gts.jpg" alt="Grind the Safe" draggable="false"><span class="cBadge bAv" id="bdg_gts">AVAILABLE</span></div>
-          <div class="cBody"><div class="cTitle">GTS</div></div>
+          <div class="cBody"><div class="cTitle">GTS</div><div class="cPlayers" title="Players"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4.3"/><path d="M2.7 21.5a9.3 9.3 0 0 1 18.6 0Z"/></svg><span>2–4</span></div></div>
         </div>
       </div>
     </div>
   </div>
-  <button id="evSelectBtn" onclick="confirmEv()">✓ SELECT EVENT</button>
+  <button id="evSelectBtn" onclick="confirmEv()" data-i18n="ev.confirm">✓ SELECT EVENT</button>
 </div>
 
 <!-- SELECT PIECE -->
@@ -1781,7 +1783,7 @@ body.lightTheme .msReward{color:#a08060;}
   </div>
 </div>
 
-<!-- v0.05 — PRE-GAME PIECE PICKER (for 2v2 = 2 pieces, 4v4 = 1 piece per teammate) -->
+<!-- v0.05 — PRE-GAME PIECE PICKER (2v2 = 2 pieces per team) -->
 <div id="prePickModal" onclick="if(event.target.id==='prePickModal')closePrePick()">
   <div id="prePickInner">
     <h2 data-i18n="prepick.title">CHOOSE YOUR PIECES</h2>
@@ -1840,7 +1842,8 @@ body.lightTheme .msReward{color:#a08060;}
 // GLOBAL STATE (with localStorage persistence)
 // ═══════════════════════════════════════════
 let profile = { name:'Player 1', color:'#3498db' };
-let currentEvent = 'lps';
+let currentEvent = 'lps';   // committed event (persisted)
+let pendingEvent = 'lps';   // tapped on the events screen, not yet confirmed
 let lpsChosenType = 'N';
 let currentDetailPiece = 'P';
 let pieceSkins = { P:'classic', N:'classic', B:'classic', R:'classic', Q:'classic', K:'classic' };
@@ -1893,6 +1896,8 @@ window.addEventListener('DOMContentLoaded', ()=>{
   const pn = document.getElementById('pName');
   if(pn){ pn.textContent = profile.name; pn.style.color = profile.color; }
   preloadPieceImgs();
+  renderEvName();
+  renderEventState();
 });
 
 // ═══════════════════════════════════════════
@@ -1928,30 +1933,87 @@ function goTo(id) {
 // ═══════════════════════════════════════════
 // EVENTS
 // ═══════════════════════════════════════════
-function selectEv(ev, el) {
-  // Just visually select; stay on events screen until SELECT EVENT button pressed
-  currentEvent = ev;
-  document.querySelectorAll('.eCard').forEach(c=>c.classList.remove('sel'));
-  el.classList.add('sel');
-  ['lps','classic','gts'].forEach(k=>{
-    const b=document.getElementById('bdg_'+k);
-    if(b){b.className='cBadge bAv';b.textContent='AVAILABLE';}
+const EVENT_IDS = ['lps','classic','qoc','gts'];
+const NEW_EVENTS = ['qoc'];
+const EVENT_LABELS = {
+  lps: 'Last Piece Standing',
+  classic: 'Classic Chess',
+  qoc: 'Queens On Color',
+  gts: 'Grind The Safe'
+};
+function eventsSeen(){
+  try{ return new Set(JSON.parse(localStorage.getItem('chessstar_events_seen')||'[]')); }
+  catch(e){ return new Set(); }
+}
+function markEventSeen(ev){
+  try{ const s=eventsSeen(); s.add(ev); localStorage.setItem('chessstar_events_seen', JSON.stringify([...s])); }catch(e){}
+}
+function loadPersistedEvent(){
+  try{
+    const v = localStorage.getItem('chessstar_event');
+    if(EVENT_IDS.indexOf(v) >= 0){ currentEvent = v; pendingEvent = v; }
+  }catch(e){}
+}
+function savePersistedEvent(){
+  try{ localStorage.setItem('chessstar_event', currentEvent); }catch(e){}
+}
+function evTxt(key, fallback){
+  return (typeof window.tr === 'function') ? window.tr(key, fallback) : fallback;
+}
+// Single source of truth for card badges: only the pending card reads SELECTED,
+// unseen new events read NEW!, everything else AVAILABLE.
+function renderEventState(){
+  const seen = eventsSeen();
+  EVENT_IDS.forEach(ev=>{
+    const card = document.getElementById('card_'+ev);
+    if(card) card.classList.toggle('sel', ev===pendingEvent);
+    const b = document.getElementById('bdg_'+ev);
+    if(!b) return;
+    if(ev===pendingEvent){ b.className='cBadge bSel'; b.textContent=evTxt('ev.badge.selected','SELECTED'); }
+    else if(NEW_EVENTS.indexOf(ev)>=0 && !seen.has(ev)){ b.className='cBadge bNew'; b.textContent=evTxt('ev.badge.new','NEW!'); }
+    else { b.className='cBadge bAv'; b.textContent=evTxt('ev.badge.available','AVAILABLE'); }
   });
-  const sb=el.querySelector('.cBadge');
-  if(sb){sb.className='cBadge bSel';sb.textContent='SELECTED';}
+}
+function renderEvName(){
+  const el = document.getElementById('evName');
+  if(el) el.textContent = EVENT_LABELS[currentEvent] || 'Last Piece Standing';
+}
+window.renderEventState = renderEventState;
+window.renderEvName = renderEvName;
+
+function selectEv(ev, el) {
+  // Tapping only previews the choice; confirmEv() commits it.
+  if(EVENT_IDS.indexOf(ev) < 0) return;
+  pendingEvent = ev;
+  renderEventState();
 }
 
 function confirmEv() {
-  // v0.05 FIX: include all 4 events (was missing 'qoc' which caused it to show "Grind The Safe")
-  const EVENT_LABELS = {
-    lps: 'Last Piece Standing',
-    classic: 'Classic Chess',
-    qoc: 'Queens On Color',
-    gts: 'Grind The Safe'
-  };
-  document.getElementById('evName').textContent = EVENT_LABELS[currentEvent] || 'Last Piece Standing';
+  currentEvent = pendingEvent;
+  markEventSeen(currentEvent);
+  savePersistedEvent();
+  renderEvName();
+  renderEventState();
   goTo('menuScreen');
 }
+
+function openEventsScreen(){
+  pendingEvent = currentEvent;   // reopen on the active event, never the last tap
+  renderEventState();
+  goTo('eventsScreen');
+}
+
+function closeEventsScreen(){
+  pendingEvent = currentEvent;   // back discards unconfirmed taps
+  renderEventState();
+  goTo('menuScreen');
+}
+window.openEventsScreen = openEventsScreen;
+window.closeEventsScreen = closeEventsScreen;
+
+loadPersistedEvent();
+renderEvName();
+renderEventState();
 
 function startSelectedEvent() {
   // FIX (new batch): event splash now happens OVER the game board, not on a separate screen
@@ -2303,20 +2365,16 @@ function preloadPieceImgs(){
     'Q_w':'/icons/main-piece-queen-w.png',  'Q_b':'/icons/main-piece-queen-b.png',
     'K_w':'/icons/main-piece-king-w.png',   'K_b':'/icons/main-piece-king-b.png',
   };
-  let loaded = 0;
-  const keys = Object.keys(srcs);
-  keys.forEach(k=>{
+  // csPieceReady lets the startup splash wait for the sprites instead of racing them.
+  window.csPieceReady = Promise.all(Object.keys(srcs).map(k=>new Promise(res=>{
     const img = new Image();
-    img.onload = ()=>{
-      CLASSIC_IMGS[k] = img; loaded++;
-      if(loaded===keys.length){
-        _cacheClassicPieces();
-        const pm = document.getElementById('piecesMenuScreen');
-        if(pm && pm.classList.contains('active')) renderPiecesMenu();
-      }
-    };
-    img.onerror = ()=>{ loaded++; };
+    img.onload = ()=>{ CLASSIC_IMGS[k] = img; res(); };
+    img.onerror = ()=>res();
     img.src = srcs[k];
+  }))).then(()=>{
+    _cacheClassicPieces();
+    const pm = document.getElementById('piecesMenuScreen');
+    if(pm && pm.classList.contains('active')) renderPiecesMenu();
   });
 }
 
@@ -3986,7 +4044,7 @@ ccC.addEventListener('click',e=>{
     promo.forEach((t,i)=>{const bx=44+i*68,by=80;if(ex>=bx&&ex<=bx+58&&ey>=by&&ey<=by+58)ccPromote(t);});
     return;
   }
-  // v0.06 — in 2v2/4v4 player can only select pieces they own (picked types + their pawns)
+  // v0.06 — in 2v2 the player can only select pieces they own (picked types + their pawns)
   const _ccOwns = (p,col)=> window.ccPlayerOwns ? window.ccPlayerOwns(p,col) : (p && p.c===classicPlayerColor);
   if(ccSel){
     const mv=ccValMoves.find(m=>m.r===r&&m.c===c);
@@ -4372,7 +4430,7 @@ gtsC.addEventListener('click',e=>{
     promo.forEach((t,i)=>{const bx=44+i*68,by=80;if(ex>=bx&&ex<=bx+58&&ey>=by&&ey<=by+58)gtsPromote(t);});
     return;
   }
-  // v0.06 — in 2v2/4v4 player can only select pieces they own (picked types + their pawns)
+  // v0.06 — in 2v2 the player can only select pieces they own (picked types + their pawns)
   const _gtsOwns = (p,col)=> window.gtsPlayerOwns ? window.gtsPlayerOwns(p,col) : (p && p.c===_myCol && p.t!=='SAFE');
   if(gtsSel){
     const mv=gtsValMoves.find(m=>m.r===r&&m.c===c);
@@ -4476,9 +4534,9 @@ const INFO_CONTENT = {
   en: {
     conn:    {t:'CONNECTION',         b:'Live signal strength, ping (ms) and current frame rate (FPS). Green = strong, yellow = ok, red = weak. The bars also show in the SETTINGS screen.'},
     lps:     {t:'LAST PIECE STANDING',b:'6 (or 4) players. Pick one piece type. Move on your turn. Last player with a piece on the board wins. A green poison ring closes in over time — get out!'},
-    classic: {t:'CLASSIC CHESS',      b:'Standard 8x8 chess. Castling, en passant, promotion. Random color pick at the start. Win by checkmate or resign. In 2v2 the team picks 2 piece types; in 4v4 each teammate plays 1 piece type. The King and Queen are coupled — picking one auto-includes the other.'},
-    qoc:     {t:'QUEENS ON COLOR',    b:'Checkers / dame style. Pieces move diagonally one square and jump enemies. Reach the last rank to promote your checker into a Bishop (any-distance diagonals). Two wheels of fortune trigger random perks each round. In 2v2 you control half of your color; in 4v4 you control a quarter.'},
-    gts:     {t:'GRIND THE SAFE',     b:'Two safes — one per side. Land on your enemy\'s safe square to drain its HP. Pieces don\'t leave the board, they bounce back. Each safe gets a yellow shield at half HP. In 2v2/4v4 the picked-piece rule applies: only your selected pieces + their front pawns are yours.'},
+    classic: {t:'CLASSIC CHESS',      b:'Standard 8x8 chess. Castling, en passant, promotion. Random color pick at the start. Win by checkmate or resign. In 2v2 the team picks 2 piece types. The King and Queen are coupled — picking one auto-includes the other.'},
+    qoc:     {t:'QUEENS ON COLOR',    b:'Checkers / dame style. Pieces move diagonally one square and jump enemies. Reach the last rank to promote your checker into a Bishop (any-distance diagonals). Two wheels of fortune trigger random perks each round. In 2v2 you control half of your color.'},
+    gts:     {t:'GRIND THE SAFE',     b:'Two safes — one per side. Land on your enemy\'s safe square to drain its HP. Pieces don\'t leave the board, they bounce back. Each safe gets a yellow shield at half HP. In 2v2 the picked-piece rule applies: only your selected pieces + their front pawns are yours.'},
     P:{t:'PAWN',  b:'Defense piece. Moves 1 step forward, captures 1 step diagonally forward. In LPS the pawn is omnidirectional — it can move 1 square in ANY of the 4 cardinal directions and capture on any of the 4 diagonals.'},
     R:{t:'ROOK',  b:'Slides any number of squares horizontally or vertically.'},
     N:{t:'KNIGHT',b:'Moves in an L: 2 squares in one direction then 1 perpendicular. Jumps over other pieces.'},
@@ -4510,9 +4568,9 @@ const INFO_CONTENT = {
   ro: {
     conn:    {t:'CONEXIUNE',                b:'Puterea semnalului în timp real, ping (ms) și rata cadrelor (FPS). Verde = puternic, galben = ok, roșu = slab. Barele apar și în ecranul SETĂRI.'},
     lps:     {t:'ULTIMA PIESĂ ÎN PICIOARE', b:'6 (sau 4) jucători. Alegi un tip de piesă. Muți la rândul tău. Câștigă ultimul jucător cu piesă pe tablă. Un cerc verde otrăvit se strânge în timp — ieși din el!'},
-    classic: {t:'ȘAH CLASIC',                b:'Șah standard 8x8. Rocadă, en passant, promovare. Culoarea se alege aleatoriu la început. Câștigi prin șah-mat sau abandon. La 2v2 echipa alege 2 tipuri de piese; la 4v4 fiecare coleg joacă 1 tip. Regele și Regina sunt cuplate — alegând una, cealaltă vine automat.'},
-    qoc:     {t:'REGINE PE CULOARE',         b:'Stil dame/checkers. Piesele se mișcă diagonal o căsuță și sar peste inamici. Ajungând pe ultimul rând, pionul de dame se transformă în Nebun (diagonal pe orice distanță). Două roți ale norocului dau bonusuri aleatoare în fiecare rundă. La 2v2 controlezi jumătate din culoarea ta; la 4v4 doar un sfert.'},
-    gts:     {t:'SPARGE SEIFUL',             b:'Două seifuri — câte unul pe parte. Aterizează pe seiful adversarului ca să-i scazi HP-ul. Piesele nu părăsesc tabla, sunt respinse înapoi. La jumătate de HP, fiecare seif primește un scut galben. La 2v2/4v4 se aplică regula pieselor alese: doar piesele tale + pionii din față îți aparțin.'},
+    classic: {t:'ȘAH CLASIC',                b:'Șah standard 8x8. Rocadă, en passant, promovare. Culoarea se alege aleatoriu la început. Câștigi prin șah-mat sau abandon. La 2v2 echipa alege 2 tipuri de piese. Regele și Regina sunt cuplate — alegând una, cealaltă vine automat.'},
+    qoc:     {t:'REGINE PE CULOARE',         b:'Stil dame/checkers. Piesele se mișcă diagonal o căsuță și sar peste inamici. Ajungând pe ultimul rând, pionul de dame se transformă în Nebun (diagonal pe orice distanță). Două roți ale norocului dau bonusuri aleatoare în fiecare rundă. La 2v2 controlezi jumătate din culoarea ta.'},
+    gts:     {t:'SPARGE SEIFUL',             b:'Două seifuri — câte unul pe parte. Aterizează pe seiful adversarului ca să-i scazi HP-ul. Piesele nu părăsesc tabla, sunt respinse înapoi. La jumătate de HP, fiecare seif primește un scut galben. La 2v2 se aplică regula pieselor alese: doar piesele tale + pionii din față îți aparțin.'},
     P:{t:'PION',     b:'Piesă defensivă. Înaintează 1 pas, capturează 1 pas în diagonală în față. În LPS, pionul e omnidirecțional — se mișcă 1 căsuță în oricare din cele 4 direcții și capturează pe oricare din cele 4 diagonale.'},
     R:{t:'TURĂ',     b:'Alunecă pe orice număr de căsuțe orizontal sau vertical.'},
     N:{t:'CAL',      b:'Se mișcă în L: 2 căsuțe într-o direcție și 1 perpendicular. Sare peste alte piese.'},
@@ -4544,9 +4602,9 @@ const INFO_CONTENT = {
   ru: {
     conn:    {t:'СОЕДИНЕНИЕ',           b:'Сила сигнала, пинг (мс) и текущий FPS. Зелёный = сильный, жёлтый = ок, красный = слабый. Полоски также показаны в экране НАСТРОЙКИ.'},
     lps:     {t:'ПОСЛЕДНЯЯ ФИГУРА',     b:'6 (или 4) игрока. Выбираешь один тип фигуры. Ходишь по очереди. Побеждает последний игрок с фигурой на доске. Зелёное ядовитое кольцо сжимается со временем — уходи!'},
-    classic: {t:'КЛАССИЧЕСКИЕ ШАХМАТЫ', b:'Стандартные шахматы 8x8. Рокировка, взятие на проходе, превращение. Цвет случайный. Победа — мат или сдача. В 2v2 команда выбирает 2 типа фигур; в 4v4 каждый игрок играет 1 тип. Король и ферзь связаны — выбор одного включает второго.'},
-    qoc:     {t:'ФЕРЗИ ПО ЦВЕТУ',       b:'Стиль шашек/дамок. Фигуры ходят по диагонали на 1 клетку и бьют через врагов. Дошедшая до последнего ряда шашка становится слоном (диагонали на любую длину). В каждом раунде срабатывают два колеса фортуны. В 2v2 ты контролируешь половину своего цвета; в 4v4 — четверть.'},
-    gts:     {t:'ВСКРОЙ СЕЙФ',          b:'Два сейфа — по одному на сторону. Зайди на клетку сейфа врага, чтобы снять HP. Фигуры не уходят с доски, они отскакивают. На половине HP каждый сейф получает жёлтый щит. В 2v2/4v4 действует правило выбранных фигур: только твои фигуры + их пешки впереди.'},
+    classic: {t:'КЛАССИЧЕСКИЕ ШАХМАТЫ', b:'Стандартные шахматы 8x8. Рокировка, взятие на проходе, превращение. Цвет случайный. Победа — мат или сдача. В 2v2 команда выбирает 2 типа фигур. Король и ферзь связаны — выбор одного включает второго.'},
+    qoc:     {t:'ФЕРЗИ ПО ЦВЕТУ',       b:'Стиль шашек/дамок. Фигуры ходят по диагонали на 1 клетку и бьют через врагов. Дошедшая до последнего ряда шашка становится слоном (диагонали на любую длину). В каждом раунде срабатывают два колеса фортуны. В 2v2 ты контролируешь половину своего цвета.'},
+    gts:     {t:'ВСКРОЙ СЕЙФ',          b:'Два сейфа — по одному на сторону. Зайди на клетку сейфа врага, чтобы снять HP. Фигуры не уходят с доски, они отскакивают. На половине HP каждый сейф получает жёлтый щит. В 2v2 действует правило выбранных фигур: только твои фигуры + их пешки впереди.'},
     P:{t:'ПЕШКА',  b:'Защитная фигура. Идёт на 1 клетку вперёд, бьёт на 1 клетку по диагонали вперёд. В LPS пешка всенаправленная — ходит на 1 клетку в любом из 4 направлений и бьёт по любой из 4 диагоналей.'},
     R:{t:'ЛАДЬЯ',  b:'Скользит по горизонтали или вертикали на любое число клеток.'},
     N:{t:'КОНЬ',   b:'Движение буквой L: 2 клетки в одном направлении и 1 перпендикулярно. Перепрыгивает другие фигуры.'},
@@ -4937,7 +4995,7 @@ qocC.addEventListener('click', (e)=>{
   const ex = (e.clientX-rect.left)*sc, ey = (e.clientY-rect.top)*sc;
   const c = Math.floor(ex/QTL), r = Math.floor(ey/QTL);
   if(r<0||r>=8||c<0||c>=8) return;
-  // v0.06 — in 2v2/4v4 player owns only slot-0 pieces of their color
+  // v0.06 — in 2v2 the player owns only slot-0 pieces of their color
   const _qOwns = (p)=> window.qocPlayerOwns ? window.qocPlayerOwns(p) : (p && p.c===myCol);
   const mustCap = qocAnyCaptures(myCol);
   if(qocSel){
@@ -5291,7 +5349,7 @@ function qocApplyPerk(perk){
     'Bomb exploded': { ro:'Bomba a explodat', ru:'Бомба взорвалась' },
     'Walk accepted': { ro:'Mutare acceptată', ru:'Ход принят' },
     'Walk declined': { ro:'Mutare refuzată', ru:'Ход отклонён' },
-    'Walk only in 2v2/4v4': { ro:'Mutare doar în 2v2/4v4', ru:'Ход только в 2v2/4v4' },
+    'Walk only in 2v2': { ro:'Mutare doar în 2v2', ru:'Ход только в 2v2' },
     'Walk suggested': { ro:'Mutare sugerată', ru:'Ход предложен' },
     'Auth failed — please log in again': { ro:'Autentificare eșuată — te rugăm să te conectezi din nou', ru:'Авторизация не удалась — войдите снова' },
     'Left queue': { ro:'Ai părăsit coada', ru:'Вы покинули очередь' },
@@ -5638,11 +5696,14 @@ function qocApplyPerk(perk){
   }, 8000);
 
   // ── MODE SELECTOR ────────────────────────────────────────────────
+  // 4v4 was removed — only 1v1 and 2v2 are playable.
+  window.csMode = function(m){ return m === '4v4' ? '2v2' : m; };
   window.selectMode = function(m){
+    if(m !== '1v1' && m !== '2v2') return;
     window.currentMode = m;
     document.querySelectorAll('.modeOpt').forEach(b=>b.classList.toggle('on', b.dataset.mode===m));
   };
-  // v0.05 — Mode selector now shows for ALL events except LPS (LPS has no 1v1/2v2/4v4)
+  // v0.05 — Mode selector shows for ALL events except LPS (LPS has no 1v1/2v2 split)
   const _origSelectEv = window.selectEv;
   window.selectEv = function(ev, el){
     _origSelectEv && _origSelectEv(ev, el);
@@ -5726,8 +5787,14 @@ function qocApplyPerk(perk){
     topRow.innerHTML = '<div style="color:#a08060;font-size:10px;letter-spacing:1px;padding:8px;">Loading…</div>';
     list.innerHTML = '';
     try{
+      // Reuse the seed fetched during the startup splash when it matches this account.
+      const seedRec = window.csLbSeed && window.csLbSeed[type];
+      const seed = (seedRec && seedRec.me === (myCode||'') && (Date.now()-seedRec.t) < 60000) ? seedRec.j : null;
+      const lbReq = seed
+        ? Promise.resolve({ ok:true, json:()=>Promise.resolve(seed) })
+        : fetch('/api/leaderboard?limit=100&type='+type+(myCode?'&me='+encodeURIComponent(myCode):''));
       const [lbRes, onlineRes] = await Promise.all([
-        fetch('/api/leaderboard?limit=100&type='+type+(myCode?'&me='+encodeURIComponent(myCode):'')),
+        lbReq,
         myCode ? fetch('/api/account/friends?code='+myCode) : Promise.resolve(null)
       ]);
       if(!lbRes.ok){ topRow.innerHTML='<div style="color:#e74c3c;font-size:10px;padding:8px;">Failed to load</div>'; return; }
@@ -6857,7 +6924,7 @@ function qocApplyPerk(perk){
       return;
     }
     // ── Not in a valid team game ───────────────────────────────────────────
-    showToast('Suggest Walk is only available in 2v2/4v4 matches');
+    showToast('Suggest Walk is only available in 2v2 matches');
   };
 
   // ── SOCKET.IO CLIENT (v0.04) ───────────────────────────────────
@@ -6973,8 +7040,8 @@ function qocApplyPerk(perk){
         window._currentLobbyId = m.lobbyId;
         window.closeTeamLobby && window.closeTeamLobby();
         currentEvent = m.event || 'classic';
-        window.currentMode = m.mode || '2v2';
-        showToast('Starting '+m.event+' '+m.mode+'!');
+        window.currentMode = window.csMode(m.mode || '2v2');
+        showToast('Starting '+m.event+' '+window.currentMode+'!');
         setTimeout(()=>{ try{ startSelectedEvent(); }catch(e){} }, 400);
       });
       sock.on('team_lobby_error',(m)=>{
@@ -7061,7 +7128,7 @@ function qocApplyPerk(perk){
     }
   };
 
-  // Suggest Walk button — inject into Classic/GTS/QOC screens ONLY when mode is 2v2 or 4v4
+  // Suggest Walk button — inject into Classic/GTS/QOC screens ONLY in 2v2
   function _injectWalkBtn(screenId){
     const scr = document.getElementById(screenId);
     if(!scr) return;
@@ -7089,7 +7156,7 @@ function qocApplyPerk(perk){
     if(id==='piecesMenuScreen'){ try{ window.refreshPieceLocks && window.refreshPieceLocks(); }catch(e){} }
     // Walk button: only in team-mode game screens
     const teamScreens = ['classicScreen','gtsScreen'];
-    const isTeamMode = window.currentMode==='2v2'||window.currentMode==='4v4';
+    const isTeamMode = window.currentMode==='2v2';
     if(teamScreens.includes(id) && isTeamMode){
       setTimeout(()=>_injectWalkBtn(id), 150);
     } else if(id !== 'classicScreen' && id !== 'gtsScreen'){
@@ -7108,7 +7175,7 @@ function qocApplyPerk(perk){
   //  - i18n English/Romanian/Russian language switcher
   //  - Profile icon picker (20 emojis, 3 unlocked, rest progression-locked)
   //  - Piece-lock state (only Pawn unlocked at start) + skin lock
-  //  - Pre-game piece picker for 2v2 (2 pieces) and 4v4 (1 piece per team-mate)
+  //  - Pre-game piece picker for 2v2 (2 pieces)
   //  - Invitation popup (event + mode + accept/decline) and decline notification
   //  - In-match team chat (text + 8 quick emoji)
   //  - Fuzzy friend search by name (with offline fallback)
@@ -7134,6 +7201,7 @@ function qocApplyPerk(perk){
       'profile.name':'PLAYER NAME (MAX 10 CHARS)','profile.color':'NAME COLOR','profile.icon':'PROFILE ICON','profile.save':'SAVE',
       'settings.theme':'THEME','settings.dark':'DARK','settings.light':'LIGHT','settings.language':'LANGUAGE',
       'invite.invites':'invites you to play','invite.event':'EVENT','invite.mode':'MODE','invite.accept':'ACCEPT','invite.decline':'DECLINE','evGroup.classics':'CLASSICS','evGroup.fun':'FUN & ACTION',
+      'ev.badge.available':'AVAILABLE','ev.badge.new':'NEW!','ev.badge.selected':'SELECTED','ev.title':'EVENTS','ev.confirm':'✓ SELECT EVENT',
       'version.title':'UPDATE REQUIRED','version.body':'A newer version of Chess Star is available. Please refresh the page to continue playing.',
       'version.you':'You have','version.latest':'Latest','version.refresh':'REFRESH NOW',
       'prepick.title':'CHOOSE YOUR PIECES','prepick.sub':'Pick the pieces your team will use this match.',
@@ -7148,6 +7216,7 @@ function qocApplyPerk(perk){
       'profile.name':'NUMELE JUCĂTORULUI (MAX 10)','profile.color':'CULOARE NUME','profile.icon':'PICTOGRAMĂ PROFIL','profile.save':'SALVEAZĂ',
       'settings.theme':'TEMĂ','settings.dark':'ÎNTUNECAT','settings.light':'LUMINOS','settings.language':'LIMBĂ',
       'invite.invites':'te invită să joci','invite.event':'EVENIMENT','invite.mode':'MOD','invite.accept':'ACCEPTĂ','invite.decline':'REFUZĂ','evGroup.classics':'CLASICE','evGroup.fun':'DISTRACȚIE & ACȚIUNE',
+      'ev.badge.available':'DISPONIBIL','ev.badge.new':'NOU!','ev.badge.selected':'SELECTAT','ev.title':'EVENIMENTE','ev.confirm':'✓ ALEGE EVENIMENTUL',
       'version.title':'ACTUALIZARE NECESARĂ','version.body':'O versiune mai nouă de Chess Star este disponibilă. Reîncarcă pagina pentru a continua.',
       'version.you':'Ai','version.latest':'Cea mai nouă','version.refresh':'REÎNCARCĂ',
       'prepick.title':'ALEGE PIESELE','prepick.sub':'Alege piesele pe care le va folosi echipa ta.',
@@ -7162,6 +7231,7 @@ function qocApplyPerk(perk){
       'profile.name':'ИМЯ ИГРОКА (МАКС 10)','profile.color':'ЦВЕТ ИМЕНИ','profile.icon':'ИКОНКА ПРОФИЛЯ','profile.save':'СОХРАНИТЬ',
       'settings.theme':'ТЕМА','settings.dark':'ТЁМНАЯ','settings.light':'СВЕТЛАЯ','settings.language':'ЯЗЫК',
       'invite.invites':'приглашает тебя сыграть','invite.event':'СОБЫТИЕ','invite.mode':'РЕЖИМ','invite.accept':'ПРИНЯТЬ','invite.decline':'ОТКЛОНИТЬ','evGroup.classics':'КЛАССИКА','evGroup.fun':'РАЗВЛЕЧЕНИЯ И ЭКШЕН',
+      'ev.badge.available':'ДОСТУПНО','ev.badge.new':'НОВОЕ!','ev.badge.selected':'ВЫБРАНО','ev.title':'СОБЫТИЯ','ev.confirm':'✓ ВЫБРАТЬ СОБЫТИЕ',
       'version.title':'НУЖНО ОБНОВЛЕНИЕ','version.body':'Доступна новая версия Chess Star. Обнови страницу, чтобы продолжить.',
       'version.you':'У тебя','version.latest':'Последняя','version.refresh':'ОБНОВИТЬ',
       'prepick.title':'ВЫБЕРИ ФИГУРЫ','prepick.sub':'Выбери фигуры, которыми будет играть твоя команда.',
@@ -7193,10 +7263,16 @@ function qocApplyPerk(perk){
     try{ localStorage.setItem('chessstar_lang', lang); }catch(e){}
     applyI18n();
     if(window.renderEvLegend) window.renderEvLegend();
+    if(window.renderEventState) window.renderEventState();
     if(window.activeInfoKey) showInfoModal(window.activeInfoKey);
     showToast({en:'Language: English',ro:'Limba: Română',ru:'Язык: Русский'}[lang]);
   };
-  setTimeout(applyI18n, 50);
+  setTimeout(()=>{
+    applyI18n();
+    // Badges/event name are rendered before tr() exists, so refresh them once i18n is live.
+    if(window.renderEventState) window.renderEventState();
+    if(window.renderEvName) window.renderEvName();
+  }, 50);
 
   // ── PROFILE ICON PICKER ──
   // Piece icons in standard order: Pawn,Rook,Knight,Bishop,Queen,King — gated by piece unlock wins
@@ -7506,7 +7582,7 @@ function qocApplyPerk(perk){
       if(!ccRunning || ccGameOver) return;
       const aiColor = classicPlayerColor==='w' ? 'b' : 'w';
       if(ccTurn===aiColor){ ccAiPlay(); return; }
-      // v0.06 — if it's player's turn but they own no movable pieces (2v2/4v4), let teammate AI play
+      // v0.06 — if it's player's turn but they own no movable pieces (2v2), let teammate AI play
       if(window.ccPickedTypes && !ccPlayerHasMove()){
         setTimeout(ccTeammateAiPlay, 450);
       }
@@ -7926,23 +8002,23 @@ function qocApplyPerk(perk){
     try { eval('initQOC = window.initQOC'); } catch(e){}
   }
 
-  // ── PRE-GAME PIECE PICKER (2v2 = pick 2, 4v4 = pick 1 — your slot in the team) ──
+  // ── PRE-GAME PIECE PICKER (2v2 = pick 2 piece types) ──
   let prePickSel = [];
   let prePickAfter = null;
   window.openPrePick = function(mode, onConfirm){
     prePickSel = [];
     prePickAfter = onConfirm;
-    const need = mode==='2v2' ? 2 : (mode==='4v4' ? 1 : 1);
+    const need = mode==='2v2' ? 2 : 1;
     const sub = document.getElementById('prePickSub');
     // v0.06 — localized subtitles
     const lang = window.currentLang || 'en';
     const SUBS = {
-      en: { '2v2':'Pick the 2 pieces your team will use this match.', '4v4':'Pick the 1 piece YOUR slot will play (3 teammates pick separately).', def:'Pick the piece you want to play.' },
-      ro: { '2v2':'Alege cele 2 piese pe care echipa ta le va folosi în acest meci.', '4v4':'Alege 1 piesă pe care SLOT-UL TĂU o va juca (3 colegi aleg separat).', def:'Alege piesa pe care vrei s-o joci.' },
-      ru: { '2v2':'Выбери 2 фигуры, которые твоя команда будет использовать в этом матче.', '4v4':'Выбери 1 фигуру, которой будет играть ТВОЙ слот (3 союзника выбирают отдельно).', def:'Выбери фигуру, которой хочешь играть.' }
+      en: { '2v2':'Pick the 2 pieces your team will use this match.', def:'Pick the piece you want to play.' },
+      ro: { '2v2':'Alege cele 2 piese pe care echipa ta le va folosi în acest meci.', def:'Alege piesa pe care vrei s-o joci.' },
+      ru: { '2v2':'Выбери 2 фигуры, которые твоя команда будет использовать в этом матче.', def:'Выбери фигуру, которой хочешь играть.' }
     };
     const dict = SUBS[lang] || SUBS.en;
-    if(sub) sub.textContent = mode==='2v2' ? dict['2v2'] : (mode==='4v4' ? dict['4v4'] : dict.def);
+    if(sub) sub.textContent = mode==='2v2' ? dict['2v2'] : dict.def;
     const SELECTED = { en:' selected', ro:' selectate', ru:' выбрано' };
     document.getElementById('prePickCount').textContent = '0 / '+need+(SELECTED[lang]||SELECTED.en);
     // Refresh locks
@@ -7955,9 +8031,9 @@ function qocApplyPerk(perk){
       card.onclick = unlocked ? (()=>togglePrePick(pt)) : null;
     });
     document.getElementById('ppGo').disabled = true;
-    // v0.06 — hide Pawn card in 2v2/4v4 (pawns auto-assign in front of selected pieces)
+    // v0.06 — hide Pawn card in 2v2 (pawns auto-assign in front of selected pieces)
     const pawnCard = document.querySelector('#prePickGrid .ppCard[data-pc="P"]');
-    if(pawnCard) pawnCard.style.display = (mode==='2v2'||mode==='4v4') ? 'none' : '';
+    if(pawnCard) pawnCard.style.display = (mode==='2v2') ? 'none' : '';
     document.getElementById('prePickModal').classList.add('show');
   };
   window.togglePrePick = function(pt){
@@ -7987,7 +8063,7 @@ function qocApplyPerk(perk){
     if(cb) cb(prePickSel.slice());
     prePickSel = [];
   };
-  // Wrap startSelectedEvent — for 2v2 / 4v4 modes, show the picker first.
+  // Wrap startSelectedEvent — in 2v2 show the picker first.
   // v0.06 — also sets per-event ownership state (CC/GTS picked types + pawn files; QOC slot partition).
   const _origStart = window.startSelectedEvent;
   if(_origStart){
@@ -8028,9 +8104,9 @@ function qocApplyPerk(perk){
 
       if(currentEvent === 'qoc'){
         // QOC: no piece-type picker (all checker pieces are the same type) — auto-partition by column.
-        // 2v2 → 2 slots (player gets left half); 4v4 → 4 slots (player gets leftmost quarter).
+        // 2v2 → 2 slots (player gets the left half).
         window.qocSlotsActive = true;
-        window.qocSlotCount = (mode === '2v2') ? 2 : 4;
+        window.qocSlotCount = 2;
         const _evLblQ = {classic:'CLASSIC CHESS',gts:'GRIND THE SAFE',qoc:'QUEENS ON COLOR'};
         return window.showMatchmaking ? window.showMatchmaking(_evLblQ[currentEvent]||currentEvent, _origStart) : _origStart();
       }
@@ -8081,7 +8157,7 @@ function qocApplyPerk(perk){
     const inv = pendingInvite; pendingInvite = null;
     if(accept){
       currentEvent = inv.event || 'classic';
-      window.currentMode = inv.mode || '2v2';
+      window.currentMode = window.csMode(inv.mode || '2v2');
       if(inv.lobbyId){
         // Join the lobby room the inviter already created
         window._currentLobbyId = inv.lobbyId;
@@ -8196,7 +8272,7 @@ function qocApplyPerk(perk){
     if(window._currentLobbyId) window.netSend('team_lobby_set_event',{lobbyId:window._currentLobbyId, event:ev, mode:_tlState.mode});
   };
   window.tlSetMode = function(md){
-    if(!_tlState.isHost) return;
+    if(!_tlState.isHost || (md !== '1v1' && md !== '2v2')) return;
     _tlState.mode = md;
     _tlRender();
     if(window._currentLobbyId) window.netSend('team_lobby_set_event',{lobbyId:window._currentLobbyId, event:_tlState.event, mode:md});
@@ -8358,7 +8434,7 @@ function qocApplyPerk(perk){
     if(!overlay){ if(onReady) onReady(); return; }
     overlay.classList.add('show');
     const mode = window.currentMode || '1v1';
-    const needed = neededOverride || ({lps:6,'1v1':2,'2v2':4,'4v4':8}[mode]||2);
+    const needed = neededOverride || ({lps:6,'1v1':2,'2v2':4}[mode]||2);
     if(neededEl) neededEl.textContent = needed;
     // 5s when nobody else is searching this event, 10s when real players are around
     // (and the queues of every mode of the same event are merged).
@@ -8427,7 +8503,7 @@ function qocApplyPerk(perk){
     }
     function _autoMove(){
       try{
-        const _teamMode = window.currentMode==='2v2'||window.currentMode==='4v4';
+        const _teamMode = window.currentMode==='2v2';
         // Auto-move only applies in team modes (prevents random moves in 1v1)
         if(!_teamMode||currentEvent==='lps'){ _resetTimer(); return; }
         // The teammate bot never touches the player's pieces: when the player stalls,
@@ -8473,23 +8549,98 @@ function qocApplyPerk(perk){
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       if(castle) castle.style.opacity = '1';
     }));
-    // Animate progress arc: fill from 0% → 100% over ~1.8s, then auto-fade
-    const arcStart = Date.now();
-    const arcDur = 1800;
-    (function tickArc(){
-      const elapsed = Date.now() - arcStart;
-      const pct = Math.min(100, (elapsed / arcDur) * 100);
+    // Real loading: the arc tracks assets (item art, icons, event art, sfx),
+    // piece sprites and the leaderboard prefetch, so no screen opens half-empty.
+    const MIN_MS = 900;    // keep the splash readable even on a warm cache
+    const MAX_MS = 15000;  // never hold the game hostage to a slow asset
+    const startedAt = Date.now();
+    let pct = 0, finished = false;
+
+    function bump(p){
+      pct = Math.max(pct, Math.min(100, p));
       setArc(pct);
-      if(pct < 100){
-        requestAnimationFrame(tickArc);
-      } else {
-        setTimeout(()=>{
-          sp.style.transition='opacity .6s';
-          sp.style.opacity='0';
-          setTimeout(()=>{ sp.style.display='none'; }, 650);
-        }, 150);
-      }
-    })();
+    }
+
+    function assetUrls(){
+      const urls = new Set();
+      document.querySelectorAll('img[src]').forEach(im=>{
+        const src = im.getAttribute('src');
+        if(src && !/^(data:|blob:)/.test(src)) urls.add(src);
+      });
+      (window.csItemGroups || []).forEach(g=>(g.items||[]).forEach(it=>urls.add('/icons/items/'+it.id+'.webp')));
+      ['/sfx-click.mp3','/sfx-move.mp3','/sfx-start.mp3'].forEach(u=>urls.add(u));
+      return Array.from(urls);
+    }
+
+    function loadImage(url){
+      return new Promise(res=>{
+        const img = new Image();
+        const settle = ()=>{ (img.decode ? img.decode().catch(()=>{}) : Promise.resolve()).then(res, res); };
+        img.onload = settle;
+        img.onerror = ()=>res();
+        img.src = url;
+      });
+    }
+
+    function loadAudio(url){
+      return new Promise(res=>{
+        const a = new Audio();
+        let done = false;
+        const settle = ()=>{ if(!done){ done = true; res(); } };
+        a.preload = 'auto';
+        a.addEventListener('canplaythrough', settle, {once:true});
+        a.addEventListener('error', settle, {once:true});
+        setTimeout(settle, 4000);
+        a.src = url;
+        try{ a.load(); }catch(e){ settle(); }
+      });
+    }
+
+    // Seed the rank list so RANKS paints instantly; loadLeaderboard() reuses it.
+    function prefetchLeaderboard(){
+      let me = '';
+      try{ me = localStorage.getItem('chessstar_acct_code') || ''; }catch(e){}
+      window.csLbSeed = window.csLbSeed || {};
+      return Promise.all(['wins','streaks','trophies'].map(t=>
+        fetch('/api/leaderboard?limit=100&type='+t+(me?'&me='+encodeURIComponent(me):''), {cache:'no-store'})
+          .then(r=> r.ok ? r.json() : null)
+          .then(j=>{ if(j) window.csLbSeed[t] = { j:j, t:Date.now(), me:me }; })
+          .catch(()=>{})
+      ));
+    }
+
+    function finish(){
+      if(finished) return;
+      finished = true;
+      bump(100);
+      const wait = Math.max(0, MIN_MS - (Date.now() - startedAt));
+      setTimeout(()=>{
+        sp.style.transition = 'opacity .5s';
+        sp.style.opacity = '0';
+        setTimeout(()=>{ sp.style.display = 'none'; }, 550);
+      }, wait + 120);
+    }
+
+    function run(){
+      const urls = assetUrls();
+      const total = urls.length + 2;   // + piece sprites + leaderboard seed
+      let done = 0;
+      const step = ()=>{ done++; bump(Math.min(97, (done/total)*100)); if(done >= total) finish(); };
+
+      urls.forEach(url=>{
+        const job = /\.(mp3|wav|ogg)$/i.test(url) ? loadAudio(url) : loadImage(url);
+        job.then(step, step);
+      });
+      (window.csPieceReady || Promise.resolve()).then(step, step);
+      prefetchLeaderboard().then(step, step);
+
+      // Warm the inventory DOM now so item art is already decoded when it opens.
+      if(window.csRenderInventory){ try{ window.csRenderInventory(); }catch(e){} }
+    }
+
+    setTimeout(finish, MAX_MS);
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run, {once:true});
+    else run();
   })();
 
   // ── v0.06 FULL-SCREEN SCALE (9:16 for Median / phone) ─────────────
@@ -9697,7 +9848,6 @@ body.lightTheme .v08FrStat .v08FrVal { color:#1976d2; }
       <div id="teamLobbyModePicker">
         <button class="tlModeBtn" data-mode="1v1" onclick="tlSetMode('1v1')">1v1</button>
         <button class="tlModeBtn on" data-mode="2v2" onclick="tlSetMode('2v2')">2v2</button>
-        <button class="tlModeBtn" data-mode="4v4" onclick="tlSetMode('4v4')">4v4</button>
       </div>
     </div>
     <div id="teamLobbyStatus">Waiting for players…</div>
@@ -10582,6 +10732,7 @@ window.showComingSoon = function(feature) {
       sec.appendChild(head); sec.appendChild(grid); box.appendChild(sec);
     });
   }
+  window.csRenderInventory = renderInventory;
   window.openItemInventory = function(){ renderInventory(); goTo('itemsScreen'); };
 })();
 </script>
