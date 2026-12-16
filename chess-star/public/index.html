@@ -4933,8 +4933,8 @@ function qocBestCaptureChain(r,c,depth,budget){
   return best;
 }
 
-// Piece values for QOC: Queen (promoted) = 9, Checker = 1
-function qocPieceValue(t){ return t==='B' ? 9 : 1; }
+// Piece values for QOC: Queen (promoted) = 5, Checker = 1
+function qocPieceValue(t){ return t==='B' ? 5 : 1; }
 
 // Is square (r,c) attacked by an enemy piece of byColor?
 function qocIsSquareAttacked(r,c,byColor){
