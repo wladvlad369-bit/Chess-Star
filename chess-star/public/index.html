@@ -287,7 +287,7 @@ body.lightTheme #iconSelectBtn,body.lightTheme #nameSelectBtn{background:#1976d2
 #piecesUnlocked{width:100%;padding:8px 14px 0;font-size:10px;color:#4caf50;letter-spacing:1px;}
 /* FIX: 2 columns × 3 rows layout (was 3×2) */
 #piecesGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:12px 14px;width:100%;flex:1;align-content:start;}
-.pieceCard{border:2px solid #3e1a00;border-radius:10px;background:#140800;cursor:pointer;transition:border-color .15s,transform .12s,box-shadow .2s;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 6px 10px;gap:6px;min-height:120px;}
+.pieceCard{position:relative;border:2px solid #3e1a00;border-radius:10px;background:#140800;cursor:pointer;transition:border-color .15s,transform .12s,box-shadow .2s;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 6px 10px;gap:6px;min-height:120px;}
 .pieceCard:hover{border-color:#f1c40f;transform:translateY(-2px);}
 .pcCanvas{width:54px;height:76px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));}
 .pcName{font-size:11px;color:#fff;letter-spacing:2px;font-weight:bold;text-shadow:1px 1px 0 rgba(0,0,0,.65);}
@@ -494,7 +494,9 @@ body.lightTheme #iconSelectBtn,body.lightTheme #nameSelectBtn{background:#1976d2
 .sdSkinCard{flex:1;min-width:0;border:2px solid #3e1a00;border-radius:8px;background:#140800;cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:6px 2px 5px;gap:2px;transition:border-color .15s;}
 .sdSkinCard:hover{border-color:#f1c40f;}
 .sdSkinCard.on{border-color:#f1c40f;box-shadow:0 0 10px rgba(241,196,15,.35);}
-.sdSkinCard.lockedSkin,.skinCard.lockedSkin{opacity:.55;filter:grayscale(.65);cursor:not-allowed;}
+/* locked skins are dimmed, but the try chip stays readable */
+.sdSkinCard.lockedSkin,.skinCard.lockedSkin{cursor:not-allowed;}
+.sdSkinCard.lockedSkin>*:not(.pdSkinTry),.skinCard.lockedSkin>*:not(.pdSkinTry){opacity:.55;filter:grayscale(.65);}
 .sdSkinLock{font-size:7px;color:#c8a060;font-weight:bold;letter-spacing:.5px;line-height:1;}
 .sdSkinCardCanvas{width:54px;height:54px;}
 .sdSkinCardName{font-size:8px;color:#f1c40f;font-weight:bold;text-align:center;line-height:1.1;}
@@ -504,6 +506,74 @@ body.lightTheme #iconSelectBtn,body.lightTheme #nameSelectBtn{background:#1976d2
 /* dark backdrop when drawer is open (only over the piece view, not the header) */
 #skinBackdrop{position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;}
 #skinBackdrop.show{opacity:1;pointer-events:auto;}
+
+/* ══ v0.12 — PIECE PREVIEW: tinted body, icon FX, info tab, try sheet ══ */
+#pieceDetailScreen{background:#0a0500;}
+#pdTint{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.30;}
+#pdFx{position:absolute;inset:0;z-index:1;pointer-events:none;}
+#pdHeader{z-index:4;}
+#pdMain{z-index:2;}
+#pdBottom,#pdPowerSection{position:relative;z-index:2;}
+#pdInfoBtn,#pdTryBtn{position:absolute;top:8px;z-index:7;cursor:pointer;font-family:inherit;}
+#pdInfoBtn{left:10px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.8);color:#fff;font-size:16px;font-style:italic;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.55);}
+#pdInfoBtn:hover{background:rgba(0,0,0,.8);border-color:#f1c40f;color:#f1c40f;}
+#pdTryBtn{right:10px;max-width:132px;padding:7px 11px;border-radius:8px;background:linear-gradient(180deg,#3aa0ff,#1565c0);border:2px solid #9bd4ff;color:#fff;font-size:11px;font-weight:900;letter-spacing:1px;line-height:1.1;text-align:center;overflow-wrap:anywhere;text-shadow:0 1px 2px rgba(0,0,0,.65);box-shadow:0 3px 12px rgba(21,101,192,.6);}
+#pdTryBtn:hover{filter:brightness(1.15);}
+#pdTryBtn:active{transform:scale(.96);}
+
+/* shared modal shell for the two piece-detail tabs */
+.pdModal{position:absolute;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);backdrop-filter:blur(3px);padding:10px;}
+.pdModal.show{display:flex;}
+.pdModalCard{width:100%;max-width:324px;background:linear-gradient(180deg,#1a0a04,#0a0500);border:3px solid #5d4037;border-radius:14px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 12px 34px rgba(0,0,0,.85);}
+.pdModalTitle{font-size:12px;letter-spacing:2px;color:#f1c40f;font-weight:900;text-align:center;line-height:1.2;overflow-wrap:anywhere;max-width:100%;}
+#pdInfoCanvas{display:block;width:300px;height:300px;border-radius:8px;}
+#pdInfoLegend{width:100%;display:none;flex-direction:column;gap:6px;}
+#pdInfoLegend.show{display:flex;}
+.pdLeg{display:flex;align-items:flex-start;gap:7px;font-size:10px;line-height:1.25;color:#e8dcc8;letter-spacing:.3px;}
+.pdLegDot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;margin-top:3px;}
+.pdLegDot.orange{background:#ff9a1f;box-shadow:0 0 7px #ff9a1f;}
+.pdLegDot.green{background:#39d353;box-shadow:0 0 7px #39d353;}
+.pdLegTxt{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;}
+.pdModalBtn{width:100%;padding:10px;border-radius:8px;font-weight:900;letter-spacing:1.5px;font-size:10px;cursor:pointer;background:#26140d;color:#f1c40f;border:2px solid #5d4037;line-height:1.2;overflow-wrap:anywhere;}
+.pdModalBtn:hover{background:#3a1f0f;}
+
+/* try sheet options */
+.pdTryOpt{width:100%;padding:12px 8px;border-radius:10px;font-weight:900;letter-spacing:1px;font-size:12px;line-height:1.2;cursor:pointer;text-align:center;overflow-wrap:anywhere;}
+.pdTryOpt.train{background:linear-gradient(180deg,#2e7d32,#1b5e20);color:#fff;border:2px solid #66bb6a;}
+.pdTryOpt.train:hover{filter:brightness(1.12);}
+.pdTryOpt.lps{background:linear-gradient(180deg,#1565c0,#0d47a1);color:#fff;border:2px solid #64b5f6;}
+.pdTryOpt.lps:hover{filter:brightness(1.12);}
+.pdTryOpt.cancel{background:#26140d;color:#c8a060;border:2px solid #5d4037;}
+.pdTryOpt.cancel:hover{background:#3a1f0f;}
+
+/* "try" chip on skin cards */
+.pdSkinTry{width:100%;margin-top:2px;padding:3px 2px;border-radius:5px;background:linear-gradient(180deg,#3aa0ff,#1565c0);border:1px solid #9bd4ff;color:#fff;font-size:7px;font-weight:900;letter-spacing:.5px;line-height:1.1;cursor:pointer;text-align:center;overflow-wrap:anywhere;}
+.pdSkinTry:hover{filter:brightness(1.15);}
+
+/* lock badges use the issue artwork instead of the emoji */
+.lockBadge{display:flex;align-items:center;justify-content:center;gap:3px;}
+.lockBadge .lockIco{width:16px;height:16px;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));}
+.lockBadge.open{background:rgba(30,90,40,.85);border-color:#5fd07a;}
+.sdSkinLock .lockIco,.skinCardSub .lockIco{width:11px;height:11px;display:inline-block;vertical-align:-2px;}
+.sdSkinLock{display:flex;align-items:center;justify-content:center;gap:2px;}
+
+/* TRAINING TABLE */
+#trainScreen{background:radial-gradient(circle at 50% 35%,#2a1a10,#0a0500 72%);}
+#trainBar{width:100%;padding:10px 12px 2px;display:flex;align-items:center;justify-content:center;}
+#trainTitle{font-size:11px;letter-spacing:2px;color:#f1c40f;font-weight:900;text-align:center;line-height:1.25;overflow-wrap:anywhere;}
+#trainWrap{flex:1;width:100%;display:flex;align-items:center;justify-content:center;}
+#trainCanvas{display:block;width:322px;height:322px;border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.7);}
+#trainFoot{width:100%;padding:10px 0 20px;display:flex;flex-direction:column;align-items:center;gap:6px;}
+#trainExitBtn{background:#8b0000;color:#fff;border:2px solid #ff4444;padding:9px 28px;border-radius:8px;font-weight:900;cursor:pointer;font-size:11px;letter-spacing:2px;}
+#trainExitBtn:hover{background:#a50000;}
+#trainHint{font-size:9px;color:#a08060;letter-spacing:1px;text-align:center;padding:0 14px;line-height:1.3;}
+
+/* LPS SIMULATION (try → LPS match) */
+#lpsSimExitWrap{display:none;position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:22;}
+#lpsSimExitBtn{background:#26140d;color:#f1c40f;border:2px solid #f1c40f;padding:8px 26px;border-radius:8px;font-weight:900;cursor:pointer;font-size:11px;letter-spacing:2px;}
+#lpsSimExitBtn:hover{background:#3a1f0f;}
+#lpsSimEnd{position:absolute;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.75);backdrop-filter:blur(2px);}
+#lpsSimEnd.show{display:flex;}
 
 /* IN-GAME EVENT SPLASH OVERLAY (over the board, blocks input until done) */
 .evOverlay{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:60;pointer-events:auto;backdrop-filter:blur(2px);}
@@ -1297,17 +1367,19 @@ body.lightTheme .msReward{color:#a08060;}
   <div class="topBar"><button class="backBtn" onclick="goTo('menuScreen')">←</button><span class="topTitle">PIECES</span></div>
   <div id="piecesUnlocked"><span id="piecesUnlockedCount">1</span> / 6 Pieces Unlocked — <span style="color:#a08060;">unlock more by playing!</span></div>
   <div id="piecesGrid">
-    <div class="pieceCard p-P" onclick="tryOpenPiece('P')"><canvas class="pcCanvas" id="pc_P"></canvas><div class="pcName">PAWN</div></div>
-    <div class="pieceCard p-R locked" onclick="tryOpenPiece('R')"><canvas class="pcCanvas" id="pc_R"></canvas><div class="pcName">ROOK</div><div class="lockBadge">🔒 5W</div></div>
-    <div class="pieceCard p-N locked" onclick="tryOpenPiece('N')"><canvas class="pcCanvas" id="pc_N"></canvas><div class="pcName">KNIGHT</div><div class="lockBadge">🔒 10W</div></div>
-    <div class="pieceCard p-B locked" onclick="tryOpenPiece('B')"><canvas class="pcCanvas" id="pc_B"></canvas><div class="pcName">BISHOP</div><div class="lockBadge">🔒 15W</div></div>
-    <div class="pieceCard p-Q locked" onclick="tryOpenPiece('Q')"><canvas class="pcCanvas" id="pc_Q"></canvas><div class="pcName">QUEEN</div><div class="lockBadge">🔒 25W</div></div>
-    <div class="pieceCard p-K locked" onclick="tryOpenPiece('K')"><canvas class="pcCanvas" id="pc_K"></canvas><div class="pcName">KING</div><div class="lockBadge">🔒 50W</div></div>
+    <div class="pieceCard p-P" onclick="tryOpenPiece('P')"><canvas class="pcCanvas" id="pc_P"></canvas><div class="pcName">PAWN</div><div class="lockBadge open"><img class="lockIco" src="img/pd-lock-open.png" alt=""></div></div>
+    <div class="pieceCard p-R locked" onclick="tryOpenPiece('R')"><canvas class="pcCanvas" id="pc_R"></canvas><div class="pcName">ROOK</div><div class="lockBadge"><img class="lockIco" src="img/pd-lock-closed.png" alt=""></div></div>
+    <div class="pieceCard p-N locked" onclick="tryOpenPiece('N')"><canvas class="pcCanvas" id="pc_N"></canvas><div class="pcName">KNIGHT</div><div class="lockBadge"><img class="lockIco" src="img/pd-lock-closed.png" alt=""></div></div>
+    <div class="pieceCard p-B locked" onclick="tryOpenPiece('B')"><canvas class="pcCanvas" id="pc_B"></canvas><div class="pcName">BISHOP</div><div class="lockBadge"><img class="lockIco" src="img/pd-lock-closed.png" alt=""></div></div>
+    <div class="pieceCard p-Q locked" onclick="tryOpenPiece('Q')"><canvas class="pcCanvas" id="pc_Q"></canvas><div class="pcName">QUEEN</div><div class="lockBadge"><img class="lockIco" src="img/pd-lock-closed.png" alt=""></div></div>
+    <div class="pieceCard p-K locked" onclick="tryOpenPiece('K')"><canvas class="pcCanvas" id="pc_K"></canvas><div class="pcName">KING</div><div class="lockBadge"><img class="lockIco" src="img/pd-lock-closed.png" alt=""></div></div>
   </div>
 </div>
 
 <!-- PIECE DETAIL -->
 <div id="pieceDetailScreen" class="screen">
+  <div id="pdTint"></div>
+  <canvas id="pdFx"></canvas>
   <div id="pdHeader">
     <button class="backBtn" onclick="closePieceDetail()">←</button>
     <div id="pdHeaderTitle">
@@ -1316,6 +1388,8 @@ body.lightTheme .msReward{color:#a08060;}
     </div>
   </div>
   <div id="pdMain">
+    <button id="pdInfoBtn" onclick="openPdInfo()" title="Info">i</button>
+    <button id="pdTryBtn" onclick="openPdTry()">TRY</button>
     <canvas id="pdCanvas" width="300" height="300"></canvas>
     <div id="skinBackdrop" onclick="closeSkinDrawer()"></div>
   </div>
@@ -1339,6 +1413,38 @@ body.lightTheme .msReward{color:#a08060;}
         <div>SEE<br>MORE</div>
       </div>
     </div>
+  </div>
+
+  <!-- INFO TAB: how the piece moves and captures -->
+  <div id="pdInfoTab" class="pdModal">
+    <div class="pdModalCard">
+      <div id="pdInfoTitle" class="pdModalTitle">HOW IT MOVES</div>
+      <canvas id="pdInfoCanvas" width="300" height="300"></canvas>
+      <div id="pdInfoLegend">
+        <div class="pdLeg"><div class="pdLegDot orange"></div><div class="pdLegTxt" id="pdLegOrange">Original Movement for Pawn</div></div>
+        <div class="pdLeg"><div class="pdLegDot green"></div><div class="pdLegTxt" id="pdLegGreen">Pawn's General Movement</div></div>
+      </div>
+      <button class="pdModalBtn" id="pdInfoClose" onclick="closePdInfo()">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- TRY SHEET: training table / LPS match / cancel -->
+  <div id="pdTrySheet" class="pdModal">
+    <div class="pdModalCard">
+      <button class="pdTryOpt train" id="pdTryTraining" onclick="startPdTraining()">Training Table</button>
+      <button class="pdTryOpt lps" id="pdTryLps" onclick="startPdLpsMatch()">LPS match</button>
+      <button class="pdTryOpt cancel" id="pdTryCancel" onclick="closePdTry()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- TRAINING TABLE (try → training table) -->
+<div id="trainScreen" class="screen">
+  <div id="trainBar"><div id="trainTitle">TRAINING TABLE</div></div>
+  <div id="trainWrap"><canvas id="trainCanvas" width="322" height="322"></canvas></div>
+  <div id="trainFoot">
+    <div id="trainHint"></div>
+    <button id="trainExitBtn" onclick="trainExit()">EXIT</button>
   </div>
 </div>
 
@@ -1408,6 +1514,8 @@ body.lightTheme .msReward{color:#a08060;}
   <div id="lpsBar"><span>TURN: <span id="lpsTurnNum">1</span></span><span id="lpsShieldTxt" style="font-size:10px;color:#00e5ff;"></span></div>
   <canvas id="lpsCanvas" width="352" height="352"></canvas>
   <div id="lpsExitWrap"><button class="exitBtn" onclick="lpsGoMenu()">💀 YOU DIED — MENU</button></div>
+  <div id="lpsSimExitWrap"><button id="lpsSimExitBtn" onclick="lpsSimExit()">EXIT</button></div>
+  <div id="lpsSimEnd"><div class="endPanel"><h2 id="lpsSimEndMsg">SIMULATION OVER</h2><div class="endBtns"><button onclick="lpsSimExit()" id="lpsSimEndExit">EXIT</button></div></div></div>
   <div id="lpsEvOverlay" class="evOverlay hidden"><div class="evOverlayInner"><div class="evOverlayTitle"></div><div class="evOverlayCount"></div></div></div>
   <div id="lpsEndOverlay">
     <div class="endPanel">
@@ -1791,11 +1899,11 @@ body.lightTheme .msReward{color:#a08060;}
     <div id="prePickCount">0 / 2 selected</div>
     <div id="prePickGrid">
       <div class="ppCard" data-pc="P" onclick="togglePrePick('P')"><div class="ppIco">♟</div><div class="ppNm">PAWN</div></div>
-      <div class="ppCard locked" data-pc="R"><div class="ppIco">♜</div><div class="ppNm">ROOK</div><div class="lockBadge">🔒 5W</div></div>
-      <div class="ppCard locked" data-pc="N"><div class="ppIco">♞</div><div class="ppNm">KNIGHT</div><div class="lockBadge">🔒 10W</div></div>
-      <div class="ppCard locked" data-pc="B"><div class="ppIco">♝</div><div class="ppNm">BISHOP</div><div class="lockBadge">🔒 15W</div></div>
-      <div class="ppCard locked" data-pc="Q"><div class="ppIco">♛</div><div class="ppNm">QUEEN</div><div class="lockBadge">🔒 25W</div></div>
-      <div class="ppCard locked" data-pc="K"><div class="ppIco">♚</div><div class="ppNm">KING</div><div class="lockBadge">🔒 50W</div></div>
+      <div class="ppCard locked" data-pc="R"><div class="ppIco">♜</div><div class="ppNm">ROOK</div><div class="lockBadge"><img class="lockIco" src="img/pd-lock-closed.png" alt=""></div></div>
+      <div class="ppCard locked" data-pc="N"><div class="ppIco">♞</div><div class="ppNm">KNIGHT</div><div class="lockBadge"><img class="lockIco" src="img/pd-lock-closed.png" alt=""></div></div>
+      <div class="ppCard locked" data-pc="B"><div class="ppIco">♝</div><div class="ppNm">BISHOP</div><div class="lockBadge"><img class="lockIco" src="img/pd-lock-closed.png" alt=""></div></div>
+      <div class="ppCard locked" data-pc="Q"><div class="ppIco">♛</div><div class="ppNm">QUEEN</div><div class="lockBadge"><img class="lockIco" src="img/pd-lock-closed.png" alt=""></div></div>
+      <div class="ppCard locked" data-pc="K"><div class="ppIco">♚</div><div class="ppNm">KING</div><div class="lockBadge"><img class="lockIco" src="img/pd-lock-closed.png" alt=""></div></div>
     </div>
     <div id="prePickBtns">
       <button id="ppCancel" onclick="closePrePick()">✕ CANCEL</button>
@@ -2682,17 +2790,26 @@ function openPieceDetail(t){
   document.getElementById('pdTitleBig').textContent = PIECE_NAMES[t].toUpperCase();
   document.getElementById('pdTitleSub').textContent = cat.label;
   document.getElementById('pdHeader').style.background = cat.bg;
+  // Body tint: same category gradient as the strip, washed out so the header stays dominant
+  const tint = document.getElementById('pdTint');
+  if(tint) tint.style.background = cat.bg;
   // Reset color toggle UI
   document.querySelectorAll('#sdColorCol .sdColorDot').forEach(d=>{
     d.classList.toggle('on', d.dataset.c==='w');
   });
   // Reset drawer to closed
   closeSkinDrawer();
+  if(window.closePdInfo) window.closePdInfo();
+  if(window.closePdTry) window.closePdTry();
+  if(window.pdPreviewStart) window.pdPreviewStart(!!(window.isPieceUnlocked && window.isPieceUnlocked(t)));
   goTo('pieceDetailScreen');
 }
 
 function closePieceDetail(){
   closeSkinDrawer();
+  if(window.closePdInfo) window.closePdInfo();
+  if(window.closePdTry) window.closePdTry();
+  if(window.pdPreviewStop) window.pdPreviewStop();
   goTo('piecesMenuScreen');
 }
 
@@ -2752,7 +2869,7 @@ function renderSkinDrawer(){
     const lockedNotice=window.tr ? window.tr('skin.lockedNotice','This skin is locked for now') : 'This skin is locked for now';
     const card = document.createElement('div');
     card.className = 'sdSkinCard' + (pieceSkins[currentDetailPiece]===sk.id ? ' on' : '') + (unlocked ? '' : ' lockedSkin');
-    card.setAttribute('aria-disabled',String(!unlocked));
+    // the card stays interactive: it carries a "try" button even when the skin is locked
     card.title=unlocked ? sk.name : lockedNotice;
     const c = document.createElement('canvas');
     c.className = 'sdSkinCardCanvas'; c.width=54; c.height=54;
@@ -2763,10 +2880,11 @@ function renderSkinDrawer(){
     if(!unlocked){
       const lock=document.createElement('div');
       lock.className='sdSkinLock';
-      lock.textContent='🔒 '+lockedLabel;
+      lock.innerHTML='<img class="lockIco" src="img/pd-lock-closed.png" alt=""><span>'+lockedLabel+'</span>';
       lock.setAttribute('aria-label',lockedNotice);
       card.appendChild(lock);
     }
+    card.appendChild(makeSkinTryChip(currentDetailPiece, sk.id));
     card.onclick = ()=>{
       if(!unlocked){ showToast('🔒 '+lockedNotice); return; }
       pieceSkins[currentDetailPiece] = sk.id;
@@ -2826,16 +2944,18 @@ function renderSkins(){
     const div=document.createElement('div');
     div.className='skinCard'+(pieceSkins[currentDetailPiece]===sk.id?' activeSkin':'')+(unlocked?'':' lockedSkin');
     div.dataset.skinId=sk.id;
-    div.setAttribute('aria-disabled',String(!unlocked));
     div.title=unlocked ? sk.name : lockedNotice;
     const c=document.createElement('canvas'); c.className='skinCardCanvas'; c.width=64;c.height=64;
     const lbl=document.createElement('div'); lbl.className='skinCardName';
     // Keep the Main label distinct from the internal legacy skin ID.
     lbl.textContent=sk.name + ' ' + PIECE_NAMES[currentDetailPiece];
     const sub=document.createElement('div'); sub.className='skinCardSub';
-    sub.textContent=unlocked ? sk.catName.toUpperCase() : '🔒 '+lockedLabel;
+    sub.innerHTML = unlocked
+      ? sk.catName.toUpperCase()
+      : '<img class="lockIco" src="img/pd-lock-closed.png" alt=""> '+lockedLabel;
     div.appendChild(c); div.appendChild(lbl);
     div.appendChild(sub);
+    div.appendChild(makeSkinTryChip(currentDetailPiece, sk.id));
     div.onclick=()=>{
       if(!unlocked){ showToast('🔒 '+lockedNotice); return; }
       pieceSkins[currentDetailPiece]=sk.id;
@@ -2879,6 +2999,7 @@ function renderCatalog(){
       nm.className = 'catCardName';
       nm.textContent = sk.name + ' ' + PIECE_NAMES[pt];
       card.appendChild(c); card.appendChild(nm);
+      card.appendChild(makeSkinTryChip(pt, sk.id));
       grid.appendChild(card);
       const x = c.getContext('2d');
       x.save(); x.translate(27, 44);
@@ -3461,7 +3582,7 @@ function lpsNextTurn(){
     }
   }));
   const alive=lpsAlive();
-  document.getElementById('lpsExitWrap').style.display=(!alive.includes(0)&&alive.length>1)?'block':'none';
+  document.getElementById('lpsExitWrap').style.display=(!window._lpsSim&&!alive.includes(0)&&alive.length>1)?'block':'none';
   if(alive.length<=1){try{window._pushRepFrame&&window._pushRepFrame(window._snapLpsBoard());}catch(e){}lpsEnd(alive);return;}
   if(alive.length===2&&!lps1v1){lps1v1=true;lps1v1T=Date.now();}
   do{lpsTurn=(lpsTurn+1)%lpsNumPlayers;}while(!alive.includes(lpsTurn));
@@ -3587,6 +3708,13 @@ function lpsAiTurn(){
 
 function lpsEnd(alive){
   lpsRunning=false;
+  if(window._lpsSim){
+    // Try → LPS match is a pure simulation: no wins, no streaks, no replay.
+    document.getElementById('lpsSimExitWrap').style.display='none';
+    document.getElementById('lpsEndOverlay').classList.remove('show');
+    document.getElementById('lpsSimEnd').classList.add('show');
+    return;
+  }
   const won=alive.includes(0);
   const got2nd=!won&&!!window._lps2ndPlace;
   window._lps2ndPlace=false;
@@ -3620,7 +3748,7 @@ function lpsUpdate(){
   }));
   if(died && lpsRunning){
     const alive=lpsAlive();
-    document.getElementById('lpsExitWrap').style.display=(!alive.includes(0)&&alive.length>1)?'block':'none';
+    document.getElementById('lpsExitWrap').style.display=(!window._lpsSim&&!alive.includes(0)&&alive.length>1)?'block':'none';
     if(alive.length<=1){
       try{ window._pushRepFrame && window._pushRepFrame(window._snapLpsBoard()); }catch(e){}
       lpsEnd(alive);
@@ -3684,8 +3812,10 @@ function lpsDraw(){
   lpsBoard.forEach((row,y)=>row.forEach((p,x)=>{
     if(!p)return;
     // FIX (new batch): only the user's pieces use the chosen skin in LPS;
-    // all other players render with the default Classic skin so it's clear which is yours
-    const pal=getPal(p.isLight, p.player===0 ? pieceSkins[p.type] : 'classic');
+    // all other players render with the default Classic skin so it's clear which is yours.
+    // In a try simulation the piece keeps the skin that was tried (even a locked one).
+    const mySkin = (window._lpsSim && window._lpsSimSkin && p.player===0) ? window._lpsSimSkin : pieceSkins[p.type];
+    const pal=getPal(p.isLight, p.player===0 ? mySkin : 'classic');
     lpsX.save();
     lpsX.translate(p.px+LTL/2,p.py+LTL/2+LTL*0.32);
     lpsX.rotate(p.rot||0);
@@ -7335,7 +7465,7 @@ function qocApplyPerk(perk){
   //  - Version-required gate
   //  - Profile stats refresh on Profile screen open
   // ════════════════════════════════════════════════════════════════
-  const APP_VERSION = 'v0.11';
+  const APP_VERSION = 'v0.12';
   // Single source of truth: every visible version label follows APP_VERSION, so a
   // release only needs this constant (and the one in server.js) bumped.
   (function syncVersionLabels(){
@@ -7349,7 +7479,7 @@ function qocApplyPerk(perk){
   // ── i18n ──
   const I18N = {
     en: {
-      'menu.subtitle':'v0.11 — ONLINE — SELECT AN EVENT',
+      'menu.subtitle':'v0.12 — ONLINE — SELECT AN EVENT',
       'profile.title':'PROFILE','profile.wins':'WINS','profile.trophies':'TROPHIES','profile.pieces':'PIECES',
       'profile.name':'PLAYER NAME (MAX 10 CHARS)','profile.color':'NAME COLOR','profile.icon':'PROFILE ICON','profile.save':'SAVE',
       'settings.theme':'THEME','settings.dark':'DARK','settings.light':'LIGHT','settings.language':'LANGUAGE',
@@ -7361,10 +7491,16 @@ function qocApplyPerk(perk){
       'chat.title':'TEAM CHAT',
       'replays.title':'MATCHES REPLAY','replays.sub':'YOUR LAST 5 MATCHES','replays.open':'MATCHES REPLAY',
       'stats.captures':'Captures','stats.checks':'Checks given','stats.safeHits':'Safe hits','stats.queens':'Queens promoted',
-      'skin.locked':'LOCKED','skin.lockedNotice':'This skin is locked for now'
+      'skin.locked':'LOCKED','skin.lockedNotice':'This skin is locked for now',
+      'piece.unlocked':'Unlocked','piece.lockedNeeds':'Locked — needs',
+      'pd.try':'TRY','pd.infoTitle':'HOW IT MOVES','pd.close':'CLOSE',
+      'pd.pawnOriginal':'Original Movement for Pawn','pd.pawnGeneral':"Pawn's General Movement",
+      'pd.training':'Training Table','pd.lpsMatch':'LPS match','pd.cancel':'Cancel',
+      'pd.exit':'EXIT','pd.simOver':'SIMULATION OVER',
+      'pd.trainHint':'No turns · statues come back after 5 moves without a capture'
     },
     ro: {
-      'menu.subtitle':'v0.11 — ONLINE — ALEGE UN EVENIMENT',
+      'menu.subtitle':'v0.12 — ONLINE — ALEGE UN EVENIMENT',
       'profile.title':'PROFIL','profile.wins':'VICTORII','profile.trophies':'TROFEE','profile.pieces':'PIESE',
       'profile.name':'NUMELE JUCĂTORULUI (MAX 10)','profile.color':'CULOARE NUME','profile.icon':'PICTOGRAMĂ PROFIL','profile.save':'SALVEAZĂ',
       'settings.theme':'TEMĂ','settings.dark':'ÎNTUNECAT','settings.light':'LUMINOS','settings.language':'LIMBĂ',
@@ -7376,10 +7512,16 @@ function qocApplyPerk(perk){
       'chat.title':'CHAT ECHIPĂ',
       'replays.title':'RELUĂRI MECIURI','replays.sub':'ULTIMELE 5 MECIURI','replays.open':'RELUĂRI MECIURI',
       'stats.captures':'Capturi','stats.checks':'Șahuri date','stats.safeHits':'Lovituri seif','stats.queens':'Regine promovate',
-      'skin.locked':'BLOCAT','skin.lockedNotice':'Acest skin este blocat momentan'
+      'skin.locked':'BLOCAT','skin.lockedNotice':'Acest skin este blocat momentan',
+      'piece.unlocked':'Deblocat','piece.lockedNeeds':'Blocat — necesită',
+      'pd.try':'ÎNCEARCĂ','pd.infoTitle':'CUM SE MIȘCĂ','pd.close':'ÎNCHIDE',
+      'pd.pawnOriginal':'Mișcarea originală a pionului','pd.pawnGeneral':'Mișcarea generală a pionului',
+      'pd.training':'Masă de antrenament','pd.lpsMatch':'Meci LPS','pd.cancel':'Anulează',
+      'pd.exit':'IEȘIRE','pd.simOver':'SIMULARE ÎNCHEIATĂ',
+      'pd.trainHint':'Fără ture · statuile reapar după 5 mutări fără captură'
     },
     ru: {
-      'menu.subtitle':'v0.11 — ОНЛАЙН — ВЫБЕРИ СОБЫТИЕ',
+      'menu.subtitle':'v0.12 — ОНЛАЙН — ВЫБЕРИ СОБЫТИЕ',
       'profile.title':'ПРОФИЛЬ','profile.wins':'ПОБЕДЫ','profile.trophies':'ТРОФЕИ','profile.pieces':'ФИГУРЫ',
       'profile.name':'ИМЯ ИГРОКА (МАКС 10)','profile.color':'ЦВЕТ ИМЕНИ','profile.icon':'ИКОНКА ПРОФИЛЯ','profile.save':'СОХРАНИТЬ',
       'settings.theme':'ТЕМА','settings.dark':'ТЁМНАЯ','settings.light':'СВЕТЛАЯ','settings.language':'ЯЗЫК',
@@ -7391,7 +7533,13 @@ function qocApplyPerk(perk){
       'chat.title':'ЧАТ КОМАНДЫ',
       'replays.title':'ПОВТОРЫ МАТЧЕЙ','replays.sub':'ПОСЛЕДНИЕ 5 МАТЧЕЙ','replays.open':'ПОВТОРЫ МАТЧЕЙ',
       'stats.captures':'Захваты','stats.checks':'Шахи','stats.safeHits':'Удары по сейфу','stats.queens':'Превращений в ферзя',
-      'skin.locked':'ЗАБЛОКИРОВАНО','skin.lockedNotice':'Этот скин пока заблокирован'
+      'skin.locked':'ЗАБЛОКИРОВАНО','skin.lockedNotice':'Этот скин пока заблокирован',
+      'piece.unlocked':'Открыто','piece.lockedNeeds':'Закрыто — нужно',
+      'pd.try':'ПРОБА','pd.infoTitle':'КАК ХОДИТ','pd.close':'ЗАКРЫТЬ',
+      'pd.pawnOriginal':'Оригинальный ход пешки','pd.pawnGeneral':'Общий ход пешки',
+      'pd.training':'Тренировочный стол','pd.lpsMatch':'Матч LPS','pd.cancel':'Отмена',
+      'pd.exit':'ВЫХОД','pd.simOver':'СИМУЛЯЦИЯ ЗАВЕРШЕНА',
+      'pd.trainHint':'Без ходов · статуи возвращаются через 5 ходов без взятия'
     }
   };
   let currentLang = (function(){ try{ return localStorage.getItem('chessstar_lang') || 'en'; }catch(e){ return 'en'; } })();
@@ -7417,6 +7565,7 @@ function qocApplyPerk(perk){
     applyI18n();
     if(window.renderEvLegend) window.renderEvLegend();
     if(window.renderEventState) window.renderEventState();
+    if(window.refreshPdLabels) window.refreshPdLabels();
     if(window.activeInfoKey) showInfoModal(window.activeInfoKey);
     showToast({en:'Language: English',ro:'Limba: Română',ru:'Язык: Русский'}[lang]);
   };
@@ -7521,6 +7670,7 @@ function qocApplyPerk(perk){
   // ── PIECE LOCK STATE ──
   // Queen requires 100W and is chained with King (King must be unlocked first at 50W)
   const PIECE_UNLOCK_WINS = { P:0, R:5, N:10, B:15, K:50, Q:100 };
+  window.PIECE_UNLOCK_WINS = PIECE_UNLOCK_WINS;
   window.getUnlockedPieces = function(){
     const wins = window.totalWins || 0;
     return Object.keys(PIECE_UNLOCK_WINS).filter(k => wins >= PIECE_UNLOCK_WINS[k]);
@@ -7539,14 +7689,20 @@ function qocApplyPerk(perk){
       const unlocked = wins >= PIECE_UNLOCK_WINS[t];
       card.classList.toggle('unlocked', unlocked);
       if(unlocked) count++;
+      const badge = card.querySelector('.lockBadge');
+      if(badge){
+        badge.classList.toggle('open', unlocked);
+        badge.innerHTML = '<img class="lockIco" src="img/'+(unlocked?'pd-lock-open.png':'pd-lock-closed.png')+'" alt="">';
+      }
+      card.title = unlocked
+        ? (window.tr ? window.tr('piece.unlocked','Unlocked') : 'Unlocked')
+        : (window.tr ? window.tr('piece.lockedNeeds','Locked — needs') : 'Locked — needs')+' '+PIECE_UNLOCK_WINS[t]+'W';
     });
     const cnt = document.getElementById('piecesUnlockedCount'); if(cnt) cnt.textContent = count;
   };
   window.tryOpenPiece = function(t){
-    if(!window.isPieceUnlocked(t)){
-      showToast('🔒 Locked — needs '+PIECE_UNLOCK_WINS[t]+' wins (you have '+(window.totalWins||0)+')');
-      return;
-    }
+    // Locked pieces open their preview too: the player can study a piece (and try it)
+    // before unlocking it.
     if(typeof openPieceDetail === 'function') openPieceDetail(t);
   };
   setTimeout(()=>window.refreshPieceLocks(), 100);
@@ -8182,6 +8338,11 @@ function qocApplyPerk(perk){
       card.classList.toggle('locked', !unlocked);
       card.classList.remove('on');
       card.onclick = unlocked ? (()=>togglePrePick(pt)) : null;
+      const badge = card.querySelector('.lockBadge');
+      if(badge){
+        badge.classList.toggle('open', unlocked);
+        badge.innerHTML = '<img class="lockIco" src="img/'+(unlocked?'pd-lock-open.png':'pd-lock-closed.png')+'" alt="">';
+      }
     });
     document.getElementById('ppGo').disabled = true;
     // v0.06 — hide Pawn card in 2v2 (pawns auto-assign in front of selected pieces)
@@ -9419,19 +9580,22 @@ window.openLpsPick = function(onConfirm){
   const grid=$$('v08LpsPickGrid'); if(!grid) return;
   grid.innerHTML='';
   const PIECES=[
-    {t:'P',icon:'♟',name:'PAWN',wins:0},
-    {t:'R',icon:'♜',name:'ROOK',wins:5},
-    {t:'N',icon:'♞',name:'KNIGHT',wins:10},
-    {t:'B',icon:'♝',name:'BISHOP',wins:15},
-    {t:'Q',icon:'♛',name:'QUEEN',wins:25},
-    {t:'K',icon:'♚',name:'KING',wins:50},
+    {t:'P',icon:'♟',name:'PAWN'},
+    {t:'R',icon:'♜',name:'ROOK'},
+    {t:'N',icon:'♞',name:'KNIGHT'},
+    {t:'B',icon:'♝',name:'BISHOP'},
+    {t:'Q',icon:'♛',name:'QUEEN'},
+    {t:'K',icon:'♚',name:'KING'},
   ];
   const totalWins=window.totalWins||0;
   PIECES.forEach(p=>{
-    const owned=totalWins>=p.wins;
+    // same unlock table as the pieces menu, so a piece unlocked there is pickable here
+    const need=(window.PIECE_UNLOCK_WINS||{})[p.t]||0;
+    const owned=totalWins>=need;
     const card=document.createElement('div');
     card.className='ppCard'+(owned?'':' locked');
-    card.innerHTML='<div class="ppIco">'+p.icon+'</div><div class="ppNm">'+p.name+'</div>'+(owned?'':'<div style="font-size:8px;color:#e74c3c;margin-top:2px;">🔒 '+p.wins+'W</div>');
+    card.innerHTML='<div class="ppIco">'+p.icon+'</div><div class="ppNm">'+p.name+'</div>'
+      +'<div class="lockBadge'+(owned?' open':'')+'"><img class="lockIco" src="img/'+(owned?'pd-lock-open.png':'pd-lock-closed.png')+'" alt=""></div>';
     if(owned){
       card.onclick=()=>{
         grid.querySelectorAll('.ppCard').forEach(c=>c.classList.remove('on'));
@@ -9441,7 +9605,7 @@ window.openLpsPick = function(onConfirm){
     } else {
       // A locked card used to swallow the tap, so the previous pick (or nothing)
       // stayed selected and the match started with a different piece.
-      card.onclick=()=>{ if(window.showToast) window.showToast('🔒 '+p.name+' unlocks at '+p.wins+' wins'); };
+      card.onclick=()=>{ if(window.showToast) window.showToast((window.tr?window.tr('piece.lockedNeeds','Locked — needs'):'Locked — needs')+' '+need+'W'); };
     }
     grid.appendChild(card);
   });
@@ -10108,7 +10272,8 @@ window.showComingSoon = function(feature) {
     'profileScreen','settingsScreen','piecesMenuScreen','eventsScreen',
     'selectScreen','skinsScreen','catalogScreen','pieceDetailScreen',
     'replaysScreen','leaderboardScreen','friendsScreen',
-    'accountScreen','mailboxScreen','connectionScreen','detailsScreen','itemsScreen'
+    'accountScreen','mailboxScreen','connectionScreen','detailsScreen','itemsScreen',
+    'trainScreen'
   ]);
   const GAME_SCREENS = new Set(['lpsScreen','classicScreen','gtsScreen','qocScreen']);
 
@@ -10911,6 +11076,587 @@ window.showComingSoon = function(feature) {
   }
   window.csRenderInventory = renderInventory;
   window.openItemInventory = function(){ renderInventory(); goTo('itemsScreen'); };
+})();
+</script>
+<script>
+// ══════════════════════════════════════════════════════════════════
+// v0.12 — PIECE PREVIEW
+//   • detail-menu background FX (stars for unlocked pieces, locks for locked ones)
+//   • "i" tab: looping move / capture demo on a zoomed board
+//   • "try" tab: Training Table (7×7 + statues) and LPS match (bot simulation)
+// ══════════════════════════════════════════════════════════════════
+(function(){
+  'use strict';
+
+  const DIRS8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+  const CARD4=[[1,0],[-1,0],[0,1],[0,-1]];
+  const DIAG4=[[1,1],[1,-1],[-1,1],[-1,-1]];
+  const KNIGHT8=[[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]];
+  const PIECE_LABEL={P:'Pawn',N:'Knight',B:'Bishop',R:'Rook',Q:'Queen',K:'King'};
+  // a piece drawn at scale 1 spans ~42 units tall, centred 11.5 above its standing point
+  const PIECE_H=42, PIECE_CY=11.5;
+
+  const tr=(k,f)=> window.tr ? window.tr(k,f) : (f||k);
+  const label=t=> (typeof PIECE_NAMES!=='undefined' && PIECE_NAMES[t]) || PIECE_LABEL[t] || t;
+  const skinOf=t=> (typeof pieceSkins!=='undefined' && pieceSkins[t]) || 'classic';
+  const detailPiece=()=> (typeof currentDetailPiece!=='undefined') ? currentDetailPiece : 'P';
+
+  const ART={};
+  [['star','img/pd-star.png'],['lock','img/pd-lock-closed.png'],['open','img/pd-lock-open.png']]
+    .forEach(([k,src])=>{ const im=new Image(); im.onload=()=>{ART[k]=im;}; im.src=src; });
+
+  // ── labels ───────────────────────────────────────────────────────
+  function refreshLabels(){
+    const put=(id,txt)=>{ const el=document.getElementById(id); if(el) el.textContent=txt; };
+    put('pdTryBtn', tr('pd.try','TRY'));
+    put('pdInfoClose', tr('pd.close','CLOSE'));
+    put('pdTryTraining', tr('pd.training','Training Table'));
+    put('pdTryLps', tr('pd.lpsMatch','LPS match'));
+    put('pdTryCancel', tr('pd.cancel','Cancel'));
+    put('pdLegOrange', tr('pd.pawnOriginal','Original Movement for Pawn'));
+    put('pdLegGreen', tr('pd.pawnGeneral',"Pawn's General Movement"));
+    put('trainTitle', tr('pd.training','Training Table'));
+    put('trainExitBtn', tr('pd.exit','EXIT'));
+    put('trainHint', tr('pd.trainHint','No turns · statues come back after 5 moves without a capture'));
+    put('lpsSimExitBtn', tr('pd.exit','EXIT'));
+    put('lpsSimEndMsg', tr('pd.simOver','SIMULATION OVER'));
+    put('lpsSimEndExit', tr('pd.exit','EXIT'));
+    const ib=document.getElementById('pdInfoBtn');
+    if(ib) ib.title=tr('pd.infoTitle','HOW IT MOVES');
+    const it=document.getElementById('pdInfoTitle');
+    if(it) it.textContent=label(detailPiece()).toUpperCase()+' — '+tr('pd.infoTitle','HOW IT MOVES');
+    document.querySelectorAll('.pdSkinTry').forEach(el=>{ el.textContent=tr('pd.try','TRY'); });
+  }
+  window.refreshPdLabels=refreshLabels;
+
+  // ── background FX on the piece-detail screen ─────────────────────
+  let fxRaf=0, fxParts=[], fxMode='', fxLast=0, fxCtx=null;
+  const FXW=360, FXH=640;
+
+  function fxSpawn(){
+    if(fxMode==='star'){
+      // unlocked: stars stream from the top-right corner to the bottom-left one
+      fxParts.push({
+        x:FXW+20+Math.random()*70, y:-70+Math.random()*190,
+        vx:-(0.9+Math.random()*0.8), vy:0.9+Math.random()*0.8,
+        s:18+Math.random()*26, rot:Math.random()*Math.PI*2, rv:(Math.random()-0.5)*0.025,
+        a:0.22+Math.random()*0.42
+      });
+    } else {
+      // locked: locks stream upward from the bottom edge
+      fxParts.push({
+        x:Math.random()*FXW, y:FXH+40+Math.random()*70,
+        vx:(Math.random()-0.5)*0.4, vy:-(0.7+Math.random()*0.8),
+        s:18+Math.random()*20, rot:(Math.random()-0.5)*0.6, rv:(Math.random()-0.5)*0.02,
+        a:0.22+Math.random()*0.42
+      });
+    }
+  }
+
+  function fxTick(ts){
+    if(!fxMode||!fxCtx) return;
+    const dt=Math.min(48, ts-(fxLast||ts)); fxLast=ts;
+    const k=dt/16.7;
+    if(fxParts.length<26 && Math.random()<0.4) fxSpawn();
+    const x=fxCtx, img=ART[fxMode==='star'?'star':'lock'];
+    x.clearRect(0,0,FXW,FXH);
+    for(let i=fxParts.length-1;i>=0;i--){
+      const p=fxParts[i];
+      p.x+=p.vx*k; p.y+=p.vy*k; p.rot+=p.rv*k;
+      if(p.x<-100||p.x>FXW+100||p.y>FXH+120||p.y<-140){ fxParts.splice(i,1); continue; }
+      if(!img) continue;
+      x.save(); x.globalAlpha=p.a; x.translate(p.x,p.y); x.rotate(p.rot);
+      x.drawImage(img,-p.s/2,-p.s/2,p.s,p.s); x.restore();
+    }
+    fxRaf=requestAnimationFrame(fxTick);
+  }
+
+  window.pdPreviewStart=function(unlocked){
+    const cv=document.getElementById('pdFx'); if(!cv) return;
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    cv.width=FXW*dpr; cv.height=FXH*dpr; cv.style.width=FXW+'px'; cv.style.height=FXH+'px';
+    fxCtx=cv.getContext('2d'); fxCtx.setTransform(dpr,0,0,dpr,0,0);
+    fxMode=unlocked?'star':'lock'; fxParts=[]; fxLast=0;
+    for(let i=0;i<14;i++){ fxSpawn(); const p=fxParts[fxParts.length-1]; p.x=Math.random()*FXW; p.y=Math.random()*FXH; }
+    cancelAnimationFrame(fxRaf); fxRaf=requestAnimationFrame(fxTick);
+    refreshLabels();
+  };
+
+  window.pdPreviewStop=function(){
+    fxMode=''; fxParts=[]; cancelAnimationFrame(fxRaf); fxRaf=0;
+    const cv=document.getElementById('pdFx');
+    if(cv){ const x=cv.getContext('2d'); x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,cv.width,cv.height); }
+  };
+
+  // ── board drawing helpers ────────────────────────────────────────
+  function boardCell(x,cx,cy,cell){
+    const lt=(cx+cy)%2===0;
+    const g=x.createLinearGradient(cx*cell,cy*cell,(cx+1)*cell,(cy+1)*cell);
+    if(lt){ g.addColorStop(0,'#d4a96a'); g.addColorStop(1,'#c49050'); }
+    else  { g.addColorStop(0,'#8b5e2a'); g.addColorStop(1,'#7a4e20'); }
+    x.fillStyle=g; x.fillRect(cx*cell,cy*cell,cell,cell);
+  }
+
+  function drawPieceAt(x,type,fx,fy,pad,cell,pal,k){
+    const scale=(cell*(k||1.3))/PIECE_H;
+    const X=pad+fx*cell+cell/2;
+    const Y=pad+fy*cell+cell/2+PIECE_CY*scale;
+    x.save(); x.translate(X,Y); x.scale(scale,scale);
+    drawPieceShape(x,type,pal,true);
+    x.restore();
+  }
+
+  // ── INFO TAB ─────────────────────────────────────────────────────
+  let info=null, infoRaf=0;
+
+  function infoGeom(piece){
+    const N=(piece==='P'||piece==='K')?3:9;
+    const cell=N===3?84:33;
+    // pieces are drawn larger than a square (that is the zoom); keep neighbours apart
+    const k=N===3?1.0:1.12;
+    return {N, cell, pad:(300-N*cell)/2, c:(N-1)/2, k};
+  }
+
+  function demoMoves(piece,b){
+    const {N,c}=b;
+    const at=(x,y)=> x>=0&&y>=0&&x<N&&y<N;
+    const out={orig:[],gen:[],cap:[]};
+    if(piece==='P'){
+      if(at(c,c-1)) out.orig.push({x:c,y:c-1});
+      CARD4.forEach(([dx,dy])=>{ if(at(c+dx,c+dy)) out.gen.push({x:c+dx,y:c+dy}); });
+      DIAG4.forEach(([dx,dy])=>{ if(at(c+dx,c+dy)) out.cap.push({x:c+dx,y:c+dy}); });
+    } else if(piece==='N'){
+      KNIGHT8.forEach(([dx,dy])=>{ if(at(c+dx,c+dy)) out.gen.push({x:c+dx,y:c+dy}); });
+      out.cap=out.gen.slice();
+    } else if(piece==='K'){
+      DIRS8.forEach(([dx,dy])=>{ if(at(c+dx,c+dy)) out.gen.push({x:c+dx,y:c+dy}); });
+      out.cap=out.gen.slice();
+    } else {
+      const dirs=piece==='R'?CARD4:piece==='B'?DIAG4:DIRS8;
+      dirs.forEach(([dx,dy])=>{
+        for(let s=1;s<N;s++){
+          const x=c+dx*s, y=c+dy*s;
+          if(!at(x,y)) break;
+          out.gen.push({x,y});
+        }
+      });
+      out.cap=out.gen.slice();
+    }
+    return out;
+  }
+
+  // Sliding pieces capture in every direction: one target per direction, placed two
+  // squares out so the black pieces do not sit on top of the player's piece.
+  function captureTargets(piece,b){
+    const dirs=piece==='R'?CARD4:piece==='B'?DIAG4:DIRS8;
+    const out=[];
+    dirs.forEach(([dx,dy])=>{
+      for(let s=2;s>=1;s--){
+        const x=b.c+dx*s, y=b.c+dy*s;
+        if(x<0||y<0||x>=b.N||y>=b.N) continue;
+        out.push({x,y}); return;
+      }
+    });
+    return out;
+  }
+
+  function pickOne(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+  function buildInfoSteps(piece,b,mv,caps){
+    const steps=[];
+    const ARROWS=1150, MOVE=430, HOLD=2500, BACK=340;
+    if(piece==='P'&&mv.orig.length){
+      // classic pawn push, orange
+      steps.push({kind:'arrows', targets:mv.orig.slice(), color:'#ff9a1f', dur:ARROWS});
+      steps.push({kind:'move', to:mv.orig[0], dur:MOVE});
+      steps.push({kind:'hold', dur:HOLD});
+      steps.push({kind:'back', dur:BACK});
+    }
+    if(mv.gen.length){
+      // general (LPS) movement, green
+      steps.push({kind:'arrows', targets:mv.gen.slice(), color:'#39d353', dur:ARROWS});
+      steps.push({kind:'move', to:pickOne(mv.gen), dur:MOVE});
+      steps.push({kind:'hold', dur:HOLD});
+      steps.push({kind:'back', dur:BACK});
+    }
+    if(caps.length){
+      steps.push({kind:'arrows', targets:caps.slice(), color:'#ff4d4d', dur:ARROWS, enemies:caps.slice()});
+      steps.push({kind:'capture', to:pickOne(caps), dur:MOVE});
+      steps.push({kind:'hold', dur:HOLD});
+      steps.push({kind:'back', dur:BACK});
+    }
+    return steps;
+  }
+
+  function enterInfoStep(i,ts){
+    const st=info; if(!st) return;
+    const steps=st.steps;
+    if(!steps.length) return;
+    st.i=i%steps.length; st.t0=ts;
+    const step=steps[st.i];
+    if(step.kind==='arrows'){
+      st.arrows=step.targets.slice();
+      st.arrowColor=step.color;
+      st.arrowA=0;
+      st.enemies=(step.enemies||[]).slice();
+    } else if(step.kind==='move'||step.kind==='capture'||step.kind==='back'){
+      step.from={x:st.pos.x,y:st.pos.y};
+    }
+  }
+
+  function openInfoTab(){
+    const piece=detailPiece();
+    const b=infoGeom(piece);
+    const mv=demoMoves(piece,b);
+    const caps=(piece==='P'||piece==='N'||piece==='K')?mv.cap:captureTargets(piece,b);
+    const cv=document.getElementById('pdInfoCanvas');
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    cv.width=300*dpr; cv.height=300*dpr;
+    const x=cv.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0);
+    x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
+    info={
+      piece, b, ctx:x,
+      skin:skinOf(piece),
+      color:(typeof pdPreviewColor!=='undefined')?pdPreviewColor:'w',
+      pos:{x:b.c,y:b.c}, enemies:[], arrows:[], arrowColor:'#39d353', arrowA:0,
+      steps:buildInfoSteps(piece,b,mv,caps), i:0, t0:0
+    };
+    document.getElementById('pdInfoLegend').classList.toggle('show', piece==='P');
+    refreshLabels();
+    document.getElementById('pdInfoTab').classList.add('show');
+    enterInfoStep(0, performance.now());
+    cancelAnimationFrame(infoRaf);
+    const loop=(ts)=>{ if(!info) return; infoTick(ts); infoRaf=requestAnimationFrame(loop); };
+    infoRaf=requestAnimationFrame(loop);
+  }
+
+  window.openPdInfo=openInfoTab;
+  window.closePdInfo=function(){
+    document.getElementById('pdInfoTab').classList.remove('show');
+    cancelAnimationFrame(infoRaf); infoRaf=0; info=null;
+  };
+
+  function infoTick(ts){
+    const st=info; if(!st) return;
+    const step=st.steps[st.i];
+    if(!step){ enterInfoStep(0,ts); return; }
+    const el=ts-st.t0;
+    if(step.kind==='arrows'){
+      const t=Math.min(1,el/step.dur);
+      st.arrowA=t<0.1?(t/0.1):(t>0.78?Math.max(0,(1-t)/0.22):1);
+      if(el>=step.dur){ st.arrowA=0; st.arrows=[]; enterInfoStep(st.i+1,ts); }
+    } else if(step.kind==='move'||step.kind==='capture'||step.kind==='back'){
+      const t=Math.min(1,el/step.dur);
+      const e=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+      const to=step.kind==='back'?{x:st.b.c,y:st.b.c}:step.to;
+      const from=step.from||to;
+      st.pos={x:from.x+(to.x-from.x)*e, y:from.y+(to.y-from.y)*e};
+      if(el>=step.dur){
+        st.pos={x:to.x,y:to.y};
+        if(step.kind==='capture') st.enemies=st.enemies.filter(en=>!(en.x===to.x&&en.y===to.y));
+        enterInfoStep(st.i+1,ts);
+      }
+    } else if(step.kind==='hold'){
+      if(el>=step.dur) enterInfoStep(st.i+1,ts);
+    }
+    drawInfo();
+  }
+
+  function drawInfo(){
+    const st=info; if(!st) return;
+    const x=st.ctx, b=st.b;
+    x.clearRect(0,0,300,300);
+    for(let cy=0;cy<b.N;cy++)for(let cx=0;cx<b.N;cx++){
+      x.save(); x.translate(b.pad,b.pad); boardCell(x,cx,cy,b.cell); x.restore();
+    }
+    x.strokeStyle='rgba(0,0,0,.45)'; x.lineWidth=2;
+    x.strokeRect(b.pad,b.pad,b.N*b.cell,b.N*b.cell);
+    if(st.arrowA>0&&st.arrows.length) drawInfoArrows(st);
+    st.enemies.forEach(e=>drawPieceAt(x,st.piece,e.x,e.y,b.pad,b.cell,getPal(false,'classic'),b.k));
+    drawPieceAt(x,st.piece,st.pos.x,st.pos.y,b.pad,b.cell,getPal(st.color==='w',st.skin),b.k);
+  }
+
+  function drawInfoArrows(st){
+    const x=st.ctx, b=st.b, a=st.arrowA;
+    const ox=b.pad+st.pos.x*b.cell+b.cell/2;
+    const oy=b.pad+st.pos.y*b.cell+b.cell/2;
+    const sliding=(st.piece==='R'||st.piece==='B'||st.piece==='Q');
+    const heads=new Map();
+    st.arrows.forEach(t=>{
+      const key=sliding
+        ? Math.sign(t.x-st.pos.x)+','+Math.sign(t.y-st.pos.y)
+        : t.x+','+t.y;
+      const d=Math.abs(t.x-st.pos.x)+Math.abs(t.y-st.pos.y);
+      const cur=heads.get(key);
+      if(!cur||d>cur.d) heads.set(key,{t,d});
+    });
+    x.save();
+    x.fillStyle=st.arrowColor; x.strokeStyle=st.arrowColor;
+    x.lineCap='round'; x.lineWidth=2.4;
+    // a dot on every reachable square
+    x.globalAlpha=a*0.5;
+    st.arrows.forEach(t=>{
+      const cx=b.pad+t.x*b.cell+b.cell/2, cy=b.pad+t.y*b.cell+b.cell/2;
+      x.beginPath(); x.arc(cx,cy,Math.max(2,b.cell*0.085),0,Math.PI*2); x.fill();
+    });
+    // one arrow per direction, to the farthest square
+    x.globalAlpha=a;
+    heads.forEach(({t})=>{
+      const cx=b.pad+t.x*b.cell+b.cell/2, cy=b.pad+t.y*b.cell+b.cell/2;
+      const ang=Math.atan2(cy-oy,cx-ox);
+      const sx=ox+Math.cos(ang)*b.cell*0.46, sy=oy+Math.sin(ang)*b.cell*0.46;
+      const ex=cx-Math.cos(ang)*b.cell*0.36, ey=cy-Math.sin(ang)*b.cell*0.36;
+      if(Math.hypot(ex-sx,ey-sy)<6) return;
+      x.beginPath(); x.moveTo(sx,sy); x.lineTo(ex,ey); x.stroke();
+      const hs=Math.max(5,b.cell*0.18);
+      x.beginPath();
+      x.moveTo(ex,ey);
+      x.lineTo(ex-Math.cos(ang-0.44)*hs, ey-Math.sin(ang-0.44)*hs);
+      x.lineTo(ex-Math.cos(ang+0.44)*hs, ey-Math.sin(ang+0.44)*hs);
+      x.closePath(); x.fill();
+    });
+    x.restore();
+  }
+
+  // ── TRY SHEET ────────────────────────────────────────────────────
+  let tryCtx=null;
+
+  window.makeSkinTryChip=function(piece,skin){
+    const b=document.createElement('button');
+    b.type='button'; b.className='pdSkinTry'; b.textContent=tr('pd.try','TRY');
+    b.onclick=(e)=>{ e.stopPropagation(); e.preventDefault(); window.openPdTry(piece,skin); };
+    return b;
+  };
+
+  window.openPdTry=function(piece,skin){
+    const p=piece||detailPiece();
+    tryCtx={piece:p, skin:skin||skinOf(p)};
+    refreshLabels();
+    document.getElementById('pdTrySheet').classList.add('show');
+  };
+  window.closePdTry=function(){ document.getElementById('pdTrySheet').classList.remove('show'); };
+
+  function activeTryCtx(){
+    return tryCtx||{piece:detailPiece(), skin:skinOf(detailPiece())};
+  }
+
+  window.startPdTraining=function(){
+    const ctx=activeTryCtx();
+    window.closePdTry();
+    startTraining(ctx);
+  };
+  window.startPdLpsMatch=function(){
+    const ctx=activeTryCtx();
+    window.closePdTry();
+    window.startLpsSim(ctx.piece, ctx.skin);
+  };
+
+  // ── TRAINING TABLE (7×7, no turns, 8 statues) ────────────────────
+  let train=null, trainRaf=0;
+  const TRAIN_SIZE=322, TRAIN_N=7;
+  // a4 a6 c4 c6 e4 e6 g4 g6 — files a..g, ranks 1..7 counted from the bottom
+  const STATUE_SQUARES=[[0,3],[2,3],[4,3],[6,3],[0,1],[2,1],[4,1],[6,1]];
+  const RESPAWN_AFTER=5;
+
+  function startTraining(ctx){
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    train={
+      piece:ctx.piece, skin:ctx.skin||'classic', N:TRAIN_N, cell:TRAIN_SIZE/TRAIN_N,
+      dpr, player:{x:3,y:6}, sel:null, valid:[], missed:0, spark:null, statues:[]
+    };
+    STATUE_SQUARES.forEach(([x,y])=>train.statues.push({x,y,alive:true,pending:false}));
+    const cv=document.getElementById('trainCanvas');
+    cv.width=TRAIN_SIZE*dpr; cv.height=TRAIN_SIZE*dpr; cv.style.width=TRAIN_SIZE+'px'; cv.style.height=TRAIN_SIZE+'px';
+    const x=cv.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0);
+    x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
+    refreshLabels();
+    goTo('trainScreen');
+    trainDraw();
+  }
+
+  function trainTargets(){
+    const t=train; if(!t) return [];
+    const {piece,N,player,statues}=t;
+    const occ=(x,y)=>statues.some(s=>s.alive&&s.x===x&&s.y===y);
+    const inB=(x,y)=> x>=0&&y>=0&&x<N&&y<N;
+    const out=[];
+    const slide=(x,y)=>{
+      if(!inB(x,y)) return false;
+      if(occ(x,y)){ out.push({x,y,cap:true}); return false; }
+      out.push({x,y,cap:false}); return true;
+    };
+    if(piece==='P'){
+      // general pawn movement: 1 square on the 4 cardinals, capture on the diagonals
+      CARD4.forEach(([dx,dy])=>{
+        const x=player.x+dx, y=player.y+dy;
+        if(inB(x,y)&&!occ(x,y)) out.push({x,y,cap:false});
+      });
+      DIAG4.forEach(([dx,dy])=>{
+        const x=player.x+dx, y=player.y+dy;
+        if(inB(x,y)&&occ(x,y)) out.push({x,y,cap:true});
+      });
+    } else if(piece==='N'){
+      KNIGHT8.forEach(([dx,dy])=>slide(player.x+dx,player.y+dy));
+    } else if(piece==='K'){
+      DIRS8.forEach(([dx,dy])=>slide(player.x+dx,player.y+dy));
+    } else {
+      const dirs=piece==='R'?CARD4:piece==='B'?DIAG4:DIRS8;
+      dirs.forEach(([dx,dy])=>{ for(let s=1;s<N;s++){ if(!slide(player.x+dx*s,player.y+dy*s)) break; } });
+    }
+    return out;
+  }
+
+  function trainDraw(){
+    if(!train) return;
+    const t=train, N=t.N, cell=t.cell, dpr=t.dpr;
+    const cv=document.getElementById('trainCanvas'); if(!cv) return;
+    const x=cv.getContext('2d');
+    x.setTransform(dpr,0,0,dpr,0,0);
+    x.clearRect(0,0,TRAIN_SIZE,TRAIN_SIZE);
+    for(let cy=0;cy<N;cy++)for(let cx=0;cx<N;cx++) boardCell(x,cx,cy,cell);
+    x.strokeStyle='rgba(0,0,0,.45)'; x.lineWidth=2;
+    x.strokeRect(1,1,TRAIN_SIZE-2,TRAIN_SIZE-2);
+    // valid moves
+    t.valid.forEach(m=>{
+      const cx=m.x*cell+cell/2, cy=m.y*cell+cell/2;
+      if(m.cap){
+        x.fillStyle='rgba(220,50,50,.42)'; x.fillRect(m.x*cell,m.y*cell,cell,cell);
+        x.strokeStyle='#e74c3c'; x.lineWidth=2.5; x.strokeRect(m.x*cell+2,m.y*cell+2,cell-4,cell-4);
+      } else {
+        x.fillStyle='rgba(60,220,60,.6)'; x.beginPath(); x.arc(cx,cy,cell*0.16,0,Math.PI*2); x.fill();
+        x.strokeStyle='rgba(0,180,0,.85)'; x.lineWidth=1.4; x.beginPath(); x.arc(cx,cy,cell*0.16,0,Math.PI*2); x.stroke();
+      }
+    });
+    // statues: same piece type, always Main black
+    const blackPal=getPal(false,'classic');
+    t.statues.forEach(s=>{ if(s.alive) drawPieceAt(x,t.piece,s.x,s.y,0,cell,blackPal); });
+    // player piece in the tried skin
+    drawPieceAt(x,t.piece,t.player.x,t.player.y,0,cell,getPal(true,t.skin));
+    // capture spark
+    if(t.spark){
+      const p=(performance.now()-t.spark.t0)/420;
+      if(p<1){
+        const cx=t.spark.x*cell+cell/2, cy=t.spark.y*cell+cell/2;
+        x.save(); x.globalAlpha=1-p; x.strokeStyle='#ffd24d'; x.lineWidth=3;
+        x.beginPath(); x.arc(cx,cy,cell*(0.2+0.7*p),0,Math.PI*2); x.stroke(); x.restore();
+      } else {
+        t.spark=null;
+      }
+    }
+  }
+
+  function trainLoop(){
+    if(!train){ trainRaf=0; return; }
+    trainDraw();
+    if(train.spark) trainRaf=requestAnimationFrame(trainLoop);
+    else trainRaf=0;
+  }
+  function trainKick(){ if(!trainRaf) trainRaf=requestAnimationFrame(trainLoop); }
+
+  function respawnStatues(){
+    const t=train; if(!t) return;
+    const occupied=(x,y)=>t.statues.some(o=>o.alive&&o.x===x&&o.y===y);
+    t.statues.forEach(s=>{
+      if(s.alive) return;
+      if((t.player.x===s.x&&t.player.y===s.y)||occupied(s.x,s.y)){ s.pending=true; return; }
+      s.alive=true; s.pending=false;
+    });
+  }
+  function revivePending(){
+    const t=train; if(!t) return;
+    const occupied=(x,y)=>t.statues.some(o=>o.alive&&o.x===x&&o.y===y);
+    t.statues.forEach(s=>{
+      if(!s.pending||s.alive) return;
+      if((t.player.x===s.x&&t.player.y===s.y)||occupied(s.x,s.y)) return;
+      s.alive=true; s.pending=false;
+    });
+  }
+
+  function trainMove(x,y,cap){
+    const t=train; if(!t) return;
+    t.player.x=x; t.player.y=y;
+    if(cap){
+      const s=t.statues.find(o=>o.alive&&o.x===x&&o.y===y);
+      if(s){ s.alive=false; s.pending=false; }
+      t.missed=0;
+      t.spark={x,y,t0:performance.now()};
+      trainKick();
+    } else {
+      t.missed++;
+    }
+    if(t.missed>=RESPAWN_AFTER){ t.missed=0; respawnStatues(); }
+    revivePending();
+    t.sel=null; t.valid=[];
+    trainDraw();
+  }
+
+  function trainClick(e){
+    const t=train; if(!t) return;
+    const cv=document.getElementById('trainCanvas');
+    const r=cv.getBoundingClientRect();
+    const x=Math.floor((e.clientX-r.left)/r.width*t.N);
+    const y=Math.floor((e.clientY-r.top)/r.height*t.N);
+    if(x<0||y<0||x>=t.N||y>=t.N) return;
+    const mv=trainTargets().find(m=>m.x===x&&m.y===y);
+    if(mv){ trainMove(x,y,mv.cap); return; }
+    t.sel=(t.player.x===x&&t.player.y===y)?{x,y}:null;
+    t.valid=t.sel?trainTargets():[];
+    trainDraw();
+  }
+
+  window.trainExit=function(){
+    train=null;
+    cancelAnimationFrame(trainRaf); trainRaf=0;
+    if(typeof openPieceDetail==='function') openPieceDetail(detailPiece());
+    else goTo('piecesMenuScreen');
+  };
+
+  // ── LPS MATCH (simulation: bots only, nothing is recorded) ───────
+  window.startLpsSim=function(piece,skin){
+    window._lpsSim=true;
+    window._lpsSimSkin=skin||'classic';
+    try{ lpsChosenType=piece; }catch(err){}
+    document.getElementById('lpsSimEnd').classList.remove('show');
+    document.getElementById('lpsEndOverlay').classList.remove('show');
+    document.getElementById('lpsExitWrap').style.display='none';
+    initLPS(piece);
+    document.getElementById('lpsSimExitWrap').style.display='block';
+    refreshLabels();
+    // no countdown overlay here, so the AI needs its first kick by hand
+    if(lpsTurn!==0&&lpsRunning) setTimeout(()=>{ if(window._lpsSim&&lpsRunning) lpsAiTurn(); },600);
+  };
+
+  window.lpsSimExit=function(){
+    window._lpsSim=false;
+    window._lpsSimSkin=null;
+    try{ lpsRunning=false; }catch(err){}
+    document.getElementById('lpsSimExitWrap').style.display='none';
+    document.getElementById('lpsSimEnd').classList.remove('show');
+    document.getElementById('lpsEndOverlay').classList.remove('show');
+    document.getElementById('lpsExitWrap').style.display='none';
+    if(typeof openPieceDetail==='function') openPieceDetail(detailPiece());
+    else goTo('piecesMenuScreen');
+  };
+
+  // Leaving the LPS screen always ends a try simulation, so a real match can
+  // never inherit the "do not record" flag.
+  const _prevGoTo=window.goTo;
+  if(_prevGoTo){
+    window.goTo=function(id){
+      if(window._lpsSim && id!=='lpsScreen'){
+        window._lpsSim=false; window._lpsSimSkin=null;
+        try{ lpsRunning=false; }catch(err){}
+        const w=document.getElementById('lpsSimExitWrap'); if(w) w.style.display='none';
+        const e=document.getElementById('lpsSimEnd'); if(e) e.classList.remove('show');
+      }
+      return _prevGoTo.apply(this, arguments);
+    };
+  }
+
+  // ── boot ────────────────────────────────────────────────────────
+  const trainCanvas=document.getElementById('trainCanvas');
+  if(trainCanvas) trainCanvas.addEventListener('click', trainClick);
+  setTimeout(refreshLabels, 80);
 })();
 </script>
 </body>

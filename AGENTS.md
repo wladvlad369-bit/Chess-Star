@@ -24,6 +24,15 @@ cd chess-star && PORT=12000 node server.js     # http://localhost:12000
 - Badge and title strings are localized (`ev.*` keys in `I18N`). They are rendered at block-parse time when `window.tr` does not exist yet, so the startup `applyI18n()` timeout re-renders them.
 - Modes are 1v1 and 2v2 only. 4v4 was removed; `csMode()` maps any stray `'4v4'` to `'2v2'` at the socket/team-lobby entry points.
 
+## Piece preview (v0.12)
+
+- `#pieceDetailScreen` layers: `#pdTint` (category gradient at 30% opacity), `#pdFx` (360×640 canvas, stars for unlocked pieces flowing top-right→bottom-left, locks for locked pieces rising from the bottom), `#pdMain`, then `.pdModal` tabs.
+- `i` button → `#pdInfoTab`: `openPdInfo()`/`closePdInfo()` run a looping move/capture demo on a 3×3 (pawn/king) or 9×9 board. Orange = pawn's classic push, green = general movement, red = capture (one enemy per direction, two squares out for sliding pieces).
+- `TRY` button → `#pdTrySheet`: Training Table (`#trainScreen`, 7×7, 8 statues at a4/a6/c4/c6/e4/e6/g4/g6, statues return after 5 moves without a capture) or an LPS match simulation.
+- The LPS simulation sets `window._lpsSim` + `window._lpsSimSkin`: `lpsEnd()` shows `#lpsSimEnd` instead of the real result (no wins/streaks/replays), the `goTo` wrapper clears the flag when leaving `lpsScreen`.
+- All of it lives in the last `<script>` block of `index.html`; it calls into the main block's globals (`getPal`, `drawPieceShape`, `initLPS`, `lpsAiTurn`, `openPieceDetail`).
+- Lock badges are `<img class="lockIco" src="img/pd-lock-{open,closed}.png">` everywhere (pieces menu, prepick, skin drawer, skins, catalog, LPS picker). `PIECE_UNLOCK_WINS` is the single unlock table, also exported as `window.PIECE_UNLOCK_WINS`.
+
 ## Gotchas
 
 - Pushing needs a token with write scope; the sandbox `GITHUB_TOKEN` is read-only (403 on `git push`).
