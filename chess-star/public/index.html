@@ -546,7 +546,7 @@ body.lightTheme #iconSelectBtn,body.lightTheme #nameSelectBtn{background:#1976d2
 #loadMsg{font-size:10px;color:#a08060;letter-spacing:2px;}
 
 /* SPLASH */
-#splashScreen{justify-content:center;align-items:center;background:rgba(0,0,0,.93);z-index:40;}
+#splashScreen{justify-content:center;align-items:center;background:rgba(0,0,0,.93) url('/chess-star-bg.jpg') center/cover;z-index:40;}
 #splashTitle{font-size:26px;font-weight:900;color:#f1c40f;text-align:center;letter-spacing:3px;text-shadow:0 0 30px rgba(241,196,15,.8),3px 3px 0 #3e1a00;font-family:'Georgia',serif;opacity:0;}
 #splashSub{font-size:14px;color:#c8a060;letter-spacing:3px;margin-top:14px;opacity:0;font-weight:bold;min-height:20px;}
 
@@ -946,7 +946,7 @@ body.lightTheme .lbTab.on{background:#f1c40f;color:#3a2306;border-color:#c89c0a;
 #loadBottom{z-index:3;}
 
 /* v0.06 — Matchmaking overlay */
-#matchmakingOverlay{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.78),rgba(0,0,0,.78)),url('/loading-castle.jpg') center/cover;z-index:92;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;backdrop-filter:blur(4px);}
+#matchmakingOverlay{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.78),rgba(0,0,0,.78)),url('/chess-star-bg.jpg') center/cover;z-index:92;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;backdrop-filter:blur(4px);}
 #matchmakingOverlay.show{display:flex;}
 #mmTitle{font-size:22px;font-weight:900;color:#f1c40f;letter-spacing:5px;font-family:'Georgia',serif;text-shadow:0 0 24px rgba(241,196,15,.75),2px 2px 0 #3e1a00;}
 #mmSpinner{width:38px;height:38px;border:3px solid #3e2000;border-top-color:#f1c40f;border-radius:50%;animation:mmSpin .8s linear infinite;}
@@ -1361,7 +1361,7 @@ body.lightTheme .msReward{color:#a08060;}
 
 <!-- LOADING -->
 <div id="loadingScreen" class="screen">
-  <img id="loadCastleImg" src="/loading-castle.jpg" alt="" onerror="this.style.display='none'">
+  <img id="loadCastleImg" src="/chess-star-bg.jpg" alt="" onerror="this.src='/loading-castle.jpg';this.style.display='none'">
   <div id="loadCastleVignette"></div>
   <canvas id="load3dC" width="340" height="265"></canvas>
   <div id="loadBottom">
@@ -2021,7 +2021,7 @@ function startSelectedEvent() {
   else if(currentEvent==='classic')
     startLoading('Classic Chess',()=>showColorRand(()=>{ initClassic(); showEventOverlay('classicEvOverlay','CLASSIC CHESS'); }));
   else if(currentEvent==='gts')
-    startLoading('Grind The Safe',()=>{ initGTS(); showEventOverlay('gtsEvOverlay','GRIND THE SAFE'); });
+    startLoading('Grind The Safe',()=>showColorRand(()=>{ initGTS(); showEventOverlay('gtsEvOverlay','GRIND THE SAFE'); },'gts'));
   else if(currentEvent==='qoc')
     startLoading('Queens On Color',()=>{ initQOC(); showEventOverlay('qocEvOverlay','QUEENS ON COLOR'); });
 }
@@ -3015,7 +3015,8 @@ function showSplash(titleTxt,subTxt,onDone){
 // ═══════════════════════════════════════════
 // COLOR RANDOMIZER
 // ═══════════════════════════════════════════
-function showColorRand(onDone){
+function showColorRand(onDone,target){
+  target = target || 'classic';
   goTo('colorRandScreen');
   const pe=document.getElementById('crPiece');
   const re=document.getElementById('crResult');
@@ -3031,12 +3032,17 @@ function showColorRand(onDone){
     flips++;
     if(flips>=20){
       clearInterval(iv);
-      classicPlayerColor=Math.random()<.5?'w':'b';
+      const chosen = Math.random()<.5?'w':'b';
+      if(target==='gts'){ window.gtsPlayerColor = chosen; }
+      else { classicPlayerColor = chosen; }
+      const col = chosen==='w'?'#ffffff':'#aaaaaa';
+      const txt = chosen==='w'?'#f0e8cc':'#c0c0c0';
+      const lbl = chosen==='w'?'WHITE — YOU GO FIRST':'BLACK — YOU GO SECOND';
       pe.textContent='♟';
-      pe.style.color=classicPlayerColor==='w'?'#ffffff':'#aaaaaa';
-      pe.style.textShadow=classicPlayerColor==='w'?'0 0 22px rgba(255,255,255,.8)':'0 0 12px rgba(160,160,160,.5)';
-      re.style.cssText='font-size:17px;font-weight:bold;color:'+(classicPlayerColor==='w'?'#f0e8cc':'#c0c0c0')+';margin-top:12px;';
-      re.textContent=classicPlayerColor==='w'?'WHITE — YOU GO FIRST':'BLACK — YOU GO SECOND';
+      pe.style.color=col;
+      pe.style.textShadow=chosen==='w'?'0 0 22px rgba(255,255,255,.8)':'0 0 12px rgba(160,160,160,.5)';
+      re.style.cssText='font-size:17px;font-weight:bold;color:'+txt+';margin-top:12px;';
+      re.textContent=lbl;
       su.style.cssText='font-size:10px;color:#a08060;margin-top:8px;';
       su.textContent='Starting in 2 seconds...';
       setTimeout(onDone,2000);
@@ -4070,6 +4076,7 @@ gtsC.width=GSZ;gtsC.height=GSZ;
 let gtsBoard=[],gtsTurn='w',gtsSel=null,gtsRunning=false;
 let gtsValMoves=[],gtsParticles=[],gtsEnPassant=null;
 let gtsPromoting=false,gtsPromoR=-1,gtsPromoC=-1;
+let gtsFlip=false;                 // true when player is black (board drawn upside-down)
 // Per-color safe state
 let gtsHpW=4, gtsHpB=4;            // White & Black safe HP
 let gtsShieldW=0, gtsShieldB=0;    // Shield turns remaining (full cycle)
@@ -4106,21 +4113,29 @@ function initGTS(){
   gtsHpW=4;gtsHpB=4;gtsShieldW=0;gtsShieldB=0;
   gtsHalfTriggeredW=false;gtsHalfTriggeredB=false;
   gtsGameOver=false;
-  // v0.06 — reset per-match stats; default player to WHITE in single-player
-  window.gtsPlayerColor = window.gtsPlayerColor || 'w';
+  // v0.06 — reset per-match stats; load persisted player color, default WHITE
+  try{
+    const saved = localStorage.getItem('chessstar_gts_color');
+    if(saved==='w'||saved==='b') window.gtsPlayerColor = saved;
+    else window.gtsPlayerColor = window.gtsPlayerColor || 'w';
+  }catch(e){ window.gtsPlayerColor = window.gtsPlayerColor || 'w'; }
+  try{ localStorage.setItem('chessstar_gts_color', window.gtsPlayerColor); }catch(e){}
   window.gtsPlayerKills=0; window.gtsPlayerHits=0;
+  // Flip board vertically so black player's pieces sit at the bottom
+  gtsFlip = (window.gtsPlayerColor === 'b');
   gtsUpdateHpBar();
   document.getElementById('gtsEndOverlay').classList.remove('show');
   document.getElementById('gtsInfo').textContent='GRIND THE SAFE — WHITE TURN';
   document.getElementById('gtsMsg').textContent='Crack the enemy safe!';
-  // FIX 11: Team labels for GTS (white at bottom = player, black at top = opponent)
+  // FIX 11: Team labels for GTS — reflect the player's actual color
   const topEl = document.getElementById('gtsTopTeam');
   const botEl = document.getElementById('gtsBotTeam');
   const _gtsIcon = window.profileIcon || '🎭';
-  topEl.textContent = 'BLACK TEAM — 🤖 AI';
-  topEl.style.color = '#bbb';
-  botEl.textContent = 'WHITE TEAM — ' + _gtsIcon + ' ' + profile.name;
-  botEl.style.color = profile.color;
+  const _playerIsBlack = (window.gtsPlayerColor === 'b');
+  topEl.textContent = _playerIsBlack ? 'WHITE TEAM — 🤖 AI' : 'BLACK TEAM — 🤖 AI';
+  topEl.style.color = _playerIsBlack ? '#f1c40f' : '#bbb';
+  botEl.textContent = _playerIsBlack ? 'BLACK TEAM — ' + _gtsIcon + ' ' + profile.name : 'WHITE TEAM — ' + _gtsIcon + ' ' + profile.name;
+  botEl.style.color = _playerIsBlack ? '#f1c40f' : profile.color;
   goTo('gtsScreen');
   gtsRunning=true;
   requestAnimationFrame(gtsLoop);
@@ -4329,6 +4344,8 @@ function gtsUpdate(){
 function gtsDraw(){
   gtsX.clearRect(0,0,GSZ,GSZ);
   const ICONS={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'};
+  // When the player is black, flip the board vertically so black pieces sit at the bottom.
+  if(gtsFlip){ gtsX.save(); gtsX.translate(0, GSZ); gtsX.scale(1, -1); }
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
     gtsX.fillStyle=(r+c)%2===0?'#f0d9b5':'#b58863';
     gtsX.fillRect(c*GTL,r*GTL,GTL,GTL);
@@ -4395,7 +4412,8 @@ function gtsDraw(){
     }
     gtsX.restore();
   }
-  // Promotion overlay
+  if(gtsFlip){ gtsX.restore(); }
+  // Promotion overlay (drawn in screen space, not board space)
   if(gtsPromoting){
     gtsX.fillStyle='rgba(0,0,0,.78)';gtsX.fillRect(0,0,GSZ,GSZ);
     gtsX.fillStyle='#f1c40f';gtsX.font='bold 13px Verdana';gtsX.textAlign='center';gtsX.fillText('CHOOSE PIECE',GSZ/2,55);
@@ -4423,7 +4441,10 @@ gtsC.addEventListener('click',e=>{
   const rect=gtsC.getBoundingClientRect();
   const sc=GSZ/rect.width;
   const ex=(e.clientX-rect.left)*sc,ey=(e.clientY-rect.top)*sc;
-  const c=Math.floor(ex/GTL),r=Math.floor(ey/GTL);
+  // When board is flipped (black player), map display row to internal row: 7 - r
+  let rd = Math.floor(ey/GTL), cd = Math.floor(ex/GTL);
+  if(gtsFlip) rd = 7 - rd;
+  const c = cd, r = rd;
   if(!ccIn(r,c))return;
   if(gtsPromoting){
     const promo=['Q','R','B','N'];
@@ -4912,37 +4933,104 @@ function qocBestCaptureChain(r,c,depth,budget){
   return best;
 }
 
+// Piece values for QOC: Queen (promoted) = 9, Checker = 1
+function qocPieceValue(t){ return t==='B' ? 9 : 1; }
+
+// Is square (r,c) attacked by an enemy piece of byColor?
+function qocIsSquareAttacked(r,c,byColor){
+  for(let rr=0;rr<8;rr++) for(let cc=0;cc<8;cc++){
+    const p=qocBoard[rr][cc];
+    if(!p||p.c!==byColor) continue;
+    const mv=qocGetMoves(rr,cc);
+    if(mv.some(m=>m.r===r&&m.c===c)) return true; // can move/capture there
+  }
+  return false;
+}
+
 function qocScoreMove(record,color,level){
   const {fr,fc,m}=record,piece=qocBoard[fr][fc];
   if(!piece) return -Infinity;
   let score=0;
   const enemy=color==='w'?'b':'w';
   const captured=m.cap?qocBoard[m.cap.r][m.cap.c]:null;
-  if(captured) score+=(captured.t==='B'?3.2:1)*7;
-  if(m.atk) score+=7;
+  const myVal=qocPieceValue(piece.t);
+
+  // Capture value: scaled by victim value, bonus for cheap piece capturing expensive one
+  if(captured){
+    const capVal=qocPieceValue(captured.t);
+    score += capVal * 14;
+    score += Math.max(0, capVal - myVal) * 4;
+  }
+  if(m.atk) score += 6;
+
+  // Promotion is very valuable
   const promotes=piece.t==='C'&&((piece.c==='w'&&m.r===0)||(piece.c==='b'&&m.r===7));
-  if(promotes) score+=24;
-  score+=(3.5-Math.abs(m.r-3.5))*0.25;
-  score+=Math.random()*(level>=8?0.08:level>=5?0.3:1.1);
+  if(promotes) score += 35;
+
+  // Center control (both axes)
+  score += (3.5-Math.abs(m.r-3.5)) * 0.3;
+  score += (3.5-Math.abs(m.c-3.5)) * 0.3;
 
   const original=qocBoard;
   try{
     qocBoard=original.map(row=>row.map(p=>p?{...p}:null));
     const moving=qocBoard[fr][fc];
-    qocBoard[fr][fc]=null;qocBoard[m.r][m.c]=moving;
+    qocBoard[fr][fc]=null;
+    qocBoard[m.r][m.c]=moving;
     if(m.cap) qocBoard[m.cap.r][m.cap.c]=null;
     if(moving.t==='C'&&((moving.c==='w'&&m.r===0)||(moving.c==='b'&&m.r===7))) moving.t='B';
-    if(m.atk) score+=qocBestCaptureChain(m.r,m.c,level>=8?5:level>=5?4:3,{remaining:140})*8;
-    let threats=0;
-    for(let r=0;r<8;r++) for(let c=0;c<8;c++){
-      const opponent=qocBoard[r][c];
-      if(!opponent||opponent.c!==enemy) continue;
-      if(qocGetMoves(r,c).some(reply=>reply.atk&&reply.cap&&reply.cap.r===m.r&&reply.cap.c===m.c)) threats++;
+
+    // Capture chain: how many more captures can we make after this one?
+    if(m.atk){
+      const chain=qocBestCaptureChain(m.r,m.c,level>=8?5:level>=5?4:3,{remaining:140});
+      score += chain * 10;
     }
-    if(threats) score-=threats*(moving.t==='B'?3.2:1)*(level>=7?6:4);
+
+    // ── RECAPTURE AWARENESS ──
+    // If we captured, can the enemy recapture our piece? Is the trade worth it?
+    if(m.atk){
+      let recapPossible=false, recapVal=0;
+      for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+        const opp=qocBoard[r][c];
+        if(!opp||opp.c!==enemy) continue;
+        const replies=qocGetMoves(r,c);
+        if(replies.some(re=>re.atk&&re.cap&&re.cap.r===m.r&&re.cap.c===m.c)){
+          recapPossible=true;
+          recapVal=Math.max(recapVal,qocPieceValue(opp.t));
+        }
+      }
+      if(recapPossible){
+        const net = recapVal - myVal; // positive = we lose more than we gain
+        if(net > 0) score -= (recapVal + myVal) * 6; // bad trade: penalize heavily
+        else score += Math.abs(net) * 3; // good or even trade: small bonus
+      }
+    }
+
+    // ── PIECE SAFETY ──
+    // For non-capture moves: is the moving piece now under attack? Don't leave pieces en prise.
+    if(!m.atk && qocIsSquareAttacked(m.r,m.c,enemy)){
+      score -= myVal * 9;
+      if(piece.t==='B') score -= 25; // extra painful to lose a queen
+    }
+
+    // ── QUEEN PROTECTION ──
+    // If our queen is under attack and we didn't move it / capture the attacker, penalize.
+    if(!m.atk && piece.t!=='B'){
+      for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+        const q=qocBoard[r][c];
+        if(q&&q.c===color&&q.t==='B' && qocIsSquareAttacked(r,c,enemy)){
+          score -= 18;
+        }
+      }
+    }
+
   } finally{
     qocBoard=original;
   }
+
+  // Controlled randomness: higher level = less noise
+  const noise = level>=8?0.04:(level>=5?0.12:0.35);
+  score += Math.random()*noise;
   return score;
 }
 
@@ -4970,7 +5058,8 @@ function qocAiTurn(){
   }
   const level=(window.aiLevel&&window.aiLevel('enemy'))||5;
   const scored=moves.map(record=>({record,score:qocScoreMove(record,aiCol,level)})).sort((a,b)=>b.score-a.score);
-  const k=level>=8?1:(level>=5?2:4);
+  // Much less randomness: always pick the best move at high levels, small top-k at low levels
+  const k=level>=7?1:(level>=4?2:3);
   const pick=scored[Math.floor(Math.random()*Math.min(k,scored.length))].record;
   const thinkMs=botThinkingTime(level,moves.length,'qoc');
   const msg=document.getElementById('qocMsg');
@@ -5020,10 +5109,12 @@ qocC.addEventListener('click', (e)=>{
 });
 
 function qocUpdate(){
+  // Slide factor: 0.42 ≈ 15% slower than 0.5, so the slide effect is clearly visible.
+  const SLIDE = 0.42;
   for(let r=0;r<8;r++) for(let c=0;c<8;c++){
     const p = qocBoard[r][c]; if(!p) continue;
-    p.px += (c*QTL - p.px) * 0.5;
-    p.py += (r*QTL - p.py) * 0.5;
+    p.px += (c*QTL - p.px) * SLIDE;
+    p.py += (r*QTL - p.py) * SLIDE;
   }
 }
 function qocDraw(){
