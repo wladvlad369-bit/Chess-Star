@@ -2928,7 +2928,7 @@ function drawLoad3D(ctx,angle){
   ctx.restore();
 }
 
-function startLoading(evName,onDone){
+function startLoading(evName,onDone,extraAssets){
   // The match belongs to the account that started it, even if the user switches mid-game.
   window._matchCode = (typeof myCode !== 'undefined') ? myCode : null;
   goTo('loadingScreen');
@@ -2947,32 +2947,94 @@ function startLoading(evName,onDone){
   if(loadRAF)cancelAnimationFrame(loadRAF);
   let angle=0,dotN=0;
   const dotI=setInterval(()=>{dotN=(dotN+1)%3;},420);
-  const steps=[0,8,17,26,36,47,58,68,77,86,93,98,100];
-  let si=0;
   function loopLoad(){
     angle+=0.02;drawLoad3D(lx,angle);
-    const v=steps[Math.min(si,steps.length-1)];
-    pct.textContent=v<100?v+'%'+'.'.repeat(dotN+1):'100%';
     loadRAF=requestAnimationFrame(loopLoad);
   }
   loopLoad();
-  function nextStep(){
-    si++;
-    if(si>=steps.length){
-      clearInterval(dotI);cancelAnimationFrame(loadRAF);
-      fill.style.transition='width .25s linear';fill.style.width='100%';
-      pawnEl.style.transition='left .25s linear';pawnEl.style.left='100%';
-      pct.textContent='100%';
-      // FIX 2: No countdown here — go straight to splash, which now does the countdown
-      setTimeout(onDone, 280);
-      return;
-    }
-    const v=steps[si];
-    fill.style.transition='width .3s linear';fill.style.width=v+'%';
-    pawnEl.style.transition='left .3s linear';pawnEl.style.left=v+'%';
-    setTimeout(nextStep,480);
+
+  const MIN_MS = 800;           // keep the loading screen readable even on warm cache
+  const startedAt = Date.now();
+  let resolved = false;
+
+  function setProgress(p){
+    const v = Math.round(p * 100);
+    fill.style.transition = 'width .3s linear';
+    fill.style.width = v + '%';
+    pawnEl.style.transition = 'left .3s linear';
+    pawnEl.style.left = v + '%';
+    pct.textContent = v < 100 ? v + '%' : '100%';
   }
-  setTimeout(nextStep,300);
+
+  // Build the real asset queue for this event
+  const queue = [];
+  // Event-specific background art
+  let eventImg = '';
+  if(evName === 'Classic Chess') eventImg = '/events/classic.jpg';
+  else if(evName === 'Grind The Safe') eventImg = '/events/gts.jpg';
+  else if(evName === 'Queens On Color') eventImg = '/events/qoc.jpg';
+  else if(evName === 'Last Piece Standing') eventImg = '/events/lps.jpg';
+  if(eventImg) queue.push({src: eventImg, type: 'image'});
+  // Loading background images (primary + fallback)
+  queue.push({src: '/chess-star-bg.jpg', type: 'image'});
+  queue.push({src: '/loading-castle.jpg', type: 'image'});
+  // SFX used during the match
+  ['/sfx-move.mp3','/sfx-start.mp3'].forEach(u => queue.push({src: u, type: 'audio'}));
+  // Piece sprites (if not already ready from startup)
+  if(!window.csPieceReady){
+    const pieceSrcs = {
+      'P_w':'/icons/main-piece-pawn-w.png','P_b':'/icons/main-piece-pawn-b.png',
+      'R_w':'/icons/main-piece-rook-w.png','R_b':'/icons/main-piece-rook-b.png',
+      'N_w':'/icons/main-piece-knight-w.png','N_b':'/icons/main-piece-knight-b.png',
+      'B_w':'/icons/main-piece-bishop-w.png','B_b':'/icons/main-piece-bishop-b.png',
+      'Q_w':'/icons/main-piece-queen-w.png','Q_b':'/icons/main-piece-queen-b.png',
+      'K_w':'/icons/main-piece-king-w.png','K_b':'/icons/main-piece-king-b.png',
+    };
+    Object.entries(pieceSrcs).forEach(([k,src]) => queue.push({src: src, type: 'image'}));
+  }
+  // Any caller-supplied extra assets
+  if(extraAssets && Array.isArray(extraAssets)){
+    extraAssets.forEach(a => queue.push({src: a.src, type: a.type || 'image'}));
+  }
+
+  let loaded = 0;
+  const total = queue.length;
+  const onItemDone = () => {
+    loaded++;
+    setProgress(total ? loaded / total : 1);
+  };
+
+  const jobs = queue.map(item => {
+    if(item.type === 'audio') return loadAudio(item.src).then(onItemDone, onItemDone);
+    return loadImage(item.src).then(onItemDone, onItemDone);
+  });
+  // Also wait for piece sprites if they were already preloading from startup
+  if(window.csPieceReady){
+    jobs.push(window.csPieceReady.then(() => {
+      loaded++; setProgress(total ? loaded / total : 1);
+    }, () => {
+      loaded++; setProgress(total ? loaded / total : 1);
+    }));
+  }
+
+  Promise.all(jobs).then(() => {
+    setProgress(1);
+    msg.textContent = 'READY';
+    const wait = Math.max(0, MIN_MS - (Date.now() - startedAt));
+    setTimeout(() => {
+      clearInterval(dotI);
+      if(loadRAF) cancelAnimationFrame(loadRAF);
+      fill.style.transition = 'width .25s linear';
+      fill.style.width = '100%';
+      pawnEl.style.transition = 'left .25s linear';
+      pawnEl.style.left = '100%';
+      pct.textContent = '100%';
+      if(!resolved){
+        resolved = true;
+        if(onDone) onDone();
+      }
+    }, wait);
+  });
 }
 
 // ═══════════════════════════════════════════
@@ -8618,6 +8680,30 @@ function qocApplyPerk(perk){
     });
     _resetTimer();
   })();
+
+  // ── GLOBAL ASSET LOADER (real progress tracking) ────────────────────
+  function loadImage(url){
+    return new Promise(res=>{
+      const img = new Image();
+      const settle = ()=>{ (img.decode ? img.decode().catch(()=>{}) : Promise.resolve()).then(res, res); };
+      img.onload = settle;
+      img.onerror = ()=>res();
+      img.src = url;
+    });
+  }
+  function loadAudio(url){
+    return new Promise(res=>{
+      const a = new Audio();
+      let done = false;
+      const settle = ()=>{ if(!done){ done = true; res(); } };
+      a.preload = 'auto';
+      a.addEventListener('canplaythrough', settle, {once:true});
+      a.addEventListener('error', settle, {once:true});
+      setTimeout(settle, 4000);
+      a.src = url;
+      try{ a.load(); }catch(e){ settle(); }
+    });
+  }
 
   // ── STARTUP SPLASH ──────────────────────────────────────────────────
   (function(){
