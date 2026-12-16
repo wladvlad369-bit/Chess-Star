@@ -33,6 +33,12 @@ cd chess-star && PORT=12000 node server.js     # http://localhost:12000
 - All of it lives in the last `<script>` block of `index.html`; it calls into the main block's globals (`getPal`, `drawPieceShape`, `initLPS`, `lpsAiTurn`, `openPieceDetail`).
 - Lock badges are `<img class="lockIco" src="img/pd-lock-{open,closed}.png">` everywhere (pieces menu, prepick, skin drawer, skins, catalog, LPS picker). `PIECE_UNLOCK_WINS` is the single unlock table, also exported as `window.PIECE_UNLOCK_WINS`.
 
+## LPS rules touched in v0.12
+
+- `lpsGetMoves` gives the king real chess movement (one square, 8 directions); it used to fall through to the diagonal branch and slide like a bishop.
+- Every LPS piece carries `home:{x,y}`. After `LPS_HOME_RESET_ROUNDS` (5) rounds with no capture, `lpsSendPiecesHome()` returns every piece to its spawn square; a piece whose square is taken keeps `pendingHome` and is flushed by `lpsFlushPiecesHome()` as soon as it frees up. `lpsDoMove` zeroes `lpsCapMoves` on a capture.
+- `lpsNextTurn` passes for the human (`pd.noMoves`) when player 0 has no legal move, so a boxed-in king can't freeze the match.
+
 ## Gotchas
 
 - Pushing needs a token with write scope; the sandbox `GITHUB_TOKEN` is read-only (403 on `git push`).

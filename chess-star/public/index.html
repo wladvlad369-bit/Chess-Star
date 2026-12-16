@@ -3307,6 +3307,9 @@ lpsC.width=LSZ;lpsC.height=LSZ;
 
 let lpsBoard=[],lpsTurn=0,lpsSel=null,lpsRunning=false;
 let lpsMoves=0,lpsRounds=0,lpsPoisonOn=false,lpsPoisonStg=0;
+// Quiet rounds (one per player) before every piece walks back to its spawn square.
+const LPS_HOME_RESET_ROUNDS = 5;
+let lpsCapMoves = 0;
 let lpsStats={kills:0,killer:'-'};
 let lpsParticles=[],lpsSkulls=[];
 let lps1v1=false,lps1v1T=0;
@@ -3349,7 +3352,7 @@ function initLPS(type){
   window._nmfLastCall = 0; // allow this fresh game to record results
   lpsBoard=Array(8).fill(0).map(()=>Array(8).fill(null));
   window._repFrames = [];
-  lpsTurn=0;lpsMoves=0;lpsRounds=0;lpsPoisonStg=0;lpsPoisonOn=false;
+  lpsTurn=0;lpsMoves=0;lpsRounds=0;lpsPoisonStg=0;lpsPoisonOn=false;lpsCapMoves=0;
   lpsStats={kills:0,killer:'-'};lpsParticles=[];lpsSkulls=[];
   lps1v1=false;lps1v1T=0;lpsSel=null;lpsValMoves=[];lpsRunning=false;
   document.getElementById('lpsEndOverlay').classList.remove('show');
@@ -3434,7 +3437,8 @@ function initLPSStandard(type){
       player:pl,type:t,isLight,
       shieldTurns:0,shield:true,poisonTurns:0,
       px:LPS_PAD+s.x*LTL,py:LPS_PAD+s.y*LTL,
-      denyAnim:0,knockback:null,rot:0
+      denyAnim:0,knockback:null,rot:0,
+      home:{x:s.x,y:s.y},pendingHome:false
     };
   });
 }
@@ -3468,6 +3472,7 @@ function initLPSPawn(){
         shieldTurns:0, shield:true, poisonTurns:0,
         px: LPS_PAD+pos.x*LTL, py: LPS_PAD+pos.y*LTL,
         denyAnim:0, knockback:null, rot:0,
+        home:{x:pos.x,y:pos.y}, pendingHome:false,
         dx: set.dx, dy: set.dy
         // FIX (new batch): no facing/rotation — pawns stay upright regardless of direction
       };
@@ -3489,7 +3494,8 @@ function initLPSQueen(){
       player: playerId, type: 'Q', isLight: colors[playerId],
       shieldTurns:0, shield:true, poisonTurns:0,
       px: LPS_PAD+pos.x*LTL, py: LPS_PAD+pos.y*LTL,
-      denyAnim:0, knockback:null, rot:0
+      denyAnim:0, knockback:null, rot:0,
+      home:{x:pos.x,y:pos.y},pendingHome:false
     };
   });
 }
@@ -3529,6 +3535,16 @@ function lpsGetMoves(x,y){
     });
     return m;
   }
+  // The king is a real chess king: one square in any of the 8 directions
+  if(p.type==='K'){
+    [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([ddx,ddy])=>{
+      const nx=x+ddx, ny=y+ddy;
+      if(nx<0||nx>7||ny<0||ny>7) return;
+      if(!lpsBoard[ny][nx]) m.push({x:nx,y:ny,atk:false});
+      else if(lpsBoard[ny][nx].player!==p.player) m.push({x:nx,y:ny,atk:true});
+    });
+    return m;
+  }
   const dirs=p.type==='N'?[[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]]:
     p.type==='R'?[[1,0],[-1,0],[0,1],[0,-1]]:[[1,1],[1,-1],[-1,1],[-1,-1]];
   dirs.forEach(d=>{
@@ -3543,6 +3559,36 @@ function lpsGetMoves(x,y){
   return m;
 }
 
+// ── spawn-square recall ──
+// After LPS_HOME_RESET_ROUNDS quiet rounds every piece goes back to its spawn
+// square. A piece whose square is taken waits there until it frees up.
+function lpsSendPiecesHome(){
+  lpsBoard.forEach((row,y)=>row.forEach((p,x)=>{
+    if(p && p.home && (p.home.x!==x || p.home.y!==y)) p.pendingHome=true;
+  }));
+  return lpsFlushPiecesHome();
+}
+function lpsFlushPiecesHome(){
+  let moved=false;
+  lpsBoard.forEach((row,y)=>row.forEach((p,x)=>{
+    if(!p || !p.pendingHome || !p.home || p.dyingAt) return;
+    if(lpsBoard[p.home.y][p.home.x]) return;
+    lpsBoard[p.home.y][p.home.x]=p; lpsBoard[y][x]=null;
+    p.px=LPS_PAD+p.home.x*LTL; p.py=LPS_PAD+p.home.y*LTL;
+    p.pendingHome=false;
+    moved=true;
+  }));
+  return moved;
+}
+
+function lpsPlayerHasMove(){
+  for(let y=0;y<8;y++) for(let x=0;x<8;x++){
+    const p=lpsBoard[y][x];
+    if(p && p.player===0 && !p.dyingAt && lpsGetMoves(x,y).length) return true;
+  }
+  return false;
+}
+
 function lpsAlive(){
   const a=new Set();lpsBoard.forEach(r=>r.forEach(p=>{if(p)a.add(p.player);}));return[...a];
 }
@@ -3551,6 +3597,13 @@ function lpsNextTurn(){
   try{ window._sfxMove && window._sfxMove(); }catch(e){}
   try{ window._pushRepFrame && window._pushRepFrame(window._snapLpsBoard()); }catch(e){}
   lpsMoves++;
+  lpsCapMoves++;
+  if(lpsCapMoves >= LPS_HOME_RESET_ROUNDS*lpsNumPlayers){
+    lpsCapMoves=0;
+    if(lpsSendPiecesHome()){ try{ window._pushRepFrame && window._pushRepFrame(window._snapLpsBoard()); }catch(e){} }
+  } else if(lpsFlushPiecesHome()){
+    try{ window._pushRepFrame && window._pushRepFrame(window._snapLpsBoard()); }catch(e){}
+  }
   lpsBoard.forEach(r=>r.forEach(p=>{
     if(p&&p.player===lpsTurn){p.shieldTurns++;if(p.shieldTurns>=2)p.shield=false;}
   }));
@@ -3591,7 +3644,16 @@ function lpsNextTurn(){
   document.getElementById('lpsShieldTxt').textContent=
     lpsPoisonOn?(anyShield?'🛡+☠':'☠ lvl.'+lpsPoisonStg):(anyShield?'🛡 Shield':'🛡 Expired');
   // Schedule the current bot immediately; its visible think delay is managed inside lpsAiTurn.
-  if(lpsTurn!==0 && lpsRunning) lpsAiTurn();
+  if(lpsTurn!==0 && lpsRunning){ lpsAiTurn(); return; }
+  // A king can end up boxed in: pass for the human instead of freezing the match.
+  if(lpsRunning && !lpsPlayerHasMove()){
+    const moveRef=lpsMoves;
+    setTimeout(()=>{
+      if(!lpsRunning || lpsTurn!==0 || lpsMoves!==moveRef || lpsPlayerHasMove()) return;
+      if(window.showToast) window.showToast(window.tr?window.tr('pd.noMoves','No moves — passing'):'No moves — passing');
+      lpsNextTurn();
+    }, 900);
+  }
 }
 
 function lpsDoMove(sx,sy,dx,dy){
@@ -3609,6 +3671,7 @@ function lpsDoMove(sx,sy,dx,dy){
     return true;
   }
   if(target && target.player!==lpsTurn){
+    lpsCapMoves=0;
     if(lpsTurn===0) lpsStats.kills++;
     if(target.player===0){
       lpsStats.killer='Piece '+(lpsTurn+1);
@@ -7496,7 +7559,7 @@ function qocApplyPerk(perk){
       'pd.try':'TRY','pd.infoTitle':'HOW IT MOVES','pd.close':'CLOSE',
       'pd.pawnOriginal':'Original Movement for Pawn','pd.pawnGeneral':"Pawn's General Movement",
       'pd.training':'Training Table','pd.lpsMatch':'LPS match','pd.cancel':'Cancel',
-      'pd.exit':'EXIT','pd.simOver':'SIMULATION OVER',
+      'pd.exit':'EXIT','pd.simOver':'SIMULATION OVER','pd.noMoves':'No moves — passing',
       'pd.trainHint':'No turns · statues come back after 5 moves without a capture'
     },
     ro: {
@@ -7517,7 +7580,7 @@ function qocApplyPerk(perk){
       'pd.try':'ÎNCEARCĂ','pd.infoTitle':'CUM SE MIȘCĂ','pd.close':'ÎNCHIDE',
       'pd.pawnOriginal':'Mișcarea originală a pionului','pd.pawnGeneral':'Mișcarea generală a pionului',
       'pd.training':'Masă de antrenament','pd.lpsMatch':'Meci LPS','pd.cancel':'Anulează',
-      'pd.exit':'IEȘIRE','pd.simOver':'SIMULARE ÎNCHEIATĂ',
+      'pd.exit':'IEȘIRE','pd.simOver':'SIMULARE ÎNCHEIATĂ','pd.noMoves':'Nicio mutare — trec',
       'pd.trainHint':'Fără ture · statuile reapar după 5 mutări fără captură'
     },
     ru: {
@@ -7538,7 +7601,7 @@ function qocApplyPerk(perk){
       'pd.try':'ПРОБА','pd.infoTitle':'КАК ХОДИТ','pd.close':'ЗАКРЫТЬ',
       'pd.pawnOriginal':'Оригинальный ход пешки','pd.pawnGeneral':'Общий ход пешки',
       'pd.training':'Тренировочный стол','pd.lpsMatch':'Матч LPS','pd.cancel':'Отмена',
-      'pd.exit':'ВЫХОД','pd.simOver':'СИМУЛЯЦИЯ ЗАВЕРШЕНА',
+      'pd.exit':'ВЫХОД','pd.simOver':'СИМУЛЯЦИЯ ЗАВЕРШЕНА','pd.noMoves':'Нет ходов — пропуск',
       'pd.trainHint':'Без ходов · статуи возвращаются через 5 ходов без взятия'
     }
   };
