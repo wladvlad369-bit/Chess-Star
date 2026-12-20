@@ -5051,10 +5051,15 @@ const qocX=qocC.getContext('2d');
 const QSZ=352, QTL=44;
 let qocBoard=[], qocTurn='w', qocSel=null, qocValMoves=[], qocRunning=false, qocOver=false;
 let qocPlies=0, qocBuffMsg='', qocMustChain=null;
+let qocFlip=false; // true when the player is black: the board is flipped so player pieces sit at the bottom
+// Forward step and promotion row depend on board orientation, not only on piece color.
+function qocDirFor(color){ const base = color==='w' ? -1 : 1; return qocFlip ? -base : base; }
+function qocPromoRow(color){ const base = color==='w' ? 0 : 7; return qocFlip ? 7-base : base; }
 
 function initQOC(){
   window._nmfLastCall = 0; // allow this fresh game to record results
   window._repFrames = [];
+  qocFlip = false; // the randomizer flips the fresh board again when the player is black
   qocBoard = Array(8).fill(0).map(()=>Array(8).fill(null));
   // Standard 8x8 international-checkers placement on dark squares only
   for(let r=0;r<3;r++) for(let c=0;c<8;c++){
@@ -5084,8 +5089,8 @@ function qocGetMoves(r,c){
   const p = qocBoard[r][c]; if(!p) return [];
   const out = [];
   if(p.t==='C'){
-    // Forward diagonals (white moves -1 in r, black moves +1 in r)
-    const fwd = p.c==='w' ? -1 : 1;
+    // Forward diagonals (white moves -1 in r, black moves +1 in r; reversed when the board is flipped)
+    const fwd = qocDirFor(p.c);
     [[fwd,-1],[fwd,1]].forEach(([dr,dc])=>{
       const nr=r+dr, nc=c+dc;
       if(nr>=0&&nr<8&&nc>=0&&nc<8 && !qocBoard[nr][nc]){
@@ -5140,7 +5145,7 @@ function qocDoMove(fr,fc,tr,tc,mv){
   if(mv.cap) qocBoard[mv.cap.r][mv.cap.c] = null;
   // Promotion
   if(p.t==='C'){
-    if((p.c==='w' && tr===0) || (p.c==='b' && tr===7)){
+    if(tr===qocPromoRow(p.c)){
       p.t='B';
       if(p.c===_qMyCol) window.qocPlayerQueens = (window.qocPlayerQueens||0) + 1;
     }
@@ -5228,7 +5233,7 @@ function qocBestCaptureChain(r,c,depth,budget){
     const piece=qocBoard[r][c];
     qocBoard[r][c]=null;qocBoard[mv.r][mv.c]=piece;
     if(mv.cap) qocBoard[mv.cap.r][mv.cap.c]=null;
-    if(piece.t==='C'&&((piece.c==='w'&&mv.r===0)||(piece.c==='b'&&mv.r===7))) piece.t='B';
+    if(piece.t==='C'&&mv.r===qocPromoRow(piece.c)) piece.t='B';
     best=Math.max(best,1+qocBestCaptureChain(mv.r,mv.c,depth-1,budget));
     qocBoard=original;
   }
@@ -5266,7 +5271,7 @@ function qocScoreMove(record,color,level){
   if(m.atk) score += 6;
 
   // Promotion is very valuable
-  const promotes=piece.t==='C'&&((piece.c==='w'&&m.r===0)||(piece.c==='b'&&m.r===7));
+  const promotes=piece.t==='C'&&m.r===qocPromoRow(piece.c);
   if(promotes) score += 35;
 
   // Center control (both axes)
@@ -5280,7 +5285,7 @@ function qocScoreMove(record,color,level){
     qocBoard[fr][fc]=null;
     qocBoard[m.r][m.c]=moving;
     if(m.cap) qocBoard[m.cap.r][m.cap.c]=null;
-    if(moving.t==='C'&&((moving.c==='w'&&m.r===0)||(moving.c==='b'&&m.r===7))) moving.t='B';
+    if(moving.t==='C'&&m.r===qocPromoRow(moving.c)) moving.t='B';
 
     // Capture chain: how many more captures can we make after this one?
     if(m.atk){
@@ -6988,7 +6993,12 @@ function qocApplyPerk(perk){
 
   // ── QOC RANDOMIZER (two bars, alternating black/white pieces) ────
   window.qocStartRandomizer = function(){
+    // Only the newest randomizer may touch the board (replay / quick re-entry leaves no stale timer).
+    const myToken = (window._qocRandToken = (window._qocRandToken||0) + 1);
+    const oldRand = document.getElementById('qocRandOverlay');
+    if(oldRand) oldRand.remove();
     const overlay = document.createElement('div');
+    overlay.id = 'qocRandOverlay';
     overlay.style.cssText='position:absolute;inset:0;background:rgba(0,0,0,.92);z-index:130;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;';
     overlay.innerHTML = '\
       <div style="font-family:Georgia,serif;font-size:18px;color:#f1c40f;letter-spacing:3px;margin-bottom:14px;">RANDOMIZING…</div>\
@@ -7003,6 +7013,7 @@ function qocApplyPerk(perk){
     let tick=0;
     const totalTicks = 32;
     const interval = setInterval(()=>{
+      if(window._qocRandToken !== myToken){ clearInterval(interval); return; }
       tick++;
       // alternating pieces
       const altW = (tick%2===0);
@@ -7025,9 +7036,11 @@ function qocApplyPerk(perk){
         // Final pick
         window.qocPlayerColor = Math.random()<0.5?'w':'b';
         window.qocBoardCol = Math.random()<0.5?'w':'b';
+        qocFlip = (window.qocPlayerColor === 'b');
         // If player is black, flip board vertically/horizontally so their pieces
         // always appear at the bottom of the screen (like a real chessboard).
-        if(window.qocPlayerColor==='b' && typeof qocBoard !== 'undefined' && qocBoard.length){
+        // qocGetMoves/qocPromoRow follow qocFlip, so the flipped board keeps legal moves.
+        if(qocFlip && typeof qocBoard !== 'undefined' && qocBoard.length){
           qocBoard.reverse();
           qocBoard.forEach(row=>row.reverse());
           qocBoard.forEach((row,r)=>{
@@ -7051,11 +7064,14 @@ function qocApplyPerk(perk){
         overlay.querySelector('#qrStatus').textContent = 'You play '+(finalW?'WHITE':'BLACK')+' on '+(bW?'LIGHT':'DARK')+' board';
         // Set initial turn so player goes if white, else AI first
         if(typeof qocTurn !== 'undefined') {
-          // qocTurn already 'w' from init; if player is black, AI starts
+          // qocTurn already 'w' from init; if player is black, AI starts after the intro overlay
+          const msg = document.getElementById('qocMsg');
           if(window.qocPlayerColor==='b') {
-            const msg = document.getElementById('qocMsg');
             if(msg) msg.textContent = 'Opponent thinking...';
-            setTimeout(qocAiTurn, 800);
+            const kick = ()=>setTimeout(()=>{ if(qocRunning && !qocOver) qocAiTurn(); }, 700);
+            if(window.csAfterIntro) window.csAfterIntro('qocEvOverlay', kick); else kick();
+          } else if(msg) {
+            msg.textContent = 'Your turn — move a checker!';
           }
         }
         setTimeout(()=>{ overlay.remove(); }, 1100);
