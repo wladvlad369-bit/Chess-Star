@@ -136,6 +136,18 @@ body.lightTheme .dCheck{color:#5a3a18;border-bottom-color:rgba(160,128,96,.3);}
 #matchHud .hudRow .hv{color:#4caf50;}
 #matchHud .hudRow .hv.mid{color:#f1c40f;}
 #matchHud .hudRow .hv.bad{color:#e74c3c;}
+/* Connection data moved into the top bar of every match screen */
+#lpsBar,#classicBar,#gtsBar,#qocBar{position:relative;}
+#lpsBar,#classicBar,#gtsBar,#qocBar{gap:4px;}
+.barHud{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;pointer-events:none;font-family:Verdana,Arial,sans-serif;letter-spacing:0;padding:0 2px;overflow:hidden;}
+.barHud .hudRow{display:flex;align-items:center;gap:2px;background:none;border:none;padding:0;font-size:7px;font-weight:bold;letter-spacing:0;color:#e8d9b8;white-space:nowrap;line-height:1.1;}
+.barHud .hudRow .hv{color:#4caf50;}
+.barHud .hudRow .hv.mid{color:#f1c40f;}
+.barHud .hudRow .hv.bad{color:#e74c3c;}
+body.lightTheme .barHud .hudRow{background:none;color:#5a3a18;}
+body.lightTheme .barHud .hudRow .hv{color:#2e7d32;}
+body.lightTheme .barHud .hudRow .hv.mid{color:#b8860b;}
+body.lightTheme .barHud .hudRow .hv.bad{color:#c62828;}
 #settingsBtn.spin svg{animation:gearSpin .6s linear;}
 @keyframes gearSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 /* Old connBars — hidden, lives in settings modal now */
@@ -511,12 +523,13 @@ body.lightTheme #iconSelectBtn,body.lightTheme #nameSelectBtn{background:#1976d2
 #pieceDetailScreen{background:#0a0500;}
 #pdTint{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.30;}
 #pdFx{position:absolute;inset:0;z-index:1;pointer-events:none;}
+#pdLightFade{position:absolute;inset:0;z-index:1;pointer-events:none;display:none;}
 #pdHeader{z-index:4;}
 #pdMain{z-index:2;}
 #pdBottom,#pdPowerSection{position:relative;z-index:2;}
-#pdInfoBtn,#pdTryBtn{position:absolute;top:8px;z-index:7;cursor:pointer;font-family:inherit;}
-#pdInfoBtn{left:10px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.8);color:#fff;font-size:16px;font-style:italic;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.55);}
-#pdInfoBtn:hover{background:rgba(0,0,0,.8);border-color:#f1c40f;color:#f1c40f;}
+#pdInfoBtn,#pdTryBtn{position:absolute;top:8px;z-index:7;cursor:pointer;}
+#pdInfoBtn{left:10px;}
+#pdTryBtn{font-family:inherit;}
 #pdTryBtn{right:10px;max-width:132px;padding:7px 11px;border-radius:8px;background:linear-gradient(180deg,#3aa0ff,#1565c0);border:2px solid #9bd4ff;color:#fff;font-size:11px;font-weight:900;letter-spacing:1px;line-height:1.1;text-align:center;overflow-wrap:anywhere;text-shadow:0 1px 2px rgba(0,0,0,.65);box-shadow:0 3px 12px rgba(21,101,192,.6);}
 #pdTryBtn:hover{filter:brightness(1.15);}
 #pdTryBtn:active{transform:scale(.96);}
@@ -554,6 +567,8 @@ body.lightTheme #iconSelectBtn,body.lightTheme #nameSelectBtn{background:#1976d2
 .lockBadge{display:flex;align-items:center;justify-content:center;gap:3px;}
 .lockBadge .lockIco{width:16px;height:16px;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));}
 .lockBadge.open{background:rgba(30,90,40,.85);border-color:#5fd07a;}
+/* Unlocked pieces show no padlock at all in the Pieces menu */
+#piecesGrid .lockBadge.open{display:none;}
 .sdSkinLock .lockIco,.skinCardSub .lockIco{width:11px;height:11px;display:inline-block;vertical-align:-2px;}
 .sdSkinLock{display:flex;align-items:center;justify-content:center;gap:2px;}
 
@@ -605,6 +620,23 @@ body.lightTheme #iconSelectBtn,body.lightTheme #nameSelectBtn{background:#1976d2
 .catCardCanvas{width:54px;height:54px;}
 .catCardName{font-size:8px;color:#f1c40f;font-weight:bold;text-align:center;line-height:1.2;}
 
+/* SKIN DETAIL TAB (opened from Piece's Skins / Catalog) */
+#skinDetailScreen{background:#0a0500;justify-content:flex-start;}
+#sdFx{position:absolute;inset:0;z-index:0;pointer-events:none;}
+#skinDetailScreen .topBar,#skinDetailBody,#skinDetailFoot{position:relative;z-index:2;}
+#skinDetailBody{flex:1;width:100%;display:flex;align-items:center;justify-content:center;}
+#skinDetailCanvas{display:block;width:300px;height:300px;}
+#skinDetailFoot{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:0 14px 22px;}
+#skinDetailTry{padding:10px 18px;border-radius:8px;background:linear-gradient(180deg,#3aa0ff,#1565c0);border:2px solid #9bd4ff;color:#fff;font-size:12px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 3px 12px rgba(21,101,192,.6);}
+#skinDetailTry:hover{filter:brightness(1.15);}
+#skinDetailTry:active{transform:scale(.96);}
+#skinDetailColors{display:flex;gap:8px;align-items:center;}
+.sdColorChoice{display:flex;align-items:center;gap:5px;padding:8px 12px;border-radius:8px;background:#26140d;border:2px solid #5d4037;color:#c8a060;font-size:10px;font-weight:900;letter-spacing:1px;cursor:pointer;}
+.sdColorChoice.on{border-color:#f1c40f;color:#f1c40f;box-shadow:0 0 8px rgba(241,196,15,.35);}
+.sdColorChoice .sw{width:12px;height:12px;border-radius:50%;border:1px solid #000;display:inline-block;}
+.sdColorChoice[data-c="w"] .sw{background:#f4f1e8;}
+.sdColorChoice[data-c="b"] .sw{background:#1a1a1a;}
+
 /* LOADING */
 #loadingScreen{justify-content:space-between;align-items:center;padding-top:20px;padding-bottom:0;background:url('/loading-screen-image.png') center/cover no-repeat;background-color:#0a0500;}
 #load3dC{display:block;}
@@ -630,7 +662,11 @@ body.lightTheme #iconSelectBtn,body.lightTheme #nameSelectBtn{background:#1976d2
 
 /* LPS */
 #lpsScreen{justify-content:flex-start;}
-#lpsBar{width:100%;padding:6px 10px;font-size:11px;font-weight:bold;color:#f1c40f;letter-spacing:1px;display:flex;justify-content:space-between;background:rgba(10,5,0,.8);flex-shrink:0;}
+#lpsBar{width:100%;padding:6px 10px;font-size:11px;font-weight:bold;color:#f1c40f;letter-spacing:1px;display:flex;justify-content:space-between;align-items:center;background:rgba(10,5,0,.8);flex-shrink:0;}
+#lpsTurnBox{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;flex-shrink:0;}
+.turnLbl{display:block;font-size:8px;letter-spacing:1px;line-height:1.05;opacity:.9;font-weight:bold;}
+.turnVal,#lpsTurnNum{display:block;font-size:11px;font-weight:900;letter-spacing:.5px;line-height:1.1;white-space:nowrap;max-width:84px;overflow:hidden;text-overflow:ellipsis;}
+#classicInfo,#gtsInfo,#qocInfo{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;}
 #lpsCanvas{background:#2d1b0d;border:4px solid #3e2723;display:block;}
 #lpsExitWrap{display:none;position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:20;}
 .exitBtn{background:#8b0000;color:#fff;border:2px solid #ff4444;padding:8px 14px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:11px;white-space:nowrap;animation:pulse 1.5s infinite;}
@@ -700,7 +736,7 @@ body.lightTheme #eventsBtn{background:#fff8e8;border-color:#a08060;}
 body.lightTheme #evLabel{color:#7a4e20;}
 body.lightTheme #evName{color:#3a2306;}
 body.lightTheme #startBtn{background:linear-gradient(180deg,#42a5f5,#1565c0,#0d47a1)!important;color:#fff!important;border-color:#1565c0!important;outline-color:#1976d2!important;text-shadow:none!important;}
-body.lightTheme .eCard h3,body.lightTheme .pieceCard .pcName,body.lightTheme .ppCard .ppName,body.lightTheme .ppCard .ppNm,body.lightTheme .setSection h3,body.lightTheme .invDet .invLbl{color:#7a4e20;text-shadow:none;}
+body.lightTheme .eCard h3,body.lightTheme .ppCard .ppName,body.lightTheme .ppCard .ppNm,body.lightTheme .setSection h3,body.lightTheme .invDet .invLbl{color:#7a4e20;text-shadow:none;}
 body.lightTheme .eCard p,body.lightTheme .setRow,body.lightTheme .pcDesc,body.lightTheme .ppDesc{color:#5a3a10;}
 body.lightTheme .miniBtn,body.lightTheme #ppGo,body.lightTheme #saveProfBtn,body.lightTheme .langBtn,body.lightTheme .themeToggle button,body.lightTheme #evSelectBtn,body.lightTheme .menuSmBtn,body.lightTheme .modeOpt,body.lightTheme .endBtns button,body.lightTheme #repPlayerCtrl button,body.lightTheme .acctTab,body.lightTheme #acctGoBtn,body.lightTheme #infoModalCloseBtn,body.lightTheme .exitBtn,body.lightTheme #ppCancel,body.lightTheme .fBtnSm,body.lightTheme .backBtn,body.lightTheme #lbRefreshBtn,body.lightTheme #msClose,body.lightTheme #tInfoClose,body.lightTheme #evSelectBtn,body.lightTheme .menuSmBtn{background:#fff8e8;color:#7a4e20;border-color:#a08060;text-shadow:none;}
 body.lightTheme #nameInput,body.lightTheme #acctNameInp,body.lightTheme #acctCodeInp,body.lightTheme #codeImportBox{background:#fff8e8;color:#3a2306;border-color:#a08060;}
@@ -742,7 +778,111 @@ body.lightTheme #eventsBtn #eventsBtnInner{background:rgba(255,248,232,.92);bord
 body.lightTheme #toast{background:rgba(255,248,232,.97);color:#7a4e20;border-color:#c89c0a;}
 body.lightTheme #pName,body.lightTheme #profName,body.lightTheme .repTitle{text-shadow:0 1px 0 #fff;}
 /* subtle outlines so light text stays readable on light backgrounds */
-body.lightTheme .eCard h3,body.lightTheme .pieceCard .pcName,body.lightTheme .ppCard .ppName,body.lightTheme .setSection h3{-webkit-text-stroke:0.3px #5a3a10;}
+body.lightTheme .eCard h3,body.lightTheme .ppCard .ppName,body.lightTheme .setSection h3{-webkit-text-stroke:0.3px #5a3a10;}
+/* v0.13 — LIGHT MODE: pieces cards, piece menu (detail), skin drawer, skins, catalog, skin menu */
+/* piece cards keep the dark-mode colours; only the edges fade to white */
+body.lightTheme .pieceCard{border-color:#c8a870;}
+body.lightTheme .pieceCard.p-P{background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,0) 38%,rgba(255,255,255,.78) 100%),radial-gradient(circle at 50% 35%,#1f7a3a,#062b14 78%);border-color:#2f9b4d;}
+body.lightTheme .pieceCard.p-R{background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,0) 38%,rgba(255,255,255,.78) 100%),radial-gradient(circle at 50% 35%,#1a3a8a,#040c2a 78%);border-color:#3b6be0;}
+body.lightTheme .pieceCard.p-N,body.lightTheme .pieceCard.p-B{background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,0) 38%,rgba(255,255,255,.78) 100%),radial-gradient(circle at 50% 35%,#9b2424,#2b0606 78%);border-color:#d83a3a;}
+body.lightTheme .pieceCard.p-Q{background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,0) 38%,rgba(255,255,255,.78) 100%),radial-gradient(circle at 50% 35%,#3aa8e8,#0a2a40 78%);border-color:#5cc8ff;}
+body.lightTheme .pieceCard.p-K{background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,0) 38%,rgba(255,255,255,.78) 100%),radial-gradient(circle at 50% 35%,#e8c620,#3a2a05 78%);border-color:#ffd700;}
+body.lightTheme .pieceCard:hover{border-color:#f1c40f;}
+body.lightTheme .pieceCard.locked{opacity:1;filter:none;}
+body.lightTheme .pieceCard.locked:hover{transform:none;}
+body.lightTheme .pieceCard.locked.unlocked:hover{transform:translateY(-2px);border-color:#f1c40f;}
+/* lighter gold piece names */
+body.lightTheme .pieceCard .pcName{color:#ffd75e;text-shadow:0 1px 2px rgba(60,35,0,.9),0 0 4px rgba(60,35,0,.35);-webkit-text-stroke:0.25px #6b4508;}
+/* piece menu (detail): dark-mode colours in the centre, edges fade to white */
+body.lightTheme #pieceDetailScreen{background:#0a0500;}
+body.lightTheme #pdTint{opacity:.30;}
+body.lightTheme #pdLightFade{display:block;background:radial-gradient(ellipse at 50% 42%,rgba(255,255,255,0) 20%,rgba(255,255,255,.6) 62%,rgba(255,255,255,.97) 100%);}
+body.lightTheme #pdHeader{border-bottom-color:#c9a86a;box-shadow:0 3px 10px rgba(30,15,0,.35);}
+body.lightTheme #pdHeader::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,0) 12%,rgba(255,255,255,.4) 58%,rgba(255,255,255,.94) 100%);}
+body.lightTheme #pdHeader .backBtn{background:rgba(255,248,232,.92);border-color:#a08060;color:#5a3a10;z-index:3;}
+body.lightTheme #pdHeader .backBtn:hover{background:#fff1d0;}
+body.lightTheme #pdHeaderTitle{z-index:2;}
+body.lightTheme #pdTitleBig{color:#ffd75e;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.45);-webkit-text-stroke:0.5px #6b4508;}
+body.lightTheme #pdTitleSub{color:#fff3d6;text-shadow:0 1px 2px rgba(0,0,0,.8);}
+body.lightTheme #pdPowerSection{border-top-color:rgba(122,78,32,.22);}
+body.lightTheme #pdPowerSide h3{color:#c8960a;}
+body.lightTheme #pdPowerSide p{color:#7a6040;}
+body.lightTheme #skinBtn{background:#fff8e8;border-color:#a08060;}
+body.lightTheme #skinBtn:hover{background:#fff1d0;border-color:#c89c0a;}
+body.lightTheme #skinBtnLbl{color:#c8960a;}
+body.lightTheme .pdModal{background:rgba(60,40,10,.45);}
+body.lightTheme .pdModalCard{background:linear-gradient(180deg,#fff8e8,#f0e2c8);border-color:#a08060;box-shadow:0 10px 26px rgba(90,60,20,.3);}
+body.lightTheme .pdModalTitle{color:#c8960a;}
+body.lightTheme .pdLeg{color:#3a2306;}
+body.lightTheme .pdModalBtn{background:#fff8e8;color:#7a4e20;border-color:#a08060;}
+body.lightTheme .pdModalBtn:hover{background:#f1c40f;color:#3a2306;}
+body.lightTheme .pdTryOpt.cancel{background:#fff8e8;color:#7a4e20;border-color:#a08060;}
+body.lightTheme .pdTryOpt.cancel:hover{background:#f1e0b8;}
+/* skin drawer */
+body.lightTheme #skinDrawer{background:linear-gradient(180deg,#fff8e8,#f0e2c8);border-top-color:#c89c0a;box-shadow:0 -8px 22px rgba(90,60,20,.28);}
+body.lightTheme #skinDrawerHandle{background:#c8a870;}
+body.lightTheme #skinBackdrop{background:rgba(70,45,10,.28);}
+body.lightTheme .sdColorDot{border-color:#a08060;}
+body.lightTheme .sdColorDot.on{border-color:#f1c40f;box-shadow:0 0 8px rgba(241,196,15,.6);}
+body.lightTheme #sdSeeMore{background:#fff8e8;border-color:#a08060;color:#c8960a;}
+body.lightTheme #sdSeeMore:hover{border-color:#f1c40f;}
+body.lightTheme .sdSkinCard,body.lightTheme .skinCard,body.lightTheme .catCard{background:#fff8e8;border-color:#c8a870;}
+body.lightTheme .sdSkinCard:hover,body.lightTheme .skinCard:hover{border-color:#f1c40f;}
+body.lightTheme .catCard:hover{border-color:#f1c40f;}
+body.lightTheme .skinCard.lockedSkin:hover{border-color:#c8a870;}
+body.lightTheme .sdSkinCard.on,body.lightTheme .skinCard.activeSkin{border-color:#f1c40f;box-shadow:0 0 10px rgba(241,196,15,.45);}
+body.lightTheme .sdSkinCard.lockedSkin>*:not(.pdSkinTry),body.lightTheme .skinCard.lockedSkin>*:not(.pdSkinTry){opacity:.8;filter:grayscale(.35);}
+body.lightTheme .sdSkinLock{color:#8a5a10;}
+body.lightTheme .skinCardName,body.lightTheme .sdSkinCardName,body.lightTheme .catCardName{color:#d99e0b;text-shadow:0 1px 0 rgba(255,255,255,.7);}
+body.lightTheme .skinCardSub{color:#8a6a4a;}
+/* skins list + catalog + skin menu */
+body.lightTheme #skinsScreen,body.lightTheme #catalogScreen,body.lightTheme #skinDetailScreen{background:#f5ecd8;}
+body.lightTheme .catTab{background:#fff8e8;border-color:#a08060;color:#7a4e20;}
+body.lightTheme .catTab.on{background:#f1c40f;color:#3a2306;border-color:#c89c0a;}
+body.lightTheme .catTab:hover:not(.on){border-color:#c89c0a;color:#8a5a10;}
+body.lightTheme .sdColorChoice{background:#fff8e8;border-color:#a08060;color:#7a4e20;}
+body.lightTheme .sdColorChoice.on{border-color:#f1c40f;color:#c8960a;box-shadow:0 0 8px rgba(241,196,15,.45);}
+body.lightTheme .sdColorChoice .sw{border-color:#5a3a10;}
+body.lightTheme .topAction{background:#fff8e8;border-color:#a08060;color:#7a4e20;}
+body.lightTheme .topAction:hover{background:#fff1d0;border-color:#c89c0a;}
+/* matchmaking (searching) overlay + loading screen + splash: subtle white fade at the edges */
+body.lightTheme #matchmakingOverlay{background:radial-gradient(ellipse at center,rgba(255,255,255,0) 35%,rgba(255,255,255,.88) 100%),linear-gradient(rgba(245,236,216,.18),rgba(245,236,216,.18)),url('/loading-screen-image.png') center/cover;}
+body.lightTheme #mmTitle{color:#ffe066;text-shadow:0 1px 2px rgba(60,35,0,.95),0 0 14px rgba(0,0,0,.55);}
+body.lightTheme #mmSpinner{border-color:#e2d0a8;border-top-color:#c89c0a;}
+body.lightTheme #mmPlayerRow{background:rgba(255,248,232,.92);border-color:#a08060;}
+body.lightTheme #mmPlayerCount,body.lightTheme #mmSlash{color:#c8960a;}
+body.lightTheme #mmPlayerLabel{color:#7a4e20;}
+body.lightTheme #mmSub,body.lightTheme #mmCountdown{color:#fff3d6;text-shadow:0 1px 2px rgba(0,0,0,.85);}
+body.lightTheme #mmNeeded{color:rgba(255,243,214,.55);}
+body.lightTheme #loadingScreen{background-color:#f5ecd8;}
+body.lightTheme #loadCastleVignette{background:radial-gradient(ellipse at center,rgba(255,255,255,0) 35%,rgba(255,255,255,.86) 100%);}
+body.lightTheme #loadBarWrap{background:#fff8e8;border-color:#a08060;}
+body.lightTheme #loadPct{color:#3a2306;text-shadow:0 1px 0 rgba(255,255,255,.6);}
+body.lightTheme #loadMsg{color:#7a4e20;}
+body.lightTheme #startupSplash{background:radial-gradient(ellipse at center,rgba(255,255,255,0) 35%,rgba(255,255,255,.88) 100%),url('/loading-screen-image.png') center/cover no-repeat!important;background-color:#f5ecd8!important;}
+body.lightTheme #startupSplash>div:first-of-type{background:radial-gradient(ellipse at center,rgba(255,255,255,0) 35%,rgba(255,255,255,.88) 100%)!important;}
+body.lightTheme #splashScreen{background:radial-gradient(ellipse at center,rgba(255,255,255,0) 35%,rgba(255,255,255,.9) 100%),linear-gradient(rgba(245,236,216,.22),rgba(245,236,216,.22)),url('/loading-screen-image.png') center/cover no-repeat;background-color:#f5ecd8;}
+body.lightTheme #splashSub{color:#fff3d6;text-shadow:0 1px 2px rgba(0,0,0,.8);}
+/* v0.14 — LIGHT MODE: drawer menus (Settings / Account / Mailbox / Replays / Connection / Game Details) */
+body.lightTheme .dIco{color:inherit;}
+body.lightTheme #maNotifsEnableBtn,body.lightTheme #maNotifsTestBtn,body.lightTheme #maAllAcctsBtn,body.lightTheme #maLookupCodeBtn,body.lightTheme #maCancelBtn{background:#fff8e8!important;color:#7a4e20!important;border-color:#a08060!important;}
+body.lightTheme #maNotifsEnableBtn{color:#b8860b!important;border-color:#c8a870!important;}
+body.lightTheme #maNotifsEnableBtn:hover,body.lightTheme #maNotifsTestBtn:hover,body.lightTheme #maAllAcctsBtn:hover,body.lightTheme #maLookupCodeBtn:hover,body.lightTheme #maCancelBtn:hover{background:#f1c40f!important;color:#3a2306!important;border-color:#c89c0a!important;}
+body.lightTheme #maCreateAccBtn,body.lightTheme #maPasteBtn{background:#e8f5e0!important;border-color:#4caf50!important;color:#2e7d32!important;}
+body.lightTheme #maCreateAccBtn:hover,body.lightTheme #maPasteBtn:hover{background:#c8e6c0!important;color:#1b5e20!important;}
+body.lightTheme #maAddAcctBtn{background:none!important;border:1px dashed #a08060!important;color:#7a4e20!important;}
+body.lightTheme #maAddAcctBtn:hover{background:#fff1d0!important;border-color:#c89c0a!important;}
+body.lightTheme #maCodeInp,body.lightTheme #maPreview{background:#fff8e8!important;color:#3a2306!important;border-color:#a08060!important;}
+body.lightTheme #maAddBox>div:first-child{color:#7a4e20!important;border-top-color:rgba(160,128,96,.35)!important;}
+body.lightTheme #maPreviewName{color:#8a5a10!important;}
+body.lightTheme #maPreviewWins{color:#7a4e20!important;}
+body.lightTheme .dWipTitle{color:#c8960a;}
+body.lightTheme .dWipTxt{color:#7a4e20;}
+body.lightTheme .dHint{color:#7a5030;}
+body.lightTheme #versionRow>div>span:last-child{color:#7a4e20!important;}
+body.lightTheme #versionLabel{color:#2e7d32!important;}
+body.lightTheme #connectionScreen .setRow span[style*="#4caf50"]{color:#2e7d32!important;}
+body.lightTheme #connectionScreen .setRow span[style*="#42a5f5"],body.lightTheme #detailsScreen .setRow span[style*="#42a5f5"]{color:#1565c0!important;}
 #saveCodeRow{display:flex;gap:6px;}
 #saveCodeBox{flex:1;background:#1a0800;border:2px solid #5d4037;border-radius:6px;padding:8px;font-size:13px;color:#f1c40f;font-family:monospace;font-weight:bold;letter-spacing:1px;text-align:center;}
 .miniBtn{padding:8px 10px;background:#1a0800;border:2px solid #5d4037;color:#f1c40f;border-radius:6px;cursor:pointer;font-weight:bold;font-size:10px;letter-spacing:1px;}
@@ -1380,6 +1520,7 @@ body.lightTheme .msReward{color:#a08060;}
 <div id="pieceDetailScreen" class="screen">
   <div id="pdTint"></div>
   <canvas id="pdFx"></canvas>
+  <div id="pdLightFade"></div>
   <div id="pdHeader">
     <button class="backBtn" onclick="closePieceDetail()">←</button>
     <div id="pdHeaderTitle">
@@ -1388,7 +1529,7 @@ body.lightTheme .msReward{color:#a08060;}
     </div>
   </div>
   <div id="pdMain">
-    <button id="pdInfoBtn" onclick="openPdInfo()" title="Info">i</button>
+    <button id="pdInfoBtn" class="infoBtn" onclick="openPdInfo()" title="Info">i</button>
     <button id="pdTryBtn" onclick="openPdTry()">TRY</button>
     <canvas id="pdCanvas" width="300" height="300"></canvas>
     <div id="skinBackdrop" onclick="closeSkinDrawer()"></div>
@@ -1418,23 +1559,24 @@ body.lightTheme .msReward{color:#a08060;}
   <!-- INFO TAB: how the piece moves and captures -->
   <div id="pdInfoTab" class="pdModal">
     <div class="pdModalCard">
-      <div id="pdInfoTitle" class="pdModalTitle">HOW IT MOVES</div>
+      <div id="pdInfoTitle" class="pdModalTitle">HOW IT MOVES AND CAPTURES</div>
       <canvas id="pdInfoCanvas" width="300" height="300"></canvas>
       <div id="pdInfoLegend">
-        <div class="pdLeg"><div class="pdLegDot orange"></div><div class="pdLegTxt" id="pdLegOrange">Original Movement for Pawn</div></div>
-        <div class="pdLeg"><div class="pdLegDot green"></div><div class="pdLegTxt" id="pdLegGreen">Pawn's General Movement</div></div>
+        <div class="pdLeg"><div class="pdLegDot orange"></div><div class="pdLegTxt" id="pdLegOrange">Original Moves &amp; Captures for Pawn</div></div>
+        <div class="pdLeg"><div class="pdLegDot green"></div><div class="pdLegTxt" id="pdLegGreen">Pawn's General Moves &amp; Captures</div></div>
       </div>
       <button class="pdModalBtn" id="pdInfoClose" onclick="closePdInfo()">CLOSE</button>
     </div>
   </div>
 
-  <!-- TRY SHEET: training table / LPS match / cancel -->
-  <div id="pdTrySheet" class="pdModal">
-    <div class="pdModalCard">
-      <button class="pdTryOpt train" id="pdTryTraining" onclick="startPdTraining()">Training Table</button>
-      <button class="pdTryOpt lps" id="pdTryLps" onclick="startPdLpsMatch()">LPS match</button>
-      <button class="pdTryOpt cancel" id="pdTryCancel" onclick="closePdTry()">Cancel</button>
-    </div>
+</div>
+
+<!-- TRY SHEET: training table / LPS match / cancel — kept at root so it opens over Piece's Skins / Catalog too -->
+<div id="pdTrySheet" class="pdModal">
+  <div class="pdModalCard">
+    <button class="pdTryOpt train" id="pdTryTraining" onclick="startPdTraining()">Training Table</button>
+    <button class="pdTryOpt lps" id="pdTryLps" onclick="startPdLpsMatch()">LPS match</button>
+    <button class="pdTryOpt cancel" id="pdTryCancel" onclick="closePdTry()">Cancel</button>
   </div>
 </div>
 
@@ -1459,10 +1601,24 @@ body.lightTheme .msReward{color:#a08060;}
   <div class="topBar"><button class="backBtn" onclick="goTo('skinsScreen')">←</button><span class="topTitle">SKIN CATALOG</span></div>
   <div id="catFilter">
     <div class="catTab on" data-cat="all" onclick="setCatFilter('all')">ALL</div>
-    <div class="catTab" data-cat="classic" onclick="setCatFilter('classic')">CLASSIC</div>
+    <div class="catTab" data-cat="classic" onclick="setCatFilter('classic')">MAIN</div>
     <div class="catTab" data-cat="wood" onclick="setCatFilter('wood')">ENCHANTED WOODS</div>
   </div>
   <div id="catGrid"></div>
+</div>
+
+<!-- SKIN DETAIL (opened when a skin card is tapped in Piece's Skins or Catalog) -->
+<div id="skinDetailScreen" class="screen">
+  <canvas id="sdFx"></canvas>
+  <div class="topBar"><button class="backBtn" onclick="closeSkinDetail()">←</button><span class="topTitle" id="skinDetailTitle">MAIN PAWN</span></div>
+  <div id="skinDetailBody"><canvas id="skinDetailCanvas" width="300" height="300"></canvas></div>
+  <div id="skinDetailFoot">
+    <button id="skinDetailTry" onclick="openSkinDetailTry()">TRY</button>
+    <div id="skinDetailColors">
+      <button class="sdColorChoice on" data-c="w" onclick="setSkinDetailColor('w')"><span class="sw"></span>WHITE</button>
+      <button class="sdColorChoice" data-c="b" onclick="setSkinDetailColor('b')"><span class="sw"></span>BLACK</button>
+    </div>
+  </div>
 </div>
 
 <!-- LOADING -->
@@ -1511,7 +1667,7 @@ body.lightTheme .msReward{color:#a08060;}
 
 <!-- LPS -->
 <div id="lpsScreen" class="screen">
-  <div id="lpsBar"><span>TURN: <span id="lpsTurnNum">1</span></span><span id="lpsShieldTxt" style="font-size:10px;color:#00e5ff;"></span></div>
+  <div id="lpsBar"><div id="lpsTurnBox"><span class="turnLbl">TURN</span><span id="lpsTurnNum">1</span></div><div class="barHud" id="lpsHud"></div><span id="lpsShieldTxt" style="font-size:10px;color:#00e5ff;"></span></div>
   <canvas id="lpsCanvas" width="352" height="352"></canvas>
   <div id="lpsExitWrap"><button class="exitBtn" onclick="lpsGoMenu()">💀 YOU DIED — MENU</button></div>
   <div id="lpsSimExitWrap"><button id="lpsSimExitBtn" onclick="lpsSimExit()">EXIT</button></div>
@@ -1528,10 +1684,10 @@ body.lightTheme .msReward{color:#a08060;}
 
 <!-- CLASSIC -->
 <div id="classicScreen" class="screen">
-  <div id="classicBar"><div id="classicInfo">CLASSIC CHESS</div><button class="menuSmBtn" onclick="classicGoMenu()">← MENU</button></div>
-  <div class="teamLabel" id="ccTopTeam" style="color:#ddd;">BLACK TEAM — Player 2</div>
+  <div id="classicBar"><div id="classicInfo">CLASSIC CHESS</div><div class="barHud" id="classicHud"></div><button class="menuSmBtn" onclick="classicGoMenu()">← MENU</button></div>
+  <div class="teamLabel" id="ccTopTeam" style="color:#ddd;">BLACK TEAM — 🤖 Bot 1</div>
   <canvas id="classicCanvas" width="352" height="352"></canvas>
-  <div class="teamLabel" id="ccBotTeam" style="color:#fff;">WHITE TEAM — Player 1</div>
+  <div class="teamLabel" id="ccBotTeam" style="color:#fff;">WHITE TEAM — YOU</div>
   <div id="classicMsg"></div>
   <div id="classicEvOverlay" class="evOverlay hidden"><div class="evOverlayInner"><div class="evOverlayTitle"></div><div class="evOverlayCount"></div></div></div>
   <div id="classicEndOverlay">
@@ -1546,7 +1702,7 @@ body.lightTheme .msReward{color:#a08060;}
 
 <!-- GTS -->
 <div id="gtsScreen" class="screen">
-  <div id="gtsBar"><div id="gtsInfo">GRIND THE SAFE</div><button class="menuSmBtn" onclick="gtsGoMenu()">← MENU</button></div>
+  <div id="gtsBar"><div id="gtsInfo">GRIND THE SAFE</div><div class="barHud" id="gtsHud"></div><button class="menuSmBtn" onclick="gtsGoMenu()">← MENU</button></div>
   <div id="gtsHpWrap">
     <div class="gtsHpGroup"><span class="gtsHpLbl" style="color:#ccc;">⬛ SAFE</span>
       <div class="gtsHpSeg" id="gtsB0" style="background:#4caf50;"></div>
@@ -1561,9 +1717,9 @@ body.lightTheme .msReward{color:#a08060;}
       <div class="gtsHpSeg" id="gtsW3" style="background:#4caf50;"></div>
     </div>
   </div>
-  <div class="teamLabel" id="gtsTopTeam" style="color:#ddd;">BLACK TEAM — Player 2</div>
+  <div class="teamLabel" id="gtsTopTeam" style="color:#ddd;">BLACK TEAM — 🤖 Bot 1</div>
   <canvas id="gtsCanvas" width="352" height="352"></canvas>
-  <div class="teamLabel" id="gtsBotTeam" style="color:#fff;">WHITE TEAM — Player 1</div>
+  <div class="teamLabel" id="gtsBotTeam" style="color:#fff;">WHITE TEAM — YOU</div>
   <div id="gtsMsg"></div>
   <div id="gtsEvOverlay" class="evOverlay hidden"><div class="evOverlayInner"><div class="evOverlayTitle"></div><div class="evOverlayCount"></div></div></div>
   <div id="gtsEndOverlay">
@@ -1578,7 +1734,7 @@ body.lightTheme .msReward{color:#a08060;}
 
 <!-- QOC -->
 <div id="qocScreen" class="screen">
-  <div id="qocBar"><div id="qocInfo">QUEENS ON COLOR</div><button class="menuSmBtn" onclick="qocGoMenu()">← MENU</button></div>
+  <div id="qocBar"><div id="qocInfo">TURN: WHITE</div><div class="barHud" id="qocHud"></div><button class="menuSmBtn" onclick="qocGoMenu()">← MENU</button></div>
   <div class="teamLabel" id="qocTopTeam" style="color:#ddd;">OPPONENT</div>
   <canvas id="qocCanvas" width="352" height="352"></canvas>
   <div class="teamLabel" id="qocBotTeam" style="color:#fff;">YOU</div>
@@ -1607,7 +1763,7 @@ body.lightTheme .msReward{color:#a08060;}
   <div id="drawerHead"><span id="drawerTitle">GENERAL</span></div>
   <div id="drawerTabs">
     <div class="dTab" onclick="drawerGo('settings')"><span class="dIco">⚙</span><span>Settings</span></div>
-    <div class="dTab" onclick="drawerGo('account')"><span class="dIco" style="color:#c8a060"><svg viewBox="0 0 24 24" aria-hidden="true" width="10" height="10" fill="currentColor"><circle cx="12" cy="7" r="4.3"/><path d="M2.7 21.5a9.3 9.3 0 0 1 18.6 0Z"/></svg></span><span>Account</span></div>
+    <div class="dTab" onclick="drawerGo('account')"><span class="dIco"><svg viewBox="0 0 24 24" aria-hidden="true" width="17" height="17" fill="currentColor" style="display:inline-block;vertical-align:middle"><circle cx="12" cy="7" r="4.3"/><path d="M2.7 21.5a9.3 9.3 0 0 1 18.6 0Z"/></svg></span><span>Account</span></div>
     <div class="dTab" onclick="drawerGo('mailbox')"><span class="dIco">✉</span><span>Mailbox</span></div>
     <div class="dTab" onclick="drawerGo('replays')"><span class="dIco">▶</span><span>Replays</span></div>
     <div class="dTab" onclick="drawerGo('connection')"><span class="dIco">≡</span><span>Connection</span></div>
@@ -1646,7 +1802,7 @@ body.lightTheme .msReward{color:#a08060;}
       <div id="maNotifsStatus" style="font-size:10px;line-height:1.5;color:#a08060;padding:6px 0;"></div>
       <div style="display:flex;gap:8px;">
         <button onclick="maNotifsRequest()" id="maNotifsEnableBtn" style="flex:1;background:#1a0800;border:2px solid #5d4037;color:#f1c40f;padding:8px;border-radius:6px;font-size:9px;font-weight:bold;letter-spacing:1px;cursor:pointer;">🔔 ENABLE</button>
-        <button onclick="maNotifsTest()" style="flex:1;background:#1a0800;border:2px solid #5d4037;color:#a08060;padding:8px;border-radius:6px;font-size:9px;font-weight:bold;letter-spacing:1px;cursor:pointer;">🧪 TEST</button>
+        <button onclick="maNotifsTest()" id="maNotifsTestBtn" style="flex:1;background:#1a0800;border:2px solid #5d4037;color:#a08060;padding:8px;border-radius:6px;font-size:9px;font-weight:bold;letter-spacing:1px;cursor:pointer;">🧪 TEST</button>
       </div>
       </div>
   </div>
@@ -1668,20 +1824,20 @@ body.lightTheme .msReward{color:#a08060;}
     <div id="maAddBox" style="display:none;flex-direction:column;gap:8px;">
       <div style="font-size:9px;color:#888;letter-spacing:1px;padding-top:4px;border-top:1px solid #2a1200;">ADD ACCOUNT BY CODE</div>
       <input id="maCodeInp" type="text" maxlength="14" placeholder="PASTE CODE (#AAABBBCCCDDDD)" style="background:#0a0500;border:2px solid #5d4037;border-radius:6px;padding:9px;font-size:12px;color:#f1c40f;font-family:monospace;letter-spacing:1px;width:100%;text-transform:uppercase;">
-      <button onclick="pasteFromClipboard('maCodeInp')" style="background:#1a3a05;border:2px solid #4caf50;color:#4caf50;padding:8px;border-radius:6px;font-size:10px;font-weight:bold;letter-spacing:2px;cursor:pointer;margin-left:6px;">📋 PASTE</button>
-      <button onclick="maLookupCode()" style="background:#1a0800;border:2px solid #5d4037;color:#f1c40f;padding:8px;border-radius:6px;font-size:10px;font-weight:bold;letter-spacing:2px;cursor:pointer;">🔍 LOOK UP CODE</button>
+      <button onclick="pasteFromClipboard('maCodeInp')" id="maPasteBtn" style="background:#1a3a05;border:2px solid #4caf50;color:#4caf50;padding:8px;border-radius:6px;font-size:10px;font-weight:bold;letter-spacing:2px;cursor:pointer;margin-left:6px;">📋 PASTE</button>
+      <button onclick="maLookupCode()" id="maLookupCodeBtn" style="background:#1a0800;border:2px solid #5d4037;color:#f1c40f;padding:8px;border-radius:6px;font-size:10px;font-weight:bold;letter-spacing:2px;cursor:pointer;">🔍 LOOK UP CODE</button>
       <div id="maPreview" style="display:none;background:#0a0500;border:1px solid #5d4037;border-radius:6px;padding:10px;text-align:center;">
         <div id="maPreviewIco" style="font-size:28px;margin-bottom:4px;">🎭</div>
         <div id="maPreviewName" style="font-size:13px;font-weight:bold;color:#f1c40f;"></div>
         <div id="maPreviewWins" style="font-size:10px;color:#a08060;margin-top:2px;"></div>
         <div style="display:flex;gap:8px;margin-top:10px;">
-          <button onclick="maCancelAdd()" style="flex:1;background:#1a0800;border:2px solid #5d4037;color:#a08060;padding:8px;border-radius:6px;font-size:10px;font-weight:bold;cursor:pointer;">CANCEL</button>
+          <button onclick="maCancelAdd()" id="maCancelBtn" style="flex:1;background:#1a0800;border:2px solid #5d4037;color:#a08060;padding:8px;border-radius:6px;font-size:10px;font-weight:bold;cursor:pointer;">CANCEL</button>
           <button onclick="maConfirmAdd()" style="flex:1;background:#1565c0;border:2px solid #1976d2;color:#fff;padding:8px;border-radius:6px;font-size:10px;font-weight:bold;cursor:pointer;">✓ SWITCH TO THIS</button>
         </div>
       </div>
     </div>
-    <button onclick="maShowAddBox()" style="background:none;border:1px dashed #5d4037;color:#a08060;padding:8px;border-radius:6px;font-size:10px;font-weight:bold;letter-spacing:2px;cursor:pointer;">+ ADD ACCOUNT</button>
-    <button onclick="window.maCreateNewAccount&&window.maCreateNewAccount()" style="background:#1a3a05;border:2px solid #4caf50;color:#4caf50;padding:9px;border-radius:6px;font-size:10px;font-weight:bold;letter-spacing:2px;cursor:pointer;">✚ CREATE ACC</button>
+    <button onclick="maShowAddBox()" id="maAddAcctBtn" style="background:none;border:1px dashed #5d4037;color:#a08060;padding:8px;border-radius:6px;font-size:10px;font-weight:bold;letter-spacing:2px;cursor:pointer;">+ ADD ACCOUNT</button>
+    <button onclick="window.maCreateNewAccount&&window.maCreateNewAccount()" id="maCreateAccBtn" style="background:#1a3a05;border:2px solid #4caf50;color:#4caf50;padding:9px;border-radius:6px;font-size:10px;font-weight:bold;letter-spacing:2px;cursor:pointer;">✚ CREATE ACC</button>
       </div>
   </div>
 </div>
@@ -1845,7 +2001,7 @@ body.lightTheme .msReward{color:#a08060;}
   <div id="milestoneModalInner">
     <div style="display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:4px;">
       <h2 id="msTitle" style="margin:0;">WINS</h2>
-      <button id="msTrophyInfoBtn" class="infoBtn" type="button" data-info-key="trophies" style="position:absolute;right:0;display:none;" title="About Trophies" aria-label="About Trophies">ⓘ</button>
+      <button id="msTrophyInfoBtn" class="infoBtn" type="button" data-info-key="trophies" style="position:absolute;right:0;display:none;" title="About Trophies" aria-label="About Trophies">i</button>
     </div>
     <div class="msSubt" id="msSubtitle">Wins are forever — they never decrease.</div>
     <div id="msList"></div>
@@ -2020,6 +2176,15 @@ function goTo(id) {
   if (id==='skinsScreen') renderSkins();
   if (id==='pieceDetailScreen') renderPieceDetail();
   if (id==='catalogScreen') renderCatalog();
+  if (id==='skinDetailScreen' && window.renderSkinDetail) window.renderSkinDetail();
+  // background FX: stars on unlocked items, locks on locked ones
+  if (id==='pieceDetailScreen' && window.pdPreviewStart) window.pdPreviewStart(!!(window.isPieceUnlocked && window.isPieceUnlocked(currentDetailPiece)));
+  if (id!=='pieceDetailScreen' && window.pdPreviewStop) window.pdPreviewStop();
+  if (id==='skinDetailScreen' && window.sdPreviewStart){
+    const _sk=SKIN_DEFS.find(s=>s.id===skinDetailSkin);
+    window.sdPreviewStart(!_sk || isSkinUnlocked(_sk));
+  }
+  if (id!=='skinDetailScreen' && window.sdPreviewStop) window.sdPreviewStop();
 }
 
 // ═══════════════════════════════════════════
@@ -2524,16 +2689,72 @@ function drawPieceShape(ctx,type,pal,shadow){
   } else if(style === 'classic2d'){
     drawClassic2D(ctx, type, pal);
   } else if(style === 'wood'){
-    // Wood skin = realistic 3D piece silhouette drawn in wood tones
-    if(type==='P') drawP(ctx,pal);
-    else if(type==='R') drawR(ctx,pal);
-    else if(type==='N') drawN(ctx,pal);
-    else if(type==='B') drawB(ctx,pal);
-    else if(type==='Q') drawQ(ctx,pal);
-    else if(type==='K') drawK(ctx,pal);
+    // Wood skin = realistic 3D pieces. Scale them into the same box as the Main pieces
+    // so they never look tiny and never spill outside their square.
+    const WB={P:[12,29],R:[14,31.2],N:[14,37.2],B:[13,35.4],Q:[16,39.5],K:[15,39.2]}[type];
+    if(WB){
+      const k=Math.min(34/WB[0],43/WB[1])*0.97;
+      ctx.save();
+      ctx.translate(0, 8-12.2*k);
+      ctx.scale(k,k);
+      if(type==='P') drawP(ctx,pal);
+      else if(type==='R') drawR(ctx,pal);
+      else if(type==='N') drawN(ctx,pal);
+      else if(type==='B') drawB(ctx,pal);
+      else if(type==='Q') drawQ(ctx,pal);
+      else if(type==='K') drawK(ctx,pal);
+      ctx.restore();
+    }
   }
   if(shadow){ctx.shadowBlur=0;ctx.shadowOffsetY=0;}
 }
+
+// LPS shield artwork: glossy blue shield, translucent so the piece stays fully visible.
+// Centred on (cx, cy) and about `size` wide.
+function drawShieldBadge(ctx, cx, cy, size, alpha){
+  const w=size*0.52, h=size*0.60;
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.globalAlpha=(alpha==null?1:alpha);
+  function shieldPath(){
+    ctx.beginPath();
+    ctx.moveTo(0,-h);
+    ctx.quadraticCurveTo(w*0.38,-h*0.96, w*0.86,-h*0.64);
+    ctx.quadraticCurveTo(w*0.99,-h*0.54, w*0.98,-h*0.3);
+    ctx.lineTo(w*0.94,h*0.04);
+    ctx.bezierCurveTo(w*0.9,h*0.44, w*0.54,h*0.76, 0,h);
+    ctx.bezierCurveTo(-w*0.54,h*0.76, -w*0.9,h*0.44, -w*0.94,h*0.04);
+    ctx.lineTo(-w*0.98,-h*0.3);
+    ctx.quadraticCurveTo(-w*0.99,-h*0.54, -w*0.86,-h*0.64);
+    ctx.quadraticCurveTo(-w*0.38,-h*0.96, 0,-h);
+    ctx.closePath();
+  }
+  shieldPath();
+  ctx.shadowColor='rgba(0,180,255,.95)'; ctx.shadowBlur=size*0.18;
+  ctx.fillStyle='rgba(20,120,225,.5)'; ctx.fill();
+  ctx.shadowBlur=0;
+  const g=ctx.createRadialGradient(0,-h*0.05,w*0.05, 0,0,w*1.05);
+  g.addColorStop(0,'rgba(255,255,255,.55)');
+  g.addColorStop(0.45,'rgba(150,222,255,.45)');
+  g.addColorStop(0.8,'rgba(45,175,255,.55)');
+  g.addColorStop(1,'rgba(0,110,230,.65)');
+  ctx.fillStyle=g; ctx.fill();
+  shieldPath();
+  ctx.lineJoin='round';
+  ctx.lineWidth=Math.max(1.4,size*0.05);
+  ctx.strokeStyle='rgba(8,80,190,.95)'; ctx.stroke();
+  ctx.lineWidth=Math.max(0.8,size*0.022);
+  ctx.strokeStyle='rgba(170,245,255,.95)'; ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-w*0.62,-h*0.5);
+  ctx.quadraticCurveTo(-w*0.74,-h*0.18,-w*0.58,h*0.2);
+  ctx.strokeStyle='rgba(255,255,255,.8)';
+  ctx.lineWidth=Math.max(1.2,size*0.05);
+  ctx.lineCap='round';
+  ctx.stroke();
+  ctx.restore();
+}
+window.drawShieldBadge=drawShieldBadge;
 
 // ═══════════════════════════════════════════
 // WOOD STYLE PIECE DRAWINGS (FIX new batch — chunkier carved-from-log silhouettes)
@@ -2773,13 +2994,23 @@ function renderPiecesMenu(){
 
 // FIX (new batch): per-piece category metadata for piece-detail header bg/title
 const PIECE_CATEGORY = {
-  P: { label:'DEFENSE',         bg:'linear-gradient(135deg,#0e3b1d,#1f6a35,#0a2912)' },
-  R: { label:'CONTROL',         bg:'linear-gradient(135deg,#0a1f4a,#1f3f8a,#070f2a)' },
-  N: { label:'CAPTURE',         bg:'linear-gradient(135deg,#5a0a0a,#b03030,#3a0606)' },
-  B: { label:'CAPTURE',         bg:'linear-gradient(135deg,#5a0a0a,#b03030,#3a0606)' },
-  Q: { label:'ULTIMATE CONTROL',bg:'linear-gradient(135deg,#3aa0d8,#9be0ff,#3aa0d8)' },
-  K: { label:'VALUABLE',        bg:'linear-gradient(135deg,#8a6010,#f1c40f,#fff8a0,#b88a18)' },
+  P: { label:'DEFENSE',         bg:'linear-gradient(135deg,#0e3b1d,#1f6a35,#0a2912)', bgLight:'linear-gradient(135deg,#cfe9d4,#a9d8b5,#dff2e2)' },
+  R: { label:'CONTROL',         bg:'linear-gradient(135deg,#0a1f4a,#1f3f8a,#070f2a)', bgLight:'linear-gradient(135deg,#cfd9f3,#a8bce8,#e2e9fa)' },
+  N: { label:'CAPTURE',         bg:'linear-gradient(135deg,#5a0a0a,#b03030,#3a0606)', bgLight:'linear-gradient(135deg,#f2cfcf,#e3a9a9,#fae2e2)' },
+  B: { label:'CAPTURE',         bg:'linear-gradient(135deg,#5a0a0a,#b03030,#3a0606)', bgLight:'linear-gradient(135deg,#f2cfcf,#e3a9a9,#fae2e2)' },
+  Q: { label:'ULTIMATE CONTROL',bg:'linear-gradient(135deg,#3aa0d8,#9be0ff,#3aa0d8)', bgLight:'linear-gradient(135deg,#bfe3f5,#e3f4fd,#bfe3f5)' },
+  K: { label:'VALUABLE',        bg:'linear-gradient(135deg,#8a6010,#f1c40f,#fff8a0,#b88a18)', bgLight:'linear-gradient(135deg,#f5e3a0,#fbeeb8,#fff8d8)' },
 };
+// Light mode uses a pastel header; dark mode keeps the category gradient.
+function applyPieceDetailHeader(){
+  const cat = currentDetailPiece && PIECE_CATEGORY[currentDetailPiece];
+  if(!cat) return;
+  const h = document.getElementById('pdHeader');
+  if(h) h.style.background = cat.bg;
+  const tint = document.getElementById('pdTint');
+  if(tint) tint.style.background = cat.bg;
+}
+window.applyPieceDetailHeader = applyPieceDetailHeader;
 // FIX (new batch): color toggle for piece-detail preview (white vs black)
 let pdPreviewColor = 'w';
 
@@ -2790,10 +3021,8 @@ function openPieceDetail(t){
   const cat = PIECE_CATEGORY[t];
   document.getElementById('pdTitleBig').textContent = PIECE_NAMES[t].toUpperCase();
   document.getElementById('pdTitleSub').textContent = cat.label;
-  document.getElementById('pdHeader').style.background = cat.bg;
-  // Body tint: same category gradient as the strip, washed out so the header stays dominant
-  const tint = document.getElementById('pdTint');
-  if(tint) tint.style.background = cat.bg;
+  // Header bg + body tint: pastel in light mode, category gradient in dark mode
+  applyPieceDetailHeader();
   // Reset color toggle UI
   document.querySelectorAll('#sdColorCol .sdColorDot').forEach(d=>{
     d.classList.toggle('on', d.dataset.c==='w');
@@ -2802,7 +3031,6 @@ function openPieceDetail(t){
   closeSkinDrawer();
   if(window.closePdInfo) window.closePdInfo();
   if(window.closePdTry) window.closePdTry();
-  if(window.pdPreviewStart) window.pdPreviewStart(!!(window.isPieceUnlocked && window.isPieceUnlocked(t)));
   goTo('pieceDetailScreen');
 }
 
@@ -2885,9 +3113,9 @@ function renderSkinDrawer(){
       lock.setAttribute('aria-label',lockedNotice);
       card.appendChild(lock);
     }
-    card.appendChild(makeSkinTryChip(currentDetailPiece, sk.id));
     card.onclick = ()=>{
-      if(!unlocked){ showToast('🔒 '+lockedNotice); return; }
+      // Locked skins open the same skin menu as Main skins (they are not equipped).
+      if(!unlocked){ closeSkinDrawer(); openSkinDetail(currentDetailPiece, sk.id, 'pieceDetailScreen'); return; }
       pieceSkins[currentDetailPiece] = sk.id;
       savePersistedSkins();
       renderPieceDetail();
@@ -2956,14 +3184,9 @@ function renderSkins(){
       : '<img class="lockIco" src="img/pd-lock-closed.png" alt=""> '+lockedLabel;
     div.appendChild(c); div.appendChild(lbl);
     div.appendChild(sub);
-    div.appendChild(makeSkinTryChip(currentDetailPiece, sk.id));
+    // Tapping a skin (locked or not) opens its own tab (piece enlarged + TRY + colour choice).
     div.onclick=()=>{
-      if(!unlocked){ showToast('🔒 '+lockedNotice); return; }
-      pieceSkins[currentDetailPiece]=sk.id;
-      savePersistedSkins();
-      renderPieceDetail();
-      renderPiecesMenu();
-      renderSkins();
+      openSkinDetail(currentDetailPiece, sk.id, 'skinsScreen');
     };
     grid.appendChild(div);
     const x=c.getContext('2d'); x.save();x.translate(32,52);
@@ -2991,8 +3214,9 @@ function renderCatalog(){
   const skinsOrder = SKIN_DEFS.filter(s => catFilterMode==='all' || s.cat===catFilterMode);
   pieces.forEach(pt=>{
     skinsOrder.forEach(sk=>{
+      const unlocked = isSkinUnlocked(sk);
       const card = document.createElement('div');
-      card.className = 'catCard';
+      card.className = 'catCard' + (unlocked ? '' : ' lockedSkin');
       const c = document.createElement('canvas');
       c.className = 'catCardCanvas';
       c.width = 54; c.height = 54;
@@ -3000,7 +3224,7 @@ function renderCatalog(){
       nm.className = 'catCardName';
       nm.textContent = sk.name + ' ' + PIECE_NAMES[pt];
       card.appendChild(c); card.appendChild(nm);
-      card.appendChild(makeSkinTryChip(pt, sk.id));
+      card.onclick = ()=>openSkinDetail(pt, sk.id, 'catalogScreen');
       grid.appendChild(card);
       const x = c.getContext('2d');
       x.save(); x.translate(27, 44);
@@ -3010,6 +3234,53 @@ function renderCatalog(){
     });
   });
 }
+
+// ═══════════════════════════════════════════
+// SKIN DETAIL TAB (opened from Piece's Skins or Catalog)
+//   Enlarged piece in the chosen skin, TRY in the bottom-left corner and
+//   the white / black colour choice right next to it.
+// ═══════════════════════════════════════════
+let skinDetailPiece='P', skinDetailSkin='classic', skinDetailColor='w', skinDetailOrigin='skinsScreen';
+function openSkinDetail(piece, skinId, origin){
+  const sk=SKIN_DEFS.find(s=>s.id===skinId);
+  const unlocked=!sk || isSkinUnlocked(sk);
+  skinDetailPiece=piece; skinDetailSkin=skinId; skinDetailColor='w';
+  skinDetailOrigin=origin||'skinsScreen';
+  // A locked skin opens the same menu, but it is not equipped on the piece.
+  if(unlocked && pieceSkins[piece]!==skinId){ pieceSkins[piece]=skinId; savePersistedSkins(); renderPiecesMenu(); }
+  goTo('skinDetailScreen');
+}
+window.openSkinDetail=openSkinDetail;
+function closeSkinDetail(){ goTo(skinDetailOrigin||'skinsScreen'); }
+window.closeSkinDetail=closeSkinDetail;
+function setSkinDetailColor(col){
+  skinDetailColor = (col==='b') ? 'b' : 'w';
+  renderSkinDetail();
+}
+window.setSkinDetailColor=setSkinDetailColor;
+function renderSkinDetail(){
+  const c=document.getElementById('skinDetailCanvas'); if(!c) return;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const cssW=300, cssH=300;
+  c.width=cssW*dpr; c.height=cssH*dpr; c.style.width=cssW+'px'; c.style.height=cssH+'px';
+  const x=c.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0);
+  x.clearRect(0,0,cssW,cssH);
+  x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
+  x.save(); x.translate(cssW/2, cssH*0.74); x.scale(3.5,3.5);
+  drawPieceShape(x, skinDetailPiece, getPal(skinDetailColor==='w', skinDetailSkin), true);
+  x.restore();
+  const sk=SKIN_DEFS.find(s=>s.id===skinDetailSkin);
+  const title=document.getElementById('skinDetailTitle');
+  if(title) title.textContent=((sk?sk.name:'Main')+' '+PIECE_NAMES[skinDetailPiece]).toUpperCase();
+  document.querySelectorAll('#skinDetailColors .sdColorChoice').forEach(b=>b.classList.toggle('on', b.dataset.c===skinDetailColor));
+  const tb=document.getElementById('skinDetailTry');
+  if(tb) tb.textContent=window.tr?window.tr('pd.try','TRY'):'TRY';
+}
+window.renderSkinDetail=renderSkinDetail;
+function openSkinDetailTry(){
+  if(window.openPdTry) window.openPdTry(skinDetailPiece, skinDetailSkin, skinDetailColor);
+}
+window.openSkinDetailTry=openSkinDetailTry;
 
 // ═══════════════════════════════════════════
 // LOADING (FIX 2: removed countdown — now in splash)
@@ -3337,13 +3608,17 @@ let lpsMoves=0,lpsRounds=0,lpsPoisonOn=false,lpsPoisonStg=0;
 const LPS_HOME_RESET_ROUNDS = 5;
 let lpsCapMoves = 0;
 let lpsStats={kills:0,killer:'-'};
-let lpsParticles=[],lpsSkulls=[];
+let lpsParticles=[],lpsSkulls=[],lpsPops=[];
 let lps1v1=false,lps1v1T=0;
 let lpsValMoves=[];
 let lpsNumPlayers=6;   // 6 for N/R/B, 4 for P/Q
 let lpsMode='standard'; // 'standard' | 'pawn' | 'queen'
 
-const LPS_NAMES=['','Player 2','Player 3','Player 4','Player 5','Player 6'];
+const LPS_NAMES=['','Bot 1','Bot 2','Bot 3','Bot 4','Bot 5'];
+function lpsPlayerName(pl){
+  if(pl===0) return profile.name||'Player 1';
+  return (window.lpsRemoteNames&&window.lpsRemoteNames[pl])||LPS_NAMES[pl]||('Bot '+pl);
+}
 
 function lpsPoison(x,y){
   return lpsPoisonAtStage(x,y,lpsPoisonStg);
@@ -3379,7 +3654,7 @@ function initLPS(type){
   lpsBoard=Array(8).fill(0).map(()=>Array(8).fill(null));
   window._repFrames = [];
   lpsTurn=0;lpsMoves=0;lpsRounds=0;lpsPoisonStg=0;lpsPoisonOn=false;lpsCapMoves=0;
-  lpsStats={kills:0,killer:'-'};lpsParticles=[];lpsSkulls=[];
+  lpsStats={kills:0,killer:'-'};lpsParticles=[];lpsSkulls=[];lpsPops=[];
   lps1v1=false;lps1v1T=0;lpsSel=null;lpsValMoves=[];lpsRunning=false;
   document.getElementById('lpsEndOverlay').classList.remove('show');
   document.getElementById('lpsExitWrap').style.display='none';
@@ -3394,9 +3669,9 @@ function initLPS(type){
   // Random starting turn from those alive
   const aliveNow=lpsAlive();
   lpsTurn=aliveNow[Math.floor(Math.random()*aliveNow.length)];
-  document.getElementById('lpsTurnNum').textContent=lpsTurn+1;
+  document.getElementById('lpsTurnNum').textContent=lpsPlayerName(lpsTurn);
   // v0.06 — AI first kick is deferred to the showEventOverlay onDone callback in launchLPS (prevents AI moving during the countdown overlay)
-  document.getElementById('lpsShieldTxt').textContent='🛡 Shield active';
+  document.getElementById('lpsShieldTxt').textContent='🛡 Shield';
   goTo('lpsScreen');
   lpsRunning=true;
   requestAnimationFrame(lpsLoop);
@@ -3631,7 +3906,14 @@ function lpsNextTurn(){
     try{ window._pushRepFrame && window._pushRepFrame(window._snapLpsBoard()); }catch(e){}
   }
   lpsBoard.forEach(r=>r.forEach(p=>{
-    if(p&&p.player===lpsTurn){p.shieldTurns++;if(p.shieldTurns>=2)p.shield=false;}
+    if(p&&p.player===lpsTurn){
+      p.shieldTurns++;
+      if(p.shieldTurns>=2 && p.shield){
+        p.shield=false;
+        // Small bubble pop where the shield breaks (drawn in lpsDraw).
+        lpsPops.push({x:p.px+LTL/2,y:p.py+LTL/2,t:Date.now(),seed:Math.random()*6.283});
+      }
+    }
   }));
   // FIX 7/8: Use lpsNumPlayers for round counting
   // FIX (new batch): in pawn mode, poison advances 1 full round slower than standard
@@ -3665,7 +3947,7 @@ function lpsNextTurn(){
   if(alive.length<=1){try{window._pushRepFrame&&window._pushRepFrame(window._snapLpsBoard());}catch(e){}lpsEnd(alive);return;}
   if(alive.length===2&&!lps1v1){lps1v1=true;lps1v1T=Date.now();}
   do{lpsTurn=(lpsTurn+1)%lpsNumPlayers;}while(!alive.includes(lpsTurn));
-  document.getElementById('lpsTurnNum').textContent=lpsTurn+1;
+  document.getElementById('lpsTurnNum').textContent=lpsPlayerName(lpsTurn);
   const anyShield=lpsBoard.some(r=>r.some(p=>p&&p.shield));
   document.getElementById('lpsShieldTxt').textContent=
     lpsPoisonOn?(anyShield?'🛡+☠':'☠ lvl.'+lpsPoisonStg):(anyShield?'🛡 Shield':'🛡 Expired');
@@ -3700,7 +3982,7 @@ function lpsDoMove(sx,sy,dx,dy){
     lpsCapMoves=0;
     if(lpsTurn===0) lpsStats.kills++;
     if(target.player===0){
-      lpsStats.killer='Piece '+(lpsTurn+1);
+      lpsStats.killer=lpsPlayerName(lpsTurn);
       if(lpsAlive().length===2) window._lps2ndPlace=true;
     }
     spawnParticles(lpsParticles,LPS_PAD+dx*LTL+LTL/2,LPS_PAD+dy*LTL+LTL/2);
@@ -3904,36 +4186,73 @@ function lpsDraw(){
     // all other players render with the default Classic skin so it's clear which is yours.
     // In a try simulation the piece keeps the skin that was tried (even a locked one).
     const mySkin = (window._lpsSim && window._lpsSimSkin && p.player===0) ? window._lpsSimSkin : pieceSkins[p.type];
-    const pal=getPal(p.isLight, p.player===0 ? mySkin : 'classic');
+    const myLight = (window._lpsSim && window._lpsSimColor && p.player===0) ? (window._lpsSimColor==='w') : p.isLight;
+    const pal=getPal(myLight, p.player===0 ? mySkin : 'classic');
+    const pcx=p.px+LTL/2, pcy=p.py+LTL/2;
     lpsX.save();
-    lpsX.translate(p.px+LTL/2,p.py+LTL/2+LTL*0.32);
+    lpsX.translate(pcx,pcy+LTL*0.30);
     lpsX.rotate(p.rot||0);
     if(p.denyAnim>0){lpsX.fillStyle='rgba(255,60,60,.75)';lpsX.beginPath();lpsX.arc(0,0,LTL*.44,0,Math.PI*2);lpsX.fill();}
-    if(p.shield){
-      const t=now*.003;
-      lpsX.strokeStyle='#00E5FF';lpsX.lineWidth=2.5;lpsX.shadowColor='#00E5FF';lpsX.shadowBlur=7;
-      lpsX.beginPath();lpsX.arc(0,0,20,0,Math.PI*2);lpsX.stroke();lpsX.shadowBlur=0;
-      for(let i=0;i<3;i++){const a=t+i*(Math.PI*2/3);lpsX.fillStyle='rgba(0,229,255,.85)';lpsX.beginPath();lpsX.arc(Math.cos(a)*20,Math.sin(a)*20,2,0,Math.PI*2);lpsX.fill();}
-    }
     if(p.poisonTurns>=2){const al=.28+Math.abs(Math.sin(now*.008))*.45;lpsX.fillStyle=`rgba(255,0,0,${al})`;lpsX.beginPath();lpsX.arc(0,0,21,0,Math.PI*2);lpsX.fill();}
     // FIX (new batch): pawns no longer rotated — always upright
     lpsX.save();
+    lpsX.scale(0.86,0.86);
     drawPieceShape(lpsX,p.type,pal,true);
     lpsX.restore();
-    const label=p.player===0?profile.name:(window.lpsRemoteNames&&window.lpsRemoteNames[p.player])||LPS_NAMES[p.player];
+    lpsX.restore();
+    // Shield sits OVER the piece, smaller and translucent, so the piece, the shield
+    // and the yellow/red square overlay all stay visible.
+    if(p.shield){
+      const pulse=0.42+Math.abs(Math.sin(now*.003))*0.08;
+      drawShieldBadge(lpsX, pcx, pcy, LTL*0.85, pulse);
+    }
+    const label=lpsPlayerName(p.player);
     if(label){
+      lpsX.save();
       lpsX.shadowBlur=0;lpsX.shadowOffsetY=0;
       const short=label.substring(0,10);
       lpsX.font='bold 8px Verdana';lpsX.textAlign='center';lpsX.textBaseline='middle';
       const measured=lpsX.measureText(short).width;
       const tw=Math.max(measured+10,24);
       lpsX.fillStyle='rgba(0,0,0,.78)';
-      lpsX.beginPath();lpsX.roundRect(-tw/2,-LTL/2-15-LTL*0.32,tw,13,3);lpsX.fill();
+      lpsX.beginPath();lpsX.roundRect(pcx-tw/2,pcy-LTL/2-15,tw,13,3);lpsX.fill();
       lpsX.fillStyle=p.player===0?profile.color:'#ddd';
-      lpsX.fillText(short,0,-LTL/2-9-LTL*0.32);
+      lpsX.fillText(short,pcx,pcy-LTL/2-9);
+      lpsX.restore();
+    }
+  }));
+  // Shield break: small bubble pop (expanding ring + a few tiny droplets), subtle.
+  for(let i=lpsPops.length-1;i>=0;i--){
+    const q=lpsPops[i]; const a=(now-q.t)/360;
+    if(a>=1){lpsPops.splice(i,1);continue;}
+    const fade=1-a, r0=LTL*0.16+a*LTL*0.24;
+    lpsX.save();
+    lpsX.globalAlpha=fade*0.55;
+    lpsX.strokeStyle='rgba(185,235,255,.95)'; lpsX.lineWidth=1.6*(1-a)+0.4;
+    lpsX.beginPath(); lpsX.arc(q.x,q.y,r0,0,Math.PI*2); lpsX.stroke();
+    lpsX.globalAlpha=fade*0.28;
+    lpsX.lineWidth=1;
+    lpsX.beginPath(); lpsX.arc(q.x,q.y,r0*0.62,0,Math.PI*2); lpsX.stroke();
+    lpsX.fillStyle='rgba(210,245,255,.95)';
+    lpsX.globalAlpha=fade*0.6;
+    for(let d=0;d<5;d++){
+      const ang=q.seed+d*1.2566, rr=r0+3+6*a;
+      lpsX.beginPath(); lpsX.arc(q.x+Math.cos(ang)*rr,q.y+Math.sin(ang)*rr,1.5*(1-a)+0.4,0,Math.PI*2); lpsX.fill();
     }
     lpsX.restore();
-  }));
+  }
+  // Keep the yellow/red move overlays readable over pieces and shields.
+  if(lpsSel){
+    const hx=LPS_PAD+lpsSel.x*LTL, hy=LPS_PAD+lpsSel.y*LTL;
+    lpsX.fillStyle='rgba(255,215,0,.16)'; lpsX.fillRect(hx,hy,LTL,LTL);
+    lpsX.strokeStyle='#FFD700'; lpsX.lineWidth=2.5; lpsX.strokeRect(hx+2,hy+2,LTL-4,LTL-4);
+  }
+  lpsValMoves.forEach(m=>{
+    if(!m.atk) return;
+    const hx=LPS_PAD+m.x*LTL, hy=LPS_PAD+m.y*LTL;
+    lpsX.fillStyle='rgba(220,50,50,.32)'; lpsX.fillRect(hx,hy,LTL,LTL);
+    lpsX.strokeStyle='#e74c3c'; lpsX.lineWidth=3; lpsX.strokeRect(hx+2,hy+2,LTL-4,LTL-4);
+  });
   lpsX.font='12px Arial';lpsX.textAlign='center';
   lpsSkulls.forEach(s=>{lpsX.globalAlpha=Math.max(0,s.life/35);lpsX.fillText('💀',s.x,s.y);});
   lpsX.globalAlpha=1;
@@ -4188,7 +4507,7 @@ function ccEndMove(){
       window.ccPlayerChecks = (window.ccPlayerChecks||0) + 1;
     }
     const tn=ccTurn==='w'?'WHITE':'BLACK';
-    document.getElementById('classicInfo').textContent='CLASSIC CHESS — '+tn+' TURN';
+    document.getElementById('classicInfo').innerHTML='<span class="turnLbl">TURN</span><span class="turnVal">'+tn+'</span>';
     document.getElementById('classicMsg').textContent=ccCheck?'⚠ CHECK!':'';
   }
   ccSel=null;ccValMoves=[];
@@ -4227,7 +4546,7 @@ function initClassic(){
   // v0.06 — reset per-match stats
   window.ccPlayerKills=0; window.ccPlayerChecks=0;
   document.getElementById('classicEndOverlay').classList.remove('show');
-  document.getElementById('classicInfo').textContent='CLASSIC CHESS — WHITE TURN';
+  document.getElementById('classicInfo').innerHTML='<span class="turnLbl">TURN</span><span class="turnVal">WHITE</span>';
   document.getElementById('classicMsg').textContent='';
   // FIX 11: Team labels (per team, not per piece). Player on bottom row.
   const myTeam = _playerChoseBlack ? 'BLACK' : 'WHITE';
@@ -4235,7 +4554,7 @@ function initClassic(){
   const topEl = document.getElementById('ccTopTeam');
   const botEl = document.getElementById('ccBotTeam');
   const _ccIcon = window.profileIcon || '🎭';
-  topEl.textContent = oppTeam + ' TEAM — 🤖 AI';
+  topEl.textContent = oppTeam + ' TEAM — 🤖 Bot 1';
   topEl.style.color = _playerChoseBlack ? '#fff' : '#bbb';
   botEl.textContent = myTeam + ' TEAM — ' + _ccIcon + ' ' + profile.name;
   botEl.style.color = profile.color;
@@ -4406,14 +4725,14 @@ function initGTS(){
   gtsFlip = (window.gtsPlayerColor === 'b');
   gtsUpdateHpBar();
   document.getElementById('gtsEndOverlay').classList.remove('show');
-  document.getElementById('gtsInfo').textContent='GRIND THE SAFE — WHITE TURN';
+  document.getElementById('gtsInfo').innerHTML='<span class="turnLbl">TURN</span><span class="turnVal">WHITE</span>';
   document.getElementById('gtsMsg').textContent='Crack the enemy safe!';
   // FIX 11: Team labels for GTS — reflect the player's actual color
   const topEl = document.getElementById('gtsTopTeam');
   const botEl = document.getElementById('gtsBotTeam');
   const _gtsIcon = window.profileIcon || '🎭';
   const _playerIsBlack = (window.gtsPlayerColor === 'b');
-  topEl.textContent = _playerIsBlack ? 'WHITE TEAM — 🤖 AI' : 'BLACK TEAM — 🤖 AI';
+  topEl.textContent = _playerIsBlack ? 'WHITE TEAM — 🤖 Bot 1' : 'BLACK TEAM — 🤖 Bot 1';
   topEl.style.color = _playerIsBlack ? '#f1c40f' : '#bbb';
   botEl.textContent = _playerIsBlack ? 'BLACK TEAM — ' + _gtsIcon + ' ' + profile.name : 'WHITE TEAM — ' + _gtsIcon + ' ' + profile.name;
   botEl.style.color = _playerIsBlack ? '#f1c40f' : profile.color;
@@ -4606,7 +4925,7 @@ function gtsEndMove(){
     return;
   }
   const tn = gtsTurn==='w' ? 'WHITE' : 'BLACK';
-  document.getElementById('gtsInfo').textContent='GRIND THE SAFE — '+tn+' TURN';
+  document.getElementById('gtsInfo').innerHTML='<span class="turnLbl">TURN</span><span class="turnVal">'+tn+'</span>';
   gtsSel=null;gtsValMoves=[];
 }
 
@@ -4761,6 +5080,7 @@ function setTheme(t){
   const oldL = document.getElementById('themeLightBtn');
   if(oldD) oldD.classList.toggle('on', t==='dark');
   if(oldL) oldL.classList.toggle('on', t==='light');
+  if(typeof applyPieceDetailHeader==='function') applyPieceDetailHeader();
   try{ localStorage.setItem('chessstar_theme', t); }catch(e){}
 }
 function toggleTheme(){
@@ -5077,7 +5397,8 @@ function initQOC(){
   const _qocIcon = window.profileIcon || '🎭';
   document.getElementById('qocBotTeam').textContent = 'YOU — ' + _qocIcon + ' ' + (profile.name||'Player 1');
   document.getElementById('qocBotTeam').style.color = profile.color || '#fff';
-  document.getElementById('qocTopTeam').textContent = '🤖 OPPONENT';
+  document.getElementById('qocTopTeam').textContent = '🤖 Bot 1';
+  document.getElementById('qocInfo').innerHTML = '<span class="turnLbl">TURN</span><span class="turnVal">WHITE</span>';
   goTo('qocScreen');
   qocStartRandomizer();
   requestAnimationFrame(qocLoop);
@@ -5183,6 +5504,7 @@ function qocDoMove(fr,fc,tr,tc,mv){
     return;
   }
   qocTurn = qocTurn==='w' ? 'b' : 'w';
+  document.getElementById('qocInfo').innerHTML = '<span class="turnLbl">TURN</span><span class="turnVal">' + (qocTurn==='w'?'WHITE':'BLACK') + '</span>';
   qocPlies++;
   const myCol2 = qocPlayerColor||'w';
   document.getElementById('qocMsg').textContent = qocTurn===myCol2 ? 'Your turn' : 'Opponent thinking...';
@@ -5948,18 +6270,19 @@ function qocApplyPerk(perk){
     _maListSig = sig;
     if(window._v08RenderAccountsList){ window._v08RenderAccountsList(); return; }
     list.innerHTML='';
+    const lt=document.body.classList.contains('lightTheme');
     if(!all.length){
-      list.innerHTML='<div style="font-size:10px;color:#888;text-align:center;padding:8px;">No saved accounts yet</div>';
+      list.innerHTML='<div style="font-size:10px;color:'+(lt?'#7a4e20':'#888')+';text-align:center;padding:8px;">No saved accounts yet</div>';
       return;
     }
     all.forEach(a=>{
       const row=document.createElement('div');
       const isCur=a.code===myCode;
-      row.style.cssText='display:flex;align-items:center;gap:8px;background:'+(isCur?'rgba(25,118,210,.2)':'#0a0500')+';border:1px solid '+(isCur?'#1976d2':'#5d4037')+';border-radius:6px;padding:8px;cursor:'+(isCur?'default':'pointer')+';';
+      row.style.cssText='display:flex;align-items:center;gap:8px;background:'+(isCur?(lt?'rgba(25,118,210,.12)':'rgba(25,118,210,.2)'):(lt?'#fff8e8':'#0a0500'))+';border:1px solid '+(isCur?'#1976d2':(lt?'#a08060':'#5d4037'))+';border-radius:6px;padding:8px;cursor:'+(isCur?'default':'pointer')+';';
       row.innerHTML='<div style="font-size:20px;">🎭</div>'
         +'<div style="flex:1;min-width:0;">'
           +'<div style="font-size:11px;font-weight:bold;color:'+(a.color||'#f1c40f')+';overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+escapeHtml(a.name||'Player')+(isCur?' <span style="font-size:9px;color:#4caf50;">(active)</span>':' ')+'</div>'
-          +'<div style="font-size:9px;color:#888;">'+a.wins+' wins</div>'
+          +'<div style="font-size:9px;color:'+(lt?'#7a4e20':'#888')+';">'+a.wins+' wins</div>'
         +'</div>';
       if(!isCur){
         const sw=document.createElement('button');
@@ -6677,6 +7000,7 @@ function qocApplyPerk(perk){
   function renderReplaysList(){
     const list = $('replaysList'); if(!list) return;
     const reps = loadReplays();
+    const lt = document.body.classList.contains('lightTheme');
     list.innerHTML = '';
     if(!reps.length){
       list.innerHTML = '<div id="frEmpty" style="text-align:center;padding:30px 16px;color:#a08060;font-size:11px;letter-spacing:1px;">No matches recorded yet.<br><span style="font-size:9px;color:#666;">Play a game to see your match history here.</span></div>';
@@ -6700,13 +7024,13 @@ function qocApplyPerk(perk){
       if(typeof r.hits==='number' && r.hits>0) chips.push('🎯 '+r.hits+' hits');
       const moves = r.frames ? r.frames.length : 0;
       if(moves>0) chips.push('🔄 '+moves+' moves');
-      const modeTag = r.mode ? '<span style="font-size:8px;background:#2a1200;border:1px solid #5d4037;border-radius:3px;padding:1px 5px;color:#a08060;letter-spacing:.5px;">'+r.mode.toUpperCase()+'</span>' : '';
+      const modeTag = r.mode ? '<span style="font-size:8px;background:'+(lt?'#fff8e8':'#2a1200')+';border:1px solid '+(lt?'#a08060':'#5d4037')+';border-radius:3px;padding:1px 5px;color:'+(lt?'#7a4e20':'#a08060')+';letter-spacing:.5px;">'+r.mode.toUpperCase()+'</span>' : '';
       div.innerHTML =
         '<div class="repIco">'+evIco+'</div>'
         +'<div class="repInfo">'
           +'<div class="repTitle" style="display:flex;align-items:center;gap:5px;">'+escapeHtml(evName)+' '+modeTag+'</div>'
           +'<div class="repMeta" style="margin-top:3px;">'+dateStr+' '+timeStr+'</div>'
-          +(chips.length ? '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;">'+chips.map(c=>'<span style="font-size:8px;color:#c8a060;background:#1a0800;border:1px solid #3e1a00;border-radius:4px;padding:1px 5px;">'+c+'</span>').join('')+'</div>' : '')
+          +(chips.length ? '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;">'+chips.map(c=>'<span style="font-size:8px;color:'+(lt?'#7a4e20':'#c8a060')+';background:'+(lt?'#fff8e8':'#1a0800')+';border:1px solid '+(lt?'#a08060':'#3e1a00')+';border-radius:4px;padding:1px 5px;">'+c+'</span>').join('')+'</div>' : '')
         +'</div>'
         +'<div class="repResult '+cls+'" style="display:flex;flex-direction:column;align-items:center;gap:2px;">'
           +'<span style="font-size:16px;'+(r.result==='draw'?'filter:drop-shadow(0 0 1.5px #000) drop-shadow(0 0 1.5px #000);':'')+'">'+resultIco+'</span>'
@@ -6900,9 +7224,9 @@ function qocApplyPerk(perk){
         x.save();
         if(skin==='wood' && typeof getPal==='function' && typeof drawPieceShape==='function'){
           const pal=getPal(isLight,'wood');
-          x.translate(px2,py2);
-          // Scale to fit tile
-          const scaleF=tl/52;
+          x.translate(px2,py2+tl*0.27);
+          // Scale to fit tile (same footprint as the Main pieces)
+          const scaleF=tl/48;
           x.scale(scaleF,scaleF);
           drawPieceShape(x,p.t||'P',pal,false);
         } else {
@@ -6923,12 +7247,9 @@ function qocApplyPerk(perk){
           }
         }
         x.restore();
-        // Draw shield glow for shielded pieces
+        // Shield sits over the piece in replays too (smaller, translucent).
         if(p.sh){
-          x.save();
-          x.strokeStyle='#00E5FF'; x.lineWidth=2; x.shadowColor='#00E5FF'; x.shadowBlur=8;
-          x.beginPath(); x.arc(px2,py2,tl*0.44,0,Math.PI*2); x.stroke();
-          x.shadowBlur=0; x.restore();
+          drawShieldBadge(x, px2, py2, tl*0.85, 0.55);
         }
       });
     }
@@ -7628,8 +7949,8 @@ function qocApplyPerk(perk){
       'stats.captures':'Captures','stats.checks':'Checks given','stats.safeHits':'Safe hits','stats.queens':'Queens promoted',
       'skin.locked':'LOCKED','skin.lockedNotice':'This skin is locked for now',
       'piece.unlocked':'Unlocked','piece.lockedNeeds':'Locked — needs',
-      'pd.try':'TRY','pd.infoTitle':'HOW IT MOVES','pd.close':'CLOSE',
-      'pd.pawnOriginal':'Original Movement for Pawn','pd.pawnGeneral':"Pawn's General Movement",
+      'pd.try':'TRY','pd.infoTitle':'HOW IT MOVES AND CAPTURES','pd.close':'CLOSE',
+      'pd.pawnOriginal':'Original Moves & Captures for Pawn','pd.pawnGeneral':"Pawn's General Moves & Captures",
       'pd.training':'Training Table','pd.lpsMatch':'LPS match','pd.cancel':'Cancel',
       'pd.exit':'EXIT','pd.simOver':'SIMULATION OVER','pd.noMoves':'No moves — passing',
       'pd.trainHint':'No turns · statues come back after 5 moves without a capture'
@@ -7649,8 +7970,8 @@ function qocApplyPerk(perk){
       'stats.captures':'Capturi','stats.checks':'Șahuri date','stats.safeHits':'Lovituri seif','stats.queens':'Regine promovate',
       'skin.locked':'BLOCAT','skin.lockedNotice':'Acest skin este blocat momentan',
       'piece.unlocked':'Deblocat','piece.lockedNeeds':'Blocat — necesită',
-      'pd.try':'ÎNCEARCĂ','pd.infoTitle':'CUM SE MIȘCĂ','pd.close':'ÎNCHIDE',
-      'pd.pawnOriginal':'Mișcarea originală a pionului','pd.pawnGeneral':'Mișcarea generală a pionului',
+      'pd.try':'ÎNCEARCĂ','pd.infoTitle':'CUM SE MIȘCĂ ȘI CAPTUREAZĂ','pd.close':'ÎNCHIDE',
+      'pd.pawnOriginal':'Mutările și capturările originale ale pionului','pd.pawnGeneral':'Mutările și capturările generale ale pionului',
       'pd.training':'Masă de antrenament','pd.lpsMatch':'Meci LPS','pd.cancel':'Anulează',
       'pd.exit':'IEȘIRE','pd.simOver':'SIMULARE ÎNCHEIATĂ','pd.noMoves':'Nicio mutare — trec',
       'pd.trainHint':'Fără ture · statuile reapar după 5 mutări fără captură'
@@ -7670,8 +7991,8 @@ function qocApplyPerk(perk){
       'stats.captures':'Захваты','stats.checks':'Шахи','stats.safeHits':'Удары по сейфу','stats.queens':'Превращений в ферзя',
       'skin.locked':'ЗАБЛОКИРОВАНО','skin.lockedNotice':'Этот скин пока заблокирован',
       'piece.unlocked':'Открыто','piece.lockedNeeds':'Закрыто — нужно',
-      'pd.try':'ПРОБА','pd.infoTitle':'КАК ХОДИТ','pd.close':'ЗАКРЫТЬ',
-      'pd.pawnOriginal':'Оригинальный ход пешки','pd.pawnGeneral':'Общий ход пешки',
+      'pd.try':'ПРОБА','pd.infoTitle':'КАК ХОДИТ И БЬЁТ','pd.close':'ЗАКРЫТЬ',
+      'pd.pawnOriginal':'Оригинальные ходы и взятия пешки','pd.pawnGeneral':'Общие ходы и взятия пешки',
       'pd.training':'Тренировочный стол','pd.lpsMatch':'Матч LPS','pd.cancel':'Отмена',
       'pd.exit':'ВЫХОД','pd.simOver':'СИМУЛЯЦИЯ ЗАВЕРШЕНА','pd.noMoves':'Нет ходов — пропуск',
       'pd.trainHint':'Без ходов · статуи возвращаются через 5 ходов без взятия'
@@ -9659,16 +9980,17 @@ function _v08RenderAccountsList(){
     if(idx>=0)saved[idx]=cur; else saved.push(cur);
     localStorage.setItem(SA_KEY,JSON.stringify(saved));
   }
+  const lt=document.body.classList.contains('lightTheme');
   list.innerHTML='';
-  if(!saved.length){ list.innerHTML='<div style="font-size:10px;color:#888;text-align:center;padding:8px;">No saved accounts yet</div>'; list.style.display='flex'; return; }
+  if(!saved.length){ list.innerHTML='<div style="font-size:10px;color:'+(lt?'#7a4e20':'#888')+';text-align:center;padding:8px;">No saved accounts yet</div>'; list.style.display='flex'; return; }
   const all=saved.slice().sort((a,b)=>a.code===mc?-1:b.code===mc?1:0);
   all.forEach(a=>{
     const isCur=a.code===mc;
     const row=document.createElement('div');
-    row.style.cssText='display:flex;align-items:center;gap:6px;background:'+(isCur?'rgba(25,118,210,.2)':'#0a0500')+';border:1px solid '+(isCur?'#1976d2':'#5d4037')+';border-radius:6px;padding:8px;margin-bottom:4px;';
+    row.style.cssText='display:flex;align-items:center;gap:6px;background:'+(isCur?(lt?'rgba(25,118,210,.12)':'rgba(25,118,210,.2)'):(lt?'#fff8e8':'#0a0500'))+';border:1px solid '+(isCur?'#1976d2':(lt?'#a08060':'#5d4037'))+';border-radius:6px;padding:8px;margin-bottom:4px;';
     const ico=document.createElement('div'); ico.style.cssText='font-size:20px;flex-shrink:0;'; ico.textContent='🎭';
     const info=document.createElement('div'); info.style.cssText='flex:1;min-width:0;';
-    info.innerHTML='<div style="font-size:11px;font-weight:bold;color:'+(a.color||'#f1c40f')+';overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+_esc(a.name||'Player')+(isCur?' <span style="font-size:9px;color:#4caf50;">(active)</span>':'')+'</div><div style="font-size:9px;color:#888;">'+(a.wins||0)+' wins</div>';
+    info.innerHTML='<div style="font-size:11px;font-weight:bold;color:'+(a.color||'#f1c40f')+';overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+_esc(a.name||'Player')+(isCur?' <span style="font-size:9px;color:'+(lt?'#2e7d32':'#4caf50')+';">(active)</span>':'')+'</div><div style="font-size:9px;color:'+(lt?'#7a4e20':'#888')+';">'+(a.wins||0)+' wins</div>';
     row.appendChild(ico); row.appendChild(info);
     if(!isCur){
       const sw=document.createElement('button');
@@ -11132,19 +11454,23 @@ window.showComingSoon = function(feature) {
     return '<div class="hudRow"><span>'+label+'</span><span class="hv '+(cls||'')+'">'+value+'</span></div>';
   }
   function render(){
-    if(!el) return;
+    // Connection data lives in the top bar of the active match screen, centred.
+    // The bar has room for exactly 4 values: SIG, NET, FPS, PING.
+    const active=document.querySelector('.screen.active');
+    const box=active ? active.querySelector('.barHud') : null;
+    document.querySelectorAll('.barHud').forEach(h=>{ if(h!==box) h.innerHTML=''; });
+    if(box) box.innerHTML='';
     const any = OPTS.signal||OPTS.status||OPTS.fps||OPTS.ping;
-    if(!any || !onGameScreen()){ el.classList.remove('show'); el.innerHTML=''; return; }
+    if(!any || !onGameScreen() || !box) return;
     const fps  = Math.round(window.csFps||0);
     const ping = Math.round(window.csPing||0);
     const online = window.csServerOnline;
     let html='';
     if(OPTS.signal) html += row('SIG', bar(online===false?0:fps), online===false?'bad':(fps>=45?'':'mid'));
-    if(OPTS.status) html += row('NET', online===true?'online':(online===false?'offline':'…'), online===true?'':(online===false?'bad':'mid'));
+    if(OPTS.status) html += row('NET', online===true?'on':(online===false?'off':'…'), online===true?'':(online===false?'bad':'mid'));
     if(OPTS.fps)    html += row('FPS', fps, fps>=45?'':(fps>=28?'mid':'bad'));
     if(OPTS.ping)   html += row('PING', ping+'ms', ping<80?'':(ping<160?'mid':'bad'));
-    el.innerHTML = html;
-    el.classList.add('show');
+    box.innerHTML = html;
   }
   window.csHudRender = render;
 
@@ -11252,12 +11578,13 @@ window.showComingSoon = function(feature) {
   function refreshLabels(){
     const put=(id,txt)=>{ const el=document.getElementById(id); if(el) el.textContent=txt; };
     put('pdTryBtn', tr('pd.try','TRY'));
+    put('skinDetailTry', tr('pd.try','TRY'));
     put('pdInfoClose', tr('pd.close','CLOSE'));
     put('pdTryTraining', tr('pd.training','Training Table'));
     put('pdTryLps', tr('pd.lpsMatch','LPS match'));
     put('pdTryCancel', tr('pd.cancel','Cancel'));
-    put('pdLegOrange', tr('pd.pawnOriginal','Original Movement for Pawn'));
-    put('pdLegGreen', tr('pd.pawnGeneral',"Pawn's General Movement"));
+    put('pdLegOrange', tr('pd.pawnOriginal','Original Moves & Captures for Pawn'));
+    put('pdLegGreen', tr('pd.pawnGeneral',"Pawn's General Moves & Captures"));
     put('trainTitle', tr('pd.training','Training Table'));
     put('trainExitBtn', tr('pd.exit','EXIT'));
     put('trainHint', tr('pd.trainHint','No turns · statues come back after 5 moves without a capture'));
@@ -11265,9 +11592,9 @@ window.showComingSoon = function(feature) {
     put('lpsSimEndMsg', tr('pd.simOver','SIMULATION OVER'));
     put('lpsSimEndExit', tr('pd.exit','EXIT'));
     const ib=document.getElementById('pdInfoBtn');
-    if(ib) ib.title=tr('pd.infoTitle','HOW IT MOVES');
+    if(ib) ib.title=tr('pd.infoTitle','HOW IT MOVES AND CAPTURES');
     const it=document.getElementById('pdInfoTitle');
-    if(it) it.textContent=label(detailPiece()).toUpperCase()+' — '+tr('pd.infoTitle','HOW IT MOVES');
+    if(it) it.textContent=label(detailPiece()).toUpperCase()+' — '+tr('pd.infoTitle','HOW IT MOVES AND CAPTURES');
     document.querySelectorAll('.pdSkinTry').forEach(el=>{ el.textContent=tr('pd.try','TRY'); });
   }
   window.refreshPdLabels=refreshLabels;
@@ -11314,22 +11641,35 @@ window.showComingSoon = function(feature) {
     fxRaf=requestAnimationFrame(fxTick);
   }
 
-  window.pdPreviewStart=function(unlocked){
-    const cv=document.getElementById('pdFx'); if(!cv) return;
+  // One FX loop, used by both the piece detail tab and the skin detail tab.
+  let fxOnId='';
+  function startFx(canvasId, unlocked){
+    const cv=document.getElementById(canvasId); if(!cv) return;
+    cancelAnimationFrame(fxRaf); fxRaf=0;
+    if(fxOnId && fxOnId!==canvasId){
+      const old=document.getElementById(fxOnId);
+      if(old){ const ox=old.getContext('2d'); ox.setTransform(1,0,0,1,0,0); ox.clearRect(0,0,old.width,old.height); }
+    }
+    fxOnId=canvasId;
     const dpr=Math.min(window.devicePixelRatio||1,2);
     cv.width=FXW*dpr; cv.height=FXH*dpr; cv.style.width=FXW+'px'; cv.style.height=FXH+'px';
     fxCtx=cv.getContext('2d'); fxCtx.setTransform(dpr,0,0,dpr,0,0);
     fxMode=unlocked?'star':'lock'; fxParts=[]; fxLast=0;
     for(let i=0;i<14;i++){ fxSpawn(); const p=fxParts[fxParts.length-1]; p.x=Math.random()*FXW; p.y=Math.random()*FXH; }
-    cancelAnimationFrame(fxRaf); fxRaf=requestAnimationFrame(fxTick);
+    fxRaf=requestAnimationFrame(fxTick);
     refreshLabels();
-  };
-
-  window.pdPreviewStop=function(){
-    fxMode=''; fxParts=[]; cancelAnimationFrame(fxRaf); fxRaf=0;
-    const cv=document.getElementById('pdFx');
+  }
+  function stopFx(canvasId){
+    if(fxOnId && fxOnId!==canvasId) return;
+    fxOnId=''; fxMode=''; fxParts=[]; cancelAnimationFrame(fxRaf); fxRaf=0; fxCtx=null;
+    const cv=document.getElementById(canvasId);
     if(cv){ const x=cv.getContext('2d'); x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,cv.width,cv.height); }
-  };
+  }
+
+  window.pdPreviewStart=function(unlocked){ startFx('pdFx', unlocked); };
+  window.pdPreviewStop=function(){ stopFx('pdFx'); };
+  window.sdPreviewStart=function(unlocked){ startFx('sdFx', unlocked); };
+  window.sdPreviewStop=function(){ stopFx('sdFx'); };
 
   // ── board drawing helpers ────────────────────────────────────────
   function boardCell(x,cx,cy,cell){
@@ -11341,7 +11681,7 @@ window.showComingSoon = function(feature) {
   }
 
   function drawPieceAt(x,type,fx,fy,pad,cell,pal,k){
-    const scale=(cell*(k||1.3))/PIECE_H;
+    const scale=(cell*(k||0.88))/PIECE_H;
     const X=pad+fx*cell+cell/2;
     const Y=pad+fy*cell+cell/2+PIECE_CY*scale;
     x.save(); x.translate(X,Y); x.scale(scale,scale);
@@ -11353,19 +11693,21 @@ window.showComingSoon = function(feature) {
   let info=null, infoRaf=0;
 
   function infoGeom(piece){
-    const N=(piece==='P'||piece==='K')?3:9;
-    const cell=N===3?84:33;
+    const N=(piece==='P'||piece==='K')?3:(piece==='N'?5:9);
+    const cell=N===3?84:(N===5?56:33);
     // pieces are drawn larger than a square (that is the zoom); keep neighbours apart
-    const k=N===3?1.0:1.12;
+    const k=N===3?1.0:(N===5?1.15:1.12);
     return {N, cell, pad:(300-N*cell)/2, c:(N-1)/2, k};
   }
 
   function demoMoves(piece,b){
     const {N,c}=b;
     const at=(x,y)=> x>=0&&y>=0&&x<N&&y<N;
-    const out={orig:[],gen:[],cap:[]};
+    const out={orig:[],origCap:[],gen:[],cap:[]};
     if(piece==='P'){
       if(at(c,c-1)) out.orig.push({x:c,y:c-1});
+      // original capture: only the two diagonals in front of the pawn
+      [-1,1].forEach(dx=>{ if(at(c+dx,c-1)) out.origCap.push({x:c+dx,y:c-1}); });
       CARD4.forEach(([dx,dy])=>{ if(at(c+dx,c+dy)) out.gen.push({x:c+dx,y:c+dy}); });
       DIAG4.forEach(([dx,dy])=>{ if(at(c+dx,c+dy)) out.cap.push({x:c+dx,y:c+dy}); });
     } else if(piece==='N'){
@@ -11407,11 +11749,18 @@ window.showComingSoon = function(feature) {
 
   function buildInfoSteps(piece,b,mv,caps){
     const steps=[];
-    const ARROWS=1150, MOVE=430, HOLD=2500, BACK=340;
+    const ARROWS=1150, MOVE=430, HOLD=1250, BACK=340; // pause on the square cut by 50%
     if(piece==='P'&&mv.orig.length){
       // classic pawn push, orange
       steps.push({kind:'arrows', targets:mv.orig.slice(), color:'#ff9a1f', dur:ARROWS});
       steps.push({kind:'move', to:mv.orig[0], dur:MOVE});
+      steps.push({kind:'hold', dur:HOLD});
+      steps.push({kind:'back', dur:BACK});
+    }
+    if(piece==='P'&&mv.origCap&&mv.origCap.length){
+      // original pawn capture: frontal diagonals only, orange
+      steps.push({kind:'arrows', targets:mv.origCap.slice(), color:'#ff9a1f', dur:ARROWS, enemies:mv.origCap.slice()});
+      steps.push({kind:'capture', to:pickOne(mv.origCap), dur:MOVE});
       steps.push({kind:'hold', dur:HOLD});
       steps.push({kind:'back', dur:BACK});
     }
@@ -11423,7 +11772,9 @@ window.showComingSoon = function(feature) {
       steps.push({kind:'back', dur:BACK});
     }
     if(caps.length){
-      steps.push({kind:'arrows', targets:caps.slice(), color:'#ff4d4d', dur:ARROWS, enemies:caps.slice()});
+      // the pawn's general captures stay green to match the legend; other pieces capture in red
+      const capColor = piece==='P' ? '#39d353' : '#ff4d4d';
+      steps.push({kind:'arrows', targets:caps.slice(), color:capColor, dur:ARROWS, enemies:caps.slice()});
       steps.push({kind:'capture', to:pickOne(caps), dur:MOVE});
       steps.push({kind:'hold', dur:HOLD});
       steps.push({kind:'back', dur:BACK});
@@ -11544,19 +11895,40 @@ window.showComingSoon = function(feature) {
     });
     // one arrow per direction, to the farthest square
     x.globalAlpha=a;
-    heads.forEach(({t})=>{
-      const cx=b.pad+t.x*b.cell+b.cell/2, cy=b.pad+t.y*b.cell+b.cell/2;
-      const ang=Math.atan2(cy-oy,cx-ox);
-      const sx=ox+Math.cos(ang)*b.cell*0.46, sy=oy+Math.sin(ang)*b.cell*0.46;
-      const ex=cx-Math.cos(ang)*b.cell*0.36, ey=cy-Math.sin(ang)*b.cell*0.36;
-      if(Math.hypot(ex-sx,ey-sy)<6) return;
-      x.beginPath(); x.moveTo(sx,sy); x.lineTo(ex,ey); x.stroke();
+    const arrowHead=(ex,ey,ang)=>{
       const hs=Math.max(5,b.cell*0.18);
       x.beginPath();
       x.moveTo(ex,ey);
       x.lineTo(ex-Math.cos(ang-0.44)*hs, ey-Math.sin(ang-0.44)*hs);
       x.lineTo(ex-Math.cos(ang+0.44)*hs, ey-Math.sin(ang+0.44)*hs);
       x.closePath(); x.fill();
+    };
+    heads.forEach(({t})=>{
+      const cx=b.pad+t.x*b.cell+b.cell/2, cy=b.pad+t.y*b.cell+b.cell/2;
+      if(st.piece==='N'){
+        // Knight: an L-shaped arrow — 2 squares straight, then 1 square sideways.
+        const dx=t.x-st.pos.x, dy=t.y-st.pos.y;
+        if(Math.abs(dx)===2){
+          const sgnx=Math.sign(dx), sgny=Math.sign(dy);
+          const sx0=ox+sgnx*b.cell*0.34;
+          const tipY=cy-sgny*b.cell*0.34;
+          x.beginPath(); x.moveTo(sx0,oy); x.lineTo(cx,oy); x.lineTo(cx,tipY); x.stroke();
+          arrowHead(cx,tipY, sgny>0?Math.PI/2:-Math.PI/2);
+        } else {
+          const sgny=Math.sign(dy), sgnx=Math.sign(dx);
+          const sy0=oy+sgny*b.cell*0.34;
+          const tipX=cx-sgnx*b.cell*0.34;
+          x.beginPath(); x.moveTo(ox,sy0); x.lineTo(ox,cy); x.lineTo(tipX,cy); x.stroke();
+          arrowHead(tipX,cy, sgnx>0?0:Math.PI);
+        }
+        return;
+      }
+      const ang=Math.atan2(cy-oy,cx-ox);
+      const sx=ox+Math.cos(ang)*b.cell*0.46, sy=oy+Math.sin(ang)*b.cell*0.46;
+      const ex=cx-Math.cos(ang)*b.cell*0.36, ey=cy-Math.sin(ang)*b.cell*0.36;
+      if(Math.hypot(ex-sx,ey-sy)<6) return;
+      x.beginPath(); x.moveTo(sx,sy); x.lineTo(ex,ey); x.stroke();
+      arrowHead(ex,ey,ang);
     });
     x.restore();
   }
@@ -11571,16 +11943,24 @@ window.showComingSoon = function(feature) {
     return b;
   };
 
-  window.openPdTry=function(piece,skin){
+  window.openPdTry=function(piece,skin,color){
     const p=piece||detailPiece();
-    tryCtx={piece:p, skin:skin||skinOf(p)};
+    // Main-menu TRY applies the drawer colour with the Main skin.
+    // Skin-tab TRY passes the skin and colour picked in the skin tab.
+    tryCtx={
+      piece:p,
+      skin:skin||'classic',
+      color:color||((typeof pdPreviewColor!=='undefined')?pdPreviewColor:'w')
+    };
+    // Leaving the try table goes back to the tab the try was started from.
+    window._pdTryReturn = piece ? 'skinDetailScreen' : 'pieceDetailScreen';
     refreshLabels();
     document.getElementById('pdTrySheet').classList.add('show');
   };
   window.closePdTry=function(){ document.getElementById('pdTrySheet').classList.remove('show'); };
 
   function activeTryCtx(){
-    return tryCtx||{piece:detailPiece(), skin:skinOf(detailPiece())};
+    return tryCtx||{piece:detailPiece(), skin:skinOf(detailPiece()), color:(typeof pdPreviewColor!=='undefined'?pdPreviewColor:'w')};
   }
 
   window.startPdTraining=function(){
@@ -11591,7 +11971,7 @@ window.showComingSoon = function(feature) {
   window.startPdLpsMatch=function(){
     const ctx=activeTryCtx();
     window.closePdTry();
-    window.startLpsSim(ctx.piece, ctx.skin);
+    window.startLpsSim(ctx.piece, ctx.skin, ctx.color);
   };
 
   // ── TRAINING TABLE (7×7, no turns, 8 statues) ────────────────────
@@ -11604,8 +11984,8 @@ window.showComingSoon = function(feature) {
   function startTraining(ctx){
     const dpr=Math.min(window.devicePixelRatio||1,2);
     train={
-      piece:ctx.piece, skin:ctx.skin||'classic', N:TRAIN_N, cell:TRAIN_SIZE/TRAIN_N,
-      dpr, player:{x:3,y:6}, sel:null, valid:[], missed:0, spark:null, statues:[]
+      piece:ctx.piece, skin:ctx.skin||'classic', color:(ctx.color==='b'?'b':'w'), N:TRAIN_N, cell:TRAIN_SIZE/TRAIN_N,
+      dpr, player:{x:3,y:6}, sel:null, valid:[], missed:0, spark:null, anim:null, statues:[]
     };
     STATUE_SQUARES.forEach(([x,y])=>train.statues.push({x,y,alive:true,pending:false}));
     const cv=document.getElementById('trainCanvas');
@@ -11673,8 +12053,27 @@ window.showComingSoon = function(feature) {
     // statues: same piece type, always Main black
     const blackPal=getPal(false,'classic');
     t.statues.forEach(s=>{ if(s.alive) drawPieceAt(x,t.piece,s.x,s.y,0,cell,blackPal); });
-    // player piece in the tried skin
-    drawPieceAt(x,t.piece,t.player.x,t.player.y,0,cell,getPal(true,t.skin));
+    // player piece in the tried skin and the tried colour; it slides to its new square
+    let ppx=t.player.x, ppy=t.player.y;
+    if(t.anim){
+      const k=Math.min(1,(performance.now()-t.anim.t0)/t.anim.dur);
+      const e=k<0.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      ppx=t.anim.fx+(t.anim.tx-t.anim.fx)*e;
+      ppy=t.anim.fy+(t.anim.ty-t.anim.fy)*e;
+    }
+    drawPieceAt(x,t.piece,ppx,ppy,0,cell,getPal(t.color!=='b',t.skin));
+    // name tag marks the controlled piece (statues stay unlabelled)
+    const pname=(typeof profile!=='undefined'&&profile&&profile.name)?profile.name:'Player';
+    const short=pname.substring(0,10);
+    x.save();
+    x.font='bold 8px Verdana'; x.textAlign='center'; x.textBaseline='middle';
+    const tw=Math.max(x.measureText(short).width+8,20);
+    const lx=ppx*cell+cell/2, ly=Math.max(6,ppy*cell-5);
+    x.fillStyle='rgba(0,0,0,.78)';
+    x.beginPath(); x.roundRect(lx-tw/2,ly-6,tw,12,3); x.fill();
+    x.fillStyle=(typeof profile!=='undefined'&&profile&&profile.color)?profile.color:'#fff';
+    x.fillText(short,lx,ly+0.5);
+    x.restore();
     // capture spark
     if(t.spark){
       const p=(performance.now()-t.spark.t0)/420;
@@ -11690,8 +12089,9 @@ window.showComingSoon = function(feature) {
 
   function trainLoop(){
     if(!train){ trainRaf=0; return; }
+    if(train.anim && performance.now()-train.anim.t0 >= train.anim.dur) train.anim=null;
     trainDraw();
-    if(train.spark) trainRaf=requestAnimationFrame(trainLoop);
+    if(train.spark || train.anim) trainRaf=requestAnimationFrame(trainLoop);
     else trainRaf=0;
   }
   function trainKick(){ if(!trainRaf) trainRaf=requestAnimationFrame(trainLoop); }
@@ -11717,6 +12117,8 @@ window.showComingSoon = function(feature) {
 
   function trainMove(x,y,cap){
     const t=train; if(!t) return;
+    const fromX=t.player.x, fromY=t.player.y;
+    if(fromX!==x||fromY!==y) t.anim={fx:fromX,fy:fromY,tx:x,ty:y,t0:performance.now(),dur:190};
     t.player.x=x; t.player.y=y;
     if(cap){
       const s=t.statues.find(o=>o.alive&&o.x===x&&o.y===y);
@@ -11730,7 +12132,7 @@ window.showComingSoon = function(feature) {
     if(t.missed>=RESPAWN_AFTER){ t.missed=0; respawnStatues(); }
     revivePending();
     t.sel=null; t.valid=[];
-    trainDraw();
+    trainKick();
   }
 
   function trainClick(e){
@@ -11750,14 +12152,16 @@ window.showComingSoon = function(feature) {
   window.trainExit=function(){
     train=null;
     cancelAnimationFrame(trainRaf); trainRaf=0;
+    if(window._pdTryReturn==='skinDetailScreen'){ goTo('skinDetailScreen'); return; }
     if(typeof openPieceDetail==='function') openPieceDetail(detailPiece());
     else goTo('piecesMenuScreen');
   };
 
   // ── LPS MATCH (simulation: bots only, nothing is recorded) ───────
-  window.startLpsSim=function(piece,skin){
+  window.startLpsSim=function(piece,skin,color){
     window._lpsSim=true;
     window._lpsSimSkin=skin||'classic';
+    window._lpsSimColor=(color==='b'?'b':'w');
     try{ lpsChosenType=piece; }catch(err){}
     document.getElementById('lpsSimEnd').classList.remove('show');
     document.getElementById('lpsEndOverlay').classList.remove('show');
@@ -11772,11 +12176,13 @@ window.showComingSoon = function(feature) {
   window.lpsSimExit=function(){
     window._lpsSim=false;
     window._lpsSimSkin=null;
+    window._lpsSimColor=null;
     try{ lpsRunning=false; }catch(err){}
     document.getElementById('lpsSimExitWrap').style.display='none';
     document.getElementById('lpsSimEnd').classList.remove('show');
     document.getElementById('lpsEndOverlay').classList.remove('show');
     document.getElementById('lpsExitWrap').style.display='none';
+    if(window._pdTryReturn==='skinDetailScreen'){ goTo('skinDetailScreen'); return; }
     if(typeof openPieceDetail==='function') openPieceDetail(detailPiece());
     else goTo('piecesMenuScreen');
   };
@@ -11787,7 +12193,7 @@ window.showComingSoon = function(feature) {
   if(_prevGoTo){
     window.goTo=function(id){
       if(window._lpsSim && id!=='lpsScreen'){
-        window._lpsSim=false; window._lpsSimSkin=null;
+        window._lpsSim=false; window._lpsSimSkin=null; window._lpsSimColor=null;
         try{ lpsRunning=false; }catch(err){}
         const w=document.getElementById('lpsSimExitWrap'); if(w) w.style.display='none';
         const e=document.getElementById('lpsSimEnd'); if(e) e.classList.remove('show');
