@@ -408,6 +408,7 @@ body.lightTheme #iconSelectBtn,body.lightTheme #nameSelectBtn{background:#1976d2
 .ppCard.locked{opacity:.4;filter:grayscale(.6);cursor:not-allowed;}
 .ppCard .ppIco{font-size:26px;line-height:1;color:#f1c40f;}
 .ppCard .ppNm{font-size:9px;color:#fff;letter-spacing:1px;font-weight:bold;margin-top:4px;}
+.ppCard .ppFun{font-size:8px;color:#8bc34a;letter-spacing:.5px;font-weight:bold;margin-top:3px;text-transform:uppercase;line-height:1.1;}
 #prePickBtns{display:flex;gap:8px;}
 #prePickBtns button{flex:1;padding:10px;border-radius:6px;font-weight:bold;letter-spacing:2px;cursor:pointer;font-size:11px;border:2px solid;}
 #ppCancel{background:#1a0800;color:#a08060;border-color:#5d4037;}
@@ -694,7 +695,7 @@ body.lightTheme #iconSelectBtn,body.lightTheme #nameSelectBtn{background:#1976d2
 .gtsHpGroup{flex:1;display:flex;align-items:center;gap:3px;}
 .gtsHpLbl{font-size:9px;color:#888;width:46px;}
 .gtsHpSeg{flex:1;height:11px;border-radius:3px;border:1px solid #000;transition:background .3s;}
-#gtsCanvas{display:block;background:#2d1b0d;border:4px solid #3e2723;}
+#gtsCanvas{display:block;background:#2d1b0d;border:4px solid #3e2723;max-width:100%;height:auto;}
 #gtsMsg{font-size:11px;color:#f1c40f;padding:5px 10px;text-align:center;background:rgba(10,5,0,.8);width:100%;flex-shrink:0;min-height:24px;}
 #gtsEndOverlay{display:none;position:absolute;inset:0;background:rgba(0,0,0,.88);z-index:50;justify-content:center;align-items:center;}
 #gtsEndOverlay.show{display:flex;}
@@ -853,7 +854,7 @@ body.lightTheme #mmPlayerRow{background:rgba(255,248,232,.92);border-color:#a080
 body.lightTheme #mmPlayerCount,body.lightTheme #mmSlash{color:#c8960a;}
 body.lightTheme #mmPlayerLabel{color:#7a4e20;}
 body.lightTheme #mmSub,body.lightTheme #mmCountdown{color:#fff3d6;text-shadow:0 1px 2px rgba(0,0,0,.85);}
-body.lightTheme #mmNeeded{color:rgba(255,243,214,.55);}
+body.lightTheme #mmNeeded{color:#a08060;}
 body.lightTheme #loadingScreen{background-color:#f5ecd8;}
 body.lightTheme #loadCastleVignette{background:radial-gradient(ellipse at center,rgba(255,255,255,0) 35%,rgba(255,255,255,.86) 100%);}
 body.lightTheme #loadBarWrap{background:#fff8e8;border-color:#a08060;}
@@ -1178,6 +1179,22 @@ body.lightTheme .lbTab.on{background:#f1c40f;color:#3a2306;border-color:#c89c0a;
 #walkSelCancel{background:#1a0800;border:2px solid #5d4037;color:#f1c40f;padding:8px 24px;border-radius:6px;font-weight:bold;font-size:11px;letter-spacing:2px;cursor:pointer;margin-top:4px;}
 #walkSelCancel:hover{background:#f1c40f;color:#000;}
 
+/* ── EXIT MENU (in-match): Resign / Gotta go / Cancel ── */
+#csExitModal{position:absolute;inset:0;background:rgba(0,0,0,.82);z-index:210;display:none;align-items:center;justify-content:center;padding:20px;}
+#csExitModal.show{display:flex;}
+#csExitBox{background:linear-gradient(180deg,#1a0a04,#0a0500);border:3px solid #f1c40f;border-radius:14px;padding:18px 16px;max-width:300px;width:100%;display:flex;flex-direction:column;gap:9px;}
+#csExitTitle{color:#f1c40f;text-align:center;font-size:15px;font-weight:900;letter-spacing:3px;margin-bottom:2px;}
+.csExitBtn{padding:11px;border-radius:8px;font-weight:bold;letter-spacing:2px;cursor:pointer;font-size:11px;border:2px solid;}
+#csExitResignBtn{background:#3a0000;color:#ff6b6b;border-color:#c0392b;}
+#csExitResignBtn:hover{background:#c0392b;color:#fff;}
+#csExitGottoBtn{background:#2a1a00;color:#f1c40f;border-color:#c89c0a;}
+#csExitGottoBtn:hover{background:#f1c40f;color:#000;}
+#csExitCancelBtn{background:#1a0800;color:#a08060;border-color:#5d4037;}
+#csExitCancelBtn:hover{background:#5d4037;color:#fff;}
+body.lightTheme #csExitBox{background:linear-gradient(180deg,#fff8e8,#f5ecd8);border-color:#7a4e20;}
+body.lightTheme #csExitTitle{color:#1976d2;text-shadow:0 1px 0 #fff;}
+body.lightTheme #csExitCancelBtn{background:#fff8e8;color:#7a4e20;border-color:#a08060;}
+body.lightTheme #csExitCancelBtn:hover{background:#f1c40f;color:#3a2306;border-color:#c89c0a;}
 /* ── NEW MENU v0.09 — light theme overrides ── */
 body.lightTheme #milestoneRow{background:rgba(245,236,216,.97);border-bottom-color:#a08060;}
 body.lightTheme .menuSideCol .colBtns{background:#fff8e8;border-color:#a08060;}
@@ -1433,6 +1450,31 @@ body.lightTheme .msReward{color:#a08060;}
         </div>
       </div>
     </div>
+    <div class="evGroup">
+      <div class="groupHead" data-i18n="evGroup.playForFun">PLAY FOR FUN</div>
+      <div class="evGrid">
+        <div class="eCard" id="card_fun_classic" onclick="selectEv('fun_classic',this)">
+          <button class="infoBtn" type="button" data-info-key="fun_classic" aria-label="About Classic Chess (Play for Fun)">i</button>
+          <div class="cThumb"><img src="/events/classic.jpg" alt="Classic Chess" draggable="false"><span class="cBadge bAv" id="bdg_fun_classic">AVAILABLE</span></div>
+          <div class="cBody"><div class="cTitle">CChess</div><div class="cPlayers" title="Players"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4.3"/><path d="M2.7 21.5a9.3 9.3 0 0 1 18.6 0Z"/></svg><span>2–4</span></div></div>
+        </div>
+        <div class="eCard" id="card_fun_qoc" onclick="selectEv('fun_qoc',this)">
+          <button class="infoBtn" type="button" data-info-key="fun_qoc" aria-label="About Queens on Color (Play for Fun)">i</button>
+          <div class="cThumb"><img src="/events/qoc.jpg" alt="Queens on Color" draggable="false"><span class="cBadge bAv" id="bdg_fun_qoc">AVAILABLE</span></div>
+          <div class="cBody"><div class="cTitle">QOC</div><div class="cPlayers" title="Players"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4.3"/><path d="M2.7 21.5a9.3 9.3 0 0 1 18.6 0Z"/></svg><span>2–4</span></div></div>
+        </div>
+        <div class="eCard" id="card_fun_lps" onclick="selectEv('fun_lps',this)">
+          <button class="infoBtn" type="button" data-info-key="fun_lps" aria-label="About Last Piece Standing (Play for Fun)">i</button>
+          <div class="cThumb"><img src="/events/lps.jpg" alt="Last Piece Standing" draggable="false"><span class="cBadge bAv" id="bdg_fun_lps">AVAILABLE</span></div>
+          <div class="cBody"><div class="cTitle">LPS</div><div class="cPlayers" title="Players"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4.3"/><path d="M2.7 21.5a9.3 9.3 0 0 1 18.6 0Z"/></svg><span>4–6</span></div></div>
+        </div>
+        <div class="eCard" id="card_fun_gts" onclick="selectEv('fun_gts',this)">
+          <button class="infoBtn" type="button" data-info-key="fun_gts" aria-label="About Grind the Safe (Play for Fun)">i</button>
+          <div class="cThumb"><img src="/events/gts.jpg" alt="Grind the Safe" draggable="false"><span class="cBadge bAv" id="bdg_fun_gts">AVAILABLE</span></div>
+          <div class="cBody"><div class="cTitle">GTS</div><div class="cPlayers" title="Players"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4.3"/><path d="M2.7 21.5a9.3 9.3 0 0 1 18.6 0Z"/></svg><span>2–4</span></div></div>
+        </div>
+      </div>
+    </div>
   </div>
   <button id="evSelectBtn" onclick="confirmEv()" data-i18n="ev.confirm">✓ SELECT EVENT</button>
 </div>
@@ -1684,7 +1726,7 @@ body.lightTheme .msReward{color:#a08060;}
 
 <!-- CLASSIC -->
 <div id="classicScreen" class="screen">
-  <div id="classicBar"><div id="classicInfo">CLASSIC CHESS</div><div class="barHud" id="classicHud"></div><button class="menuSmBtn" onclick="classicGoMenu()">← MENU</button></div>
+  <div id="classicBar"><div id="classicInfo">CLASSIC CHESS</div><div class="barHud" id="classicHud"></div><button class="menuSmBtn" onclick="openExitMenu()" data-i18n="exit.btn">EXIT</button></div>
   <div class="teamLabel" id="ccTopTeam" style="color:#ddd;">BLACK TEAM — 🤖 Bot 1</div>
   <canvas id="classicCanvas" width="352" height="352"></canvas>
   <div class="teamLabel" id="ccBotTeam" style="color:#fff;">WHITE TEAM — YOU</div>
@@ -1702,7 +1744,7 @@ body.lightTheme .msReward{color:#a08060;}
 
 <!-- GTS -->
 <div id="gtsScreen" class="screen">
-  <div id="gtsBar"><div id="gtsInfo">GRIND THE SAFE</div><div class="barHud" id="gtsHud"></div><button class="menuSmBtn" onclick="gtsGoMenu()">← MENU</button></div>
+  <div id="gtsBar"><div id="gtsInfo">GRIND THE SAFE</div><div class="barHud" id="gtsHud"></div><button class="menuSmBtn" onclick="openExitMenu()" data-i18n="exit.btn">EXIT</button></div>
   <div id="gtsHpWrap">
     <div class="gtsHpGroup"><span class="gtsHpLbl" style="color:#ccc;">⬛ SAFE</span>
       <div class="gtsHpSeg" id="gtsB0" style="background:#4caf50;"></div>
@@ -1734,7 +1776,7 @@ body.lightTheme .msReward{color:#a08060;}
 
 <!-- QOC -->
 <div id="qocScreen" class="screen">
-  <div id="qocBar"><div id="qocInfo">TURN: WHITE</div><div class="barHud" id="qocHud"></div><button class="menuSmBtn" onclick="qocGoMenu()">← MENU</button></div>
+  <div id="qocBar"><div id="qocInfo">TURN: WHITE</div><div class="barHud" id="qocHud"></div><button class="menuSmBtn" onclick="openExitMenu()" data-i18n="exit.btn">EXIT</button></div>
   <div class="teamLabel" id="qocTopTeam" style="color:#ddd;">OPPONENT</div>
   <canvas id="qocCanvas" width="352" height="352"></canvas>
   <div class="teamLabel" id="qocBotTeam" style="color:#fff;">YOU</div>
@@ -2100,6 +2142,16 @@ body.lightTheme .msReward{color:#a08060;}
   <div id="mmCountdown">AI fills in <span id="mmCountSecs">5</span>s...</div>
 </div>
 
+<!-- EXIT MENU (replaces the old ← MENU button while in a match) -->
+<div id="csExitModal">
+  <div id="csExitBox">
+    <div id="csExitTitle" data-i18n="exit.title">EXIT</div>
+    <button class="csExitBtn resign" id="csExitResignBtn" onclick="csExitChoose('resign')" data-i18n="exit.resign">RESIGN</button>
+    <button class="csExitBtn goto" id="csExitGottoBtn" onclick="csExitChoose('gottago')" data-i18n="exit.gottaGo">GOTTA GO</button>
+    <button class="csExitBtn cancel" id="csExitCancelBtn" onclick="closeExitMenu()" data-i18n="exit.cancel">CANCEL</button>
+  </div>
+</div>
+
 </div><!-- #root -->
 <script>
 'use strict';
@@ -2107,6 +2159,24 @@ body.lightTheme .msReward{color:#a08060;}
 // GLOBAL STATE (with localStorage persistence)
 // ═══════════════════════════════════════════
 let profile = { name:'Player 1', color:'#3498db' };
+window.simEvent = false;    // true while the selected event is in the Play for Fun section (simulation)
+window.csPiecePower = window.csPiecePower || {P:1,R:1,N:1,B:1,Q:1,K:1}; // current power level per piece
+window.csMinPowerLevel = 1; // minimum power level used by locked pieces in Play for Fun
+window.csFunPiecePowers = null; // power levels active for the current Play for Fun match
+window.csSetFunPowers = function(types){
+  if(!window.simEvent){ window.csFunPiecePowers = null; return; }
+  const map = {};
+  (types && types.length ? types : ['P','R','N','B','Q','K']).forEach(t=>{
+    map[t] = (window.isPieceUnlocked && window.isPieceUnlocked(t)) ? (window.csPiecePower[t]||1) : window.csMinPowerLevel;
+  });
+  window.csFunPiecePowers = map;
+};
+window.csPowerFor = function(t){
+  if(window.simEvent && window.csFunPiecePowers && window.csFunPiecePowers[t]!=null) return window.csFunPiecePowers[t];
+  return window.csPiecePower[t] || 1;
+};
+// Potions and totems cannot be consumed in Play for Fun events.
+window.csCanUseConsumable = function(){ return !window.simEvent && !window._lpsSim; };
 let currentEvent = 'lps';   // committed event (persisted)
 let pendingEvent = 'lps';   // tapped on the events screen, not yet confirmed
 let lpsChosenType = 'N';
@@ -2115,6 +2185,7 @@ let pieceSkins = { P:'classic', N:'classic', B:'classic', R:'classic', Q:'classi
 let classicPlayerColor = 'w';
 let loadRAF = null;
 const botActionTimers = new Map();
+let ccLoopActive=false, gtsLoopActive=false, qocLoopActive=false; // one draw loop per game, even when a handed-over match keeps running
 
 function scheduleBotAction(key, delayMs, isStillCurrent, action){
   const previous = botActionTimers.get(key);
@@ -2207,8 +2278,9 @@ function goTo(id) {
 // ═══════════════════════════════════════════
 // EVENTS
 // ═══════════════════════════════════════════
-const EVENT_IDS = ['lps','classic','qoc','gts'];
+const EVENT_IDS = ['lps','classic','qoc','gts','fun_classic','fun_qoc','fun_lps','fun_gts'];
 const NEW_EVENTS = ['qoc'];
+window.csBaseEvent = function(ev){ ev = String(ev||''); return ev.indexOf('fun_')===0 ? ev.slice(4) : ev; };
 const EVENT_LABELS = {
   lps: 'Last Piece Standing',
   classic: 'Classic Chess',
@@ -2225,11 +2297,16 @@ function markEventSeen(ev){
 function loadPersistedEvent(){
   try{
     const v = localStorage.getItem('chessstar_event');
-    if(EVENT_IDS.indexOf(v) >= 0){ currentEvent = v; pendingEvent = v; }
+    if(EVENT_IDS.indexOf(v) >= 0){
+      pendingEvent = v;
+      const fun = v.indexOf('fun_')===0;
+      currentEvent = fun ? v.slice(4) : v;
+      window.simEvent = fun;
+    }
   }catch(e){}
 }
 function savePersistedEvent(){
-  try{ localStorage.setItem('chessstar_event', currentEvent); }catch(e){}
+  try{ localStorage.setItem('chessstar_event', window.simEvent ? 'fun_'+currentEvent : currentEvent); }catch(e){}
 }
 function evTxt(key, fallback){
   return (typeof window.tr === 'function') ? window.tr(key, fallback) : fallback;
@@ -2250,7 +2327,7 @@ function renderEventState(){
 }
 function renderEvName(){
   const el = document.getElementById('evName');
-  if(el) el.textContent = EVENT_LABELS[currentEvent] || 'Last Piece Standing';
+  if(el) el.textContent = (window.simEvent ? '🎮 ' : '') + (EVENT_LABELS[currentEvent] || 'Last Piece Standing');
 }
 window.renderEventState = renderEventState;
 window.renderEvName = renderEvName;
@@ -2263,8 +2340,10 @@ function selectEv(ev, el) {
 }
 
 function confirmEv() {
-  currentEvent = pendingEvent;
-  markEventSeen(currentEvent);
+  const fun = pendingEvent.indexOf('fun_')===0;
+  currentEvent = fun ? pendingEvent.slice(4) : pendingEvent;
+  window.simEvent = fun;
+  markEventSeen(pendingEvent);
   savePersistedEvent();
   renderEvName();
   renderEventState();
@@ -2272,13 +2351,13 @@ function confirmEv() {
 }
 
 function openEventsScreen(){
-  pendingEvent = currentEvent;   // reopen on the active event, never the last tap
+  pendingEvent = window.simEvent ? 'fun_'+currentEvent : currentEvent;   // reopen on the active event, never the last tap
   renderEventState();
   goTo('eventsScreen');
 }
 
 function closeEventsScreen(){
-  pendingEvent = currentEvent;   // back discards unconfirmed taps
+  pendingEvent = window.simEvent ? 'fun_'+currentEvent : currentEvent;   // back discards unconfirmed taps
   renderEventState();
   goTo('menuScreen');
 }
@@ -2685,7 +2764,7 @@ function drawPieceShape(ctx,type,pal,shadow){
   ctx.lineJoin='round'; ctx.lineCap='round';
   const style = pal.style;
   if(type==='SAFE'){
-    drawSafe(ctx,{fill:'#607080',dark:'#405060',light:'#80a0b0',shine:'#a0c0d0'});
+    drawSafe(ctx,(pal&&pal.fill)?{fill:pal.fill,dark:pal.dark,light:pal.light,shine:pal.shine}:{fill:'#607080',dark:'#405060',light:'#80a0b0',shine:'#a0c0d0'});
   } else if(style === 'classic2d'){
     drawClassic2D(ctx, type, pal);
   } else if(style === 'wood'){
@@ -3513,7 +3592,7 @@ function showColorRand(onDone,target){
     if(flips>=20){
       clearInterval(iv);
       const chosen = Math.random()<.5?'w':'b';
-      if(target==='gts'){ window.gtsPlayerColor = chosen; }
+      if(target==='gts'){ window.gtsPlayerColor = chosen; window._gtsColorFresh = true; }
       else { classicPlayerColor = chosen; }
       const col = chosen==='w'?'#ffffff':'#aaaaaa';
       const txt = chosen==='w'?'#f0e8cc':'#c0c0c0';
@@ -4516,6 +4595,8 @@ function ccEndMove(){
 function initClassic(){
   window._nmfLastCall = 0; // allow this fresh game to record results
   window._repFrames = [];
+  window._csVoidMatch = false;
+  window._csSubClassic = false;
   ccBoard=Array(8).fill(0).map(()=>Array(8).fill(null));
   const back=['R','N','B','Q','K','B','N','R'];
   for(let c=0;c<8;c++){
@@ -4560,7 +4641,7 @@ function initClassic(){
   botEl.style.color = profile.color;
   goTo('classicScreen');
   ccRunning=true;
-  requestAnimationFrame(ccLoop);
+  if(!ccLoopActive) requestAnimationFrame(ccLoop);
 }
 
 // FIX 9: Animate pieces toward their board positions (smooth, in correct direction)
@@ -4634,7 +4715,7 @@ function ccDraw(){
   paintParticles(ccX,ccParticles);
 }
 
-function ccLoop(){if(!ccRunning)return;ccUpdate();ccDraw();requestAnimationFrame(ccLoop);}
+function ccLoop(){if(!ccRunning){ccLoopActive=false;return;}ccLoopActive=true;ccUpdate();ccDraw();requestAnimationFrame(ccLoop);}
 
 ccC.addEventListener('click',e=>{
   if(!ccRunning||ccGameOver)return;
@@ -4671,9 +4752,17 @@ function gtsReplay(){document.getElementById('gtsEndOverlay').classList.remove('
 const gtsC=document.getElementById('gtsCanvas');
 const gtsX=gtsC.getContext('2d');
 const GSZ=352,GTL=44;
+const GTS_LONG_ROWS=21, GTS_LONG_COLS=11, GTS_VIEW=11, GTS_LONG_PX=GTL*GTS_VIEW; // 2v2: 11x21 board, 11x11 camera view (5 squares each way, piece at centre)
 gtsC.width=GSZ;gtsC.height=GSZ;
+let gtsRows=8, gtsCols=8, gtsLongMode=false, gtsCamL=0, gtsCamT=0, gtsCamSnap=true;
+function gtsIn(r,c){ return r>=0 && r<gtsRows && c>=0 && c<gtsCols; }
+function gtsSpawnAt(r,c){
+  const y = gtsLongMode ? (r*GTL+GTL/2-gtsCamT*GTL) : ((gtsFlip ? (7-r) : r)*GTL+GTL/2);
+  spawnParticles(gtsParticles, c*GTL+GTL/2-gtsCamL*GTL, y);
+}
 
-let gtsBoard=[],gtsTurn='w',gtsSel=null,gtsRunning=false;
+let gtsBoard=[],gtsTurn='w',gtsTurnSlot=0,gtsSel=null,gtsRunning=false;
+let gtsPassCount=0; // 2v2: consecutive turns skipped because the active piece has no legal move
 let gtsValMoves=[],gtsParticles=[],gtsEnPassant=null;
 let gtsPromoting=false,gtsPromoR=-1,gtsPromoC=-1;
 let gtsFlip=false;                 // true when player is black (board drawn upside-down)
@@ -4682,6 +4771,10 @@ let gtsHpW=4, gtsHpB=4;            // White & Black safe HP
 let gtsShieldW=0, gtsShieldB=0;    // Shield turns remaining (full cycle)
 let gtsHalfTriggeredW=false, gtsHalfTriggeredB=false; // ensure half-HP shield only fires once
 let gtsGameOver=false;
+const GTS_PIECE_SHIELD = 2; // 2v2 long board: every piece spawns with a 2-turn shield
+const GTS_LONG_SLIDE = 4;   // 2v2 long board: rook/bishop/queen slide at most 4 squares per direction
+let gtsDead=[];             // 2v2 long board: captured pieces waiting to respawn ({p, r, c, cd})
+let gtsRespawnWaiting=false, gtsRespawnTimer=null, gtsRespawnToken=0;
 
 function gtsUpdateHpBar(){
   for(let i=0;i<4;i++){
@@ -4695,57 +4788,117 @@ function gtsUpdateHpBar(){
 function initGTS(){
   window._nmfLastCall = 0; // allow this fresh game to record results
   window._repFrames = [];
-  gtsBoard=Array(8).fill(0).map(()=>Array(8).fill(null));
-  const back=['R','N','B','Q','K','B','N','R'];
-  for(let c=0;c<8;c++){
-    gtsBoard[0][c]={t:back[c],c:'b',moved:false,px:c*GTL,py:0};
-    gtsBoard[1][c]={t:'P',c:'b',moved:false,px:c*GTL,py:GTL};
-    gtsBoard[6][c]={t:'P',c:'w',moved:false,px:c*GTL,py:6*GTL};
-    gtsBoard[7][c]={t:back[c],c:'w',moved:false,px:c*GTL,py:7*GTL};
+  window._csVoidMatch = false;
+  window._csSubGts = false;
+  window._gtsLongSuggestion = null;
+  const _long = !!window.gtsLongMode;
+  gtsLongMode = _long;
+  gtsRows = _long ? GTS_LONG_ROWS : 8;
+  gtsCols = _long ? GTS_LONG_COLS : 8;
+  gtsCamL = 0; gtsCamT = 0; gtsCamSnap = true;
+  gtsC.width = gtsC.height = _long ? GTS_LONG_PX : GSZ;
+  // v0.06 — reset per-match stats; load persisted player color, default WHITE
+  try{
+    if(window._gtsColorFresh){
+      // The color wheel just picked this color for the current match — keep it.
+      window._gtsColorFresh = false;
+      window.gtsPlayerColor = window.gtsPlayerColor || 'w';
+    } else {
+      const saved = localStorage.getItem('chessstar_gts_color');
+      if(saved==='w'||saved==='b') window.gtsPlayerColor = saved;
+      else window.gtsPlayerColor = window.gtsPlayerColor || 'w';
+    }
+  }catch(e){ window.gtsPlayerColor = window.gtsPlayerColor || 'w'; }
+  try{ localStorage.setItem('chessstar_gts_color', window.gtsPlayerColor); }catch(e){}
+  gtsBoard=Array(gtsRows).fill(0).map(()=>Array(gtsCols).fill(null));
+  if(_long){
+    // 2v2: 11x21 board, 2 pieces per side, one safe per side on the centre column.
+    // Pieces spawn 2 files each side of the safe (all on dark squares, like the safes).
+    // Rook / Knight / Bishop share one pool (like LPS): your pick is yours, the
+    // other three players get random pieces from the same pool.
+    const T = (window.gtsPickedTypes && Array.from(window.gtsPickedTypes)[0]) || 'P';
+    const POOL=['R','N','B'];
+    const _pool={};
+    if(POOL.indexOf(T)>=0){
+      const others=['R','N','B'];
+      for(let i=others.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [others[i],others[j]]=[others[j],others[i]]; }
+      const order=[['w',0],['b',0],['w',1],['b',1]];
+      const myCol = window.gtsPlayerColor || 'w';
+      let oi=0;
+      order.forEach(function(o){
+        if(o[0]===myCol && o[1]===0) _pool[o[0]+o[1]] = T;
+        else _pool[o[0]+o[1]] = others[oi++] || POOL[Math.floor(Math.random()*3)];
+      });
+    } else {
+      _pool.w0=T; _pool.b0=T; _pool.w1=T; _pool.b1=T;
+    }
+    // 11x21 board: rows 0..20 (odd count) put both safes and all bishops on the
+    // same dark square colour for both teams. Safe sits on the centre column,
+    // the pieces sit 2 squares from the safe (homeR/homeC are on dark squares).
+    const br = gtsRows-1;
+    const midC = Math.floor(gtsCols/2);
+    gtsBoard[br][midC]={t:'SAFE',c:'w',moved:false,px:midC*GTL,py:br*GTL,immovable:true};
+    gtsBoard[0][midC]={t:'SAFE',c:'b',moved:false,px:midC*GTL,py:0,immovable:true};
+    [[br,midC-2,'w',0],[br,midC+2,'w',1],[0,midC-2,'b',0],[0,midC+2,'b',1]].forEach(function(x){
+      const r=x[0],c=x[1],col=x[2],slot=x[3];
+      const pt=_pool[col+slot]||T;
+      gtsBoard[r][c]={t:pt,c:col,moved:false,px:c*GTL,py:r*GTL,ownerType:pt,slot:slot,homeR:r,homeC:c,shield:GTS_PIECE_SHIELD};
+    });
+  } else {
+    const back=['R','N','B','Q','K','B','N','R'];
+    for(let c=0;c<8;c++){
+      gtsBoard[0][c]={t:back[c],c:'b',moved:false,px:c*GTL,py:0};
+      gtsBoard[1][c]={t:'P',c:'b',moved:false,px:c*GTL,py:GTL};
+      gtsBoard[6][c]={t:'P',c:'w',moved:false,px:c*GTL,py:6*GTL};
+      gtsBoard[7][c]={t:back[c],c:'w',moved:false,px:c*GTL,py:7*GTL};
+    }
+    // Keep the team assignment attached to each pawn when it changes files.
+    gtsBoard.forEach(row=>row.forEach((p,c)=>{if(p&&p.t==='P'){p.ownerFile=c;p.ownerType='P';}}));
+    // Replace BOTH kings with safes
+    gtsBoard[7][4]={t:'SAFE',c:'w',moved:false,px:4*GTL,py:7*GTL,immovable:true};
+    gtsBoard[0][4]={t:'SAFE',c:'b',moved:false,px:4*GTL,py:0,immovable:true};
   }
-  // Keep the team assignment attached to each pawn when it changes files.
-  gtsBoard.forEach(row=>row.forEach((p,c)=>{if(p&&p.t==='P'){p.ownerFile=c;p.ownerType='P';}}));
-  // Replace BOTH kings with safes
-  gtsBoard[7][4]={t:'SAFE',c:'w',moved:false,px:4*GTL,py:7*GTL,immovable:true};
-  gtsBoard[0][4]={t:'SAFE',c:'b',moved:false,px:4*GTL,py:0,immovable:true};
-  gtsTurn='w';gtsSel=null;gtsValMoves=[];gtsEnPassant=null;
+  gtsTurn='w';gtsTurnSlot=0;gtsPassCount=0;gtsSel=null;gtsValMoves=[];gtsEnPassant=null;
   gtsPromoting=false;gtsPromoR=-1;gtsPromoC=-1;gtsParticles=[];
   gtsHpW=4;gtsHpB=4;gtsShieldW=0;gtsShieldB=0;
   gtsHalfTriggeredW=false;gtsHalfTriggeredB=false;
   gtsGameOver=false;
-  // v0.06 — reset per-match stats; load persisted player color, default WHITE
-  try{
-    const saved = localStorage.getItem('chessstar_gts_color');
-    if(saved==='w'||saved==='b') window.gtsPlayerColor = saved;
-    else window.gtsPlayerColor = window.gtsPlayerColor || 'w';
-  }catch(e){ window.gtsPlayerColor = window.gtsPlayerColor || 'w'; }
-  try{ localStorage.setItem('chessstar_gts_color', window.gtsPlayerColor); }catch(e){}
+  gtsDead=[]; gtsRespawnWaiting=false; gtsRespawnToken++; clearTimeout(gtsRespawnTimer); gtsRespawnTimer=null;
   window.gtsPlayerKills=0; window.gtsPlayerHits=0;
   // Flip board vertically so black player's pieces sit at the bottom
-  gtsFlip = (window.gtsPlayerColor === 'b');
+  gtsFlip = (!_long) && (window.gtsPlayerColor === 'b');
   gtsUpdateHpBar();
   document.getElementById('gtsEndOverlay').classList.remove('show');
-  document.getElementById('gtsInfo').innerHTML='<span class="turnLbl">TURN</span><span class="turnVal">WHITE</span>';
+  document.getElementById('gtsInfo').innerHTML='<span class="turnLbl">TURN</span><span class="turnVal">'+gtsTurnLabel()+'</span>';
   document.getElementById('gtsMsg').textContent='Crack the enemy safe!';
   // FIX 11: Team labels for GTS — reflect the player's actual color
   const topEl = document.getElementById('gtsTopTeam');
   const botEl = document.getElementById('gtsBotTeam');
   const _gtsIcon = window.profileIcon || '🎭';
   const _playerIsBlack = (window.gtsPlayerColor === 'b');
-  topEl.textContent = _playerIsBlack ? 'WHITE TEAM — 🤖 Bot 1' : 'BLACK TEAM — 🤖 Bot 1';
-  topEl.style.color = _playerIsBlack ? '#f1c40f' : '#bbb';
-  botEl.textContent = _playerIsBlack ? 'BLACK TEAM — ' + _gtsIcon + ' ' + profile.name : 'WHITE TEAM — ' + _gtsIcon + ' ' + profile.name;
-  botEl.style.color = _playerIsBlack ? '#f1c40f' : profile.color;
+  if(_long){
+    const myCol = _playerIsBlack ? 'b' : 'w';
+    const oppCol = _playerIsBlack ? 'w' : 'b';
+    topEl.textContent = (oppCol==='w'?'WHITE':'BLACK') + ' TEAM — 🤖 ' + gtsPartName(oppCol,0) + ' · 🤖 ' + gtsPartName(oppCol,1);
+    topEl.style.color = oppCol==='w' ? '#f1c40f' : '#bbb';
+    botEl.textContent = (myCol==='w'?'WHITE':'BLACK') + ' TEAM — ' + _gtsIcon + ' ' + (profile.name||'Player 1') + ' · 🤖 ' + gtsPartName(myCol,1);
+    botEl.style.color = myCol==='w' ? '#f1c40f' : profile.color;
+  } else {
+    topEl.textContent = _playerIsBlack ? 'WHITE TEAM — 🤖 Bot 1' : 'BLACK TEAM — 🤖 Bot 1';
+    topEl.style.color = _playerIsBlack ? '#f1c40f' : '#bbb';
+    botEl.textContent = _playerIsBlack ? 'BLACK TEAM — ' + _gtsIcon + ' ' + profile.name : 'WHITE TEAM — ' + _gtsIcon + ' ' + profile.name;
+    botEl.style.color = _playerIsBlack ? '#f1c40f' : profile.color;
+  }
   goTo('gtsScreen');
   gtsRunning=true;
-  requestAnimationFrame(gtsLoop);
+  if(!gtsLoopActive) requestAnimationFrame(gtsLoop);
 }
 
 function gtsGetMoves(r,c){
   const p=gtsBoard[r][c];if(!p||p.t==='SAFE')return[];
   const m=[],opp=p.c==='w'?'b':'w',dir=p.c==='w'?-1:1;
   function add(nr,nc){
-    if(!ccIn(nr,nc))return false;
+    if(!gtsIn(nr,nc))return false;
     const tgt=gtsBoard[nr][nc];
     if(!tgt){m.push({r:nr,c:nc,atk:false});return true;}
     // FIX 4: Cannot attack OWN safe (no friendly fire on safe)
@@ -4754,23 +4907,29 @@ function gtsGetMoves(r,c){
     if(tgt.t==='SAFE' && tgt.c===opp){m.push({r:nr,c:nc,atk:true,safe:true});return false;}
     // Friendly piece blocks
     if(tgt.c===p.c) return false;
+    // 2v2 long board: a shielded enemy piece cannot be captured (the hit is blocked)
+    if(gtsLongMode && tgt.shield>0){m.push({r:nr,c:nc,atk:true,shield:true});return false;}
     // Enemy piece: regular capture
     m.push({r:nr,c:nc,atk:true});return false;
   }
   if(p.t==='P'){
-    if(ccIn(r+dir,c)&&!gtsBoard[r+dir][c]){
+    if(gtsIn(r+dir,c)&&!gtsBoard[r+dir][c]){
       m.push({r:r+dir,c,atk:false});
-      const start=p.c==='w'?6:1;
+      const start=p.c==='w'?(gtsLongMode?gtsRows-1:6):(gtsLongMode?0:1);
       if(r===start&&!gtsBoard[r+2*dir][c])m.push({r:r+2*dir,c,atk:false});
     }
     [-1,1].forEach(dc=>{
-      if(!ccIn(r+dir,c+dc))return;
+      if(!gtsIn(r+dir,c+dc))return;
       const tgt=gtsBoard[r+dir][c+dc];
       if(tgt && tgt.c===opp){
         if(tgt.t==='SAFE') m.push({r:r+dir,c:c+dc,atk:true,safe:true});
+        else if(gtsLongMode && tgt.shield>0) m.push({r:r+dir,c:c+dc,atk:true,shield:true});
         else m.push({r:r+dir,c:c+dc,atk:true});
       }
-      if(gtsEnPassant&&gtsEnPassant.r===r+dir&&gtsEnPassant.c===c+dc)m.push({r:r+dir,c:c+dc,atk:true,ep:true});
+      if(gtsEnPassant&&gtsEnPassant.r===r+dir&&gtsEnPassant.c===c+dc){
+        const _epTgt=gtsBoard[r][c+dc];
+        if(!(gtsLongMode && _epTgt && _epTgt.shield>0)) m.push({r:r+dir,c:c+dc,atk:true,ep:true});
+      }
     });
   } else if(p.t==='N'){
     [[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]].forEach(([dr,dc])=>add(r+dr,c+dc));
@@ -4781,11 +4940,33 @@ function gtsGetMoves(r,c){
     const slides=p.t==='B'?[[1,1],[1,-1],[-1,1],[-1,-1]]:
                  p.t==='R'?[[1,0],[-1,0],[0,1],[0,-1]]:
                  [[1,1],[1,-1],[-1,1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]];
-    slides.forEach(([dr,dc])=>{let nr=r+dr,nc=c+dc;while(ccIn(nr,nc)){if(!add(nr,nc))break;nr+=dr;nc+=dc;}});
+    // 2v2 long board: sliding pieces move at most GTS_LONG_SLIDE (4) squares per direction.
+    const _maxSlide = gtsLongMode ? GTS_LONG_SLIDE : 99;
+    slides.forEach(([dr,dc])=>{
+      let nr=r+dr,nc=c+dc,steps=0;
+      while(gtsIn(nr,nc)){
+        if(steps<_maxSlide){ if(!add(nr,nc))break; }
+        else {
+          // Beyond the 4-square slide limit a piece can still attack the enemy
+          // safe along its line (long-range safe attack — Suggest Walk uses it too).
+          const tgt=gtsBoard[nr][nc];
+          if(!tgt){ nr+=dr;nc+=dc;steps++;continue; }
+          if(tgt.t==='SAFE' && tgt.c===opp) m.push({r:nr,c:nc,atk:true,safe:true});
+          break;
+        }
+        nr+=dr;nc+=dc;steps++;
+      }
+    });
   }
   return m;
 }
 
+function gtsKnockToSafe(p, fr, fc, tr, tc, er, ec){
+  // Attack on a safe: the piece lunges to the safe square, then bounces back
+  // to its final square (same effect as the LPS shield knock-back).
+  p.knock={t:0, sx:fc*GTL, sy:fr*GTL, mx:tc*GTL, my:tr*GTL, ex:ec*GTL, ey:er*GTL};
+  p.px=fc*GTL; p.py=fr*GTL;
+}
 function gtsDoMove(fr,fc,tr,tc,mv){
   try{ window._sfxMove && window._sfxMove(); }catch(e){}
   const p=gtsBoard[fr][fc];
@@ -4815,32 +4996,32 @@ function gtsDoMove(fr,fc,tr,tc,mv){
     const mag=Math.max(Math.abs(dr),Math.abs(dc));
     const stepR=Math.round(dr/mag), stepC=Math.round(dc/mag);
     const stayR=tr-stepR, stayC=tc-stepC;
+    const _canStay = gtsIn(stayR,stayC) && !gtsBoard[stayR][stayC];
+    const _endR = _canStay ? stayR : fr, _endC = _canStay ? stayC : fc;
     if(shieldUp){
       // Blocked by yellow shield — piece bounces back, no damage
       document.getElementById('gtsMsg').textContent='⛔ Safe is SHIELDED! Hit blocked.';
       safeTarget.flashYellow=12;
       // FIX 4: Piece always stays adjacent (cannot occupy safe square)
       gtsBoard[fr][fc]=null;
-      p.px=fc*GTL; p.py=fr*GTL;
-      if(ccIn(stayR,stayC) && !gtsBoard[stayR][stayC]){
-        gtsBoard[stayR][stayC]=p;
-      } else {
-        // If adjacent square is blocked, leave piece on its origin
-        gtsBoard[fr][fc]=p;
-      }
+      if(_canStay) gtsBoard[stayR][stayC]=p; else gtsBoard[fr][fc]=p;
+      gtsKnockToSafe(p, fr, fc, tr, tc, _endR, _endC);
+      if(gtsLongMode && p.shield>0) p.shield--;
       gtsEnPassant=null; gtsEndMove(); return;
     }
     // Apply damage to the targeted safe
     if(targetIsWhiteSafe){
       gtsHpW = Math.max(0, gtsHpW-1);
       // FIX (request 5): At half HP, shield lasts 2 FULL turns (turn 1 AND turn 2 = 4 half-turns)
-      if(!gtsHalfTriggeredW && gtsHpW===2){ gtsShieldW = 4; gtsHalfTriggeredW=true; }
+      // 2v2 long board: one full turn = every piece moves once (4 half-turns);
+      // the switch right after this hit already consumes one, so start at 5.
+      if(!gtsHalfTriggeredW && gtsHpW===2){ gtsShieldW = gtsLongMode ? 5 : 4; gtsHalfTriggeredW=true; }
     } else {
       gtsHpB = Math.max(0, gtsHpB-1);
-      if(!gtsHalfTriggeredB && gtsHpB===2){ gtsShieldB = 4; gtsHalfTriggeredB=true; }
+      if(!gtsHalfTriggeredB && gtsHpB===2){ gtsShieldB = gtsLongMode ? 5 : 4; gtsHalfTriggeredB=true; }
     }
     gtsUpdateHpBar();
-    spawnParticles(gtsParticles, tc*GTL+GTL/2, tr*GTL+GTL/2);
+    gtsSpawnAt(tr,tc);
     safeTarget.flashRed = 12;
     const teamLabel = targetIsWhiteSafe ? 'WHITE' : 'BLACK';
     const remaining = targetIsWhiteSafe ? gtsHpW : gtsHpB;
@@ -4874,24 +5055,35 @@ function gtsDoMove(fr,fc,tr,tc,mv){
     }
     // FIX 4: Piece stays adjacent (does NOT occupy safe square)
     gtsBoard[fr][fc]=null;
-    p.px=fc*GTL; p.py=fr*GTL;
-    if(ccIn(stayR,stayC) && !gtsBoard[stayR][stayC]){
-      gtsBoard[stayR][stayC]=p;
-    } else {
-      // If blocked, return piece to its origin
-      gtsBoard[fr][fc]=p;
-    }
+    if(_canStay) gtsBoard[stayR][stayC]=p; else gtsBoard[fr][fc]=p;
+    gtsKnockToSafe(p, fr, fc, tr, tc, _endR, _endC);
+    if(gtsLongMode && p.shield>0) p.shield--;
     gtsEnPassant=null; gtsEndMove(); return;
+  }
+  // 2v2 long board: a shielded piece cannot be captured — the attacker stays on its square.
+  if(gtsLongMode && _gtsTarget && _gtsTarget.t!=='SAFE' && _gtsTarget.shield>0){
+    document.getElementById('gtsMsg').textContent='⛔ Piece is SHIELDED! Capture blocked.';
+    _gtsTarget.flashYellow=12;
+    if(p.shield>0) p.shield--;
+    gtsEndMove(); return;
+  }
+  // 2v2 long board: captured pieces are removed and respawn later at their start square.
+  if(gtsLongMode){
+    let _cap=null,_capR=-1,_capC=-1;
+    if(mv.ep){ _cap=gtsBoard[fr][tc]; _capR=fr; _capC=tc; }
+    else if(_gtsTarget && _gtsTarget.t!=='SAFE'){ _cap=_gtsTarget; _capR=tr; _capC=tc; }
+    if(_cap) gtsDead.push({p:_cap, r:_capR, c:_capC, cd:-1});
   }
   // Normal move
   if(mv.ep) gtsBoard[fr][tc]=null;
   p.px=fc*GTL; p.py=fr*GTL;
   gtsBoard[tr][tc]=p; gtsBoard[fr][fc]=null;
   p.moved=true;
+  if(gtsLongMode && p.shield>0) p.shield--;
   gtsEnPassant=null;
   if(p.t==='P'&&Math.abs(tr-fr)===2)gtsEnPassant={r:(fr+tr)/2,c:tc};
-  if(p.t==='P'&&(tr===0||tr===7)){gtsPromoting=true;gtsPromoR=tr;gtsPromoC=tc;return;}
-  spawnParticles(gtsParticles,tc*GTL+GTL/2,tr*GTL+GTL/2);
+  if(p.t==='P'&&!gtsLongMode&&(tr===0||tr===7)){gtsPromoting=true;gtsPromoR=tr;gtsPromoC=tc;return;}
+  gtsSpawnAt(tr,tc);
   gtsEndMove();
 }
 
@@ -4901,16 +5093,115 @@ function gtsPromote(t){
   gtsPromoting=false;gtsPromoR=-1;gtsPromoC=-1;gtsEndMove();
 }
 
+const GTS_BOT_NAMES=['Bot 1','Bot 2','Bot 3'];
+function gtsPartName(col, slot){
+  const my = window.gtsPlayerColor || 'w';
+  if(col===my && (slot===0 || typeof slot!=='number')) return (profile.name||'Player 1');
+  const order=[['w',0],['b',0],['w',1],['b',1]];
+  let n=0;
+  for(let i=0;i<order.length;i++){
+    const o=order[i];
+    if(o[0]===my && o[1]===0) continue;
+    if(o[0]===col && o[1]===slot) return GTS_BOT_NAMES[n]||'Bot';
+    n++;
+  }
+  return 'Bot';
+}
+function gtsTurnLabel(){
+  if(!gtsLongMode) return gtsTurn==='w' ? 'WHITE' : 'BLACK';
+  return gtsPartName(gtsTurn, gtsTurnSlot); // the participant's name (player or bot)
+}
+function gtsNextTurn(doShields){
+  // 2v2 order: White slot 0 → Black slot 0 → White slot 1 → Black slot 1 (W1, B1, W2, B2)
+  if(gtsLongMode){
+    if(gtsTurn==='w'){ gtsTurn='b'; }
+    else { gtsTurn='w'; gtsTurnSlot = gtsTurnSlot===0 ? 1 : 0; }
+  } else {
+    gtsTurn = gtsTurn==='w' ? 'b' : 'w';
+  }
+  if(doShields){
+    // Decrement shield counters AFTER turn switch (each shield lasts 2 half-turns = 1 full cycle)
+    if(gtsShieldW>0){ gtsShieldW--; if(gtsShieldW===0) document.getElementById('gtsMsg').textContent='✅ White safe is vulnerable again.'; }
+    if(gtsShieldB>0){ gtsShieldB--; if(gtsShieldB===0) document.getElementById('gtsMsg').textContent='✅ Black safe is vulnerable again.'; }
+  }
+  let _respawnThisTurn=null;
+  if(gtsLongMode){
+    // 2v2: count down the turns left until each captured piece respawns.
+    const curIdx = gtsTurnSlot*2 + (gtsTurn==='b'?1:0);
+    gtsDead.forEach(function(d){
+      if(d.cd>0) d.cd--;
+      else if(d.cd<0){
+        const vIdx = ((typeof d.p.slot==='number'?d.p.slot:0)*2) + (d.p.c==='b'?1:0);
+        d.cd = (vIdx - curIdx + 4) % 4;
+      }
+    });
+    _respawnThisTurn = gtsDead.find(function(d){ return d.p.c===gtsTurn && (typeof d.p.slot==='number'?d.p.slot:0)===gtsTurnSlot && d.cd===0; });
+  }
+  gtsSel=null;gtsValMoves=[];
+  document.getElementById('gtsInfo').innerHTML='<span class="turnLbl">TURN</span><span class="turnVal">'+gtsTurnLabel()+'</span>';
+  if(_respawnThisTurn) gtsStartRespawn(_respawnThisTurn);
+}
+function gtsStartRespawn(d){
+  // 2v2: the captured piece of the active slot respawns after 1 second
+  // (the marker shows "0 turn for respawn" during that second).
+  gtsRespawnWaiting = true;
+  gtsSel = null; gtsValMoves = [];
+  const msg = document.getElementById('gtsMsg');
+  if(msg) msg.textContent = '♻ ' + gtsTurnLabel() + ' respawning…';
+  const _token = ++gtsRespawnToken;
+  clearTimeout(gtsRespawnTimer);
+  gtsRespawnTimer = setTimeout(function(){
+    if(_token !== gtsRespawnToken) return;
+    gtsRespawnWaiting = false;
+    if(!gtsRunning || gtsGameOver || !gtsLongMode) return;
+    if(gtsDead.indexOf(d) < 0) return;
+    // Spawn at the start square; if it is taken, use the nearest free square.
+    let sr=d.p.homeR, sc=d.p.homeC;
+    if(!gtsBoard[sr] || gtsBoard[sr][sc]){
+      let found=false;
+      for(let rad=1; rad<=Math.max(gtsRows,8) && !found; rad++){
+        for(let rr=Math.max(0,sr-rad); rr<=Math.min(gtsRows-1,sr+rad) && !found; rr++)
+          for(let cc=Math.max(0,sc-rad); cc<=Math.min(gtsCols-1,sc+rad) && !found; cc++){
+            if(Math.max(Math.abs(rr-sr),Math.abs(cc-sc))!==rad) continue;
+            if(!gtsBoard[rr][cc]){ sr=rr; sc=cc; found=true; }
+          }
+      }
+    }
+    d.p.px = sc*GTL; d.p.py = sr*GTL;
+    d.p.shield = GTS_PIECE_SHIELD;
+    d.p.moved = true;
+    d.p.flashYellow = 14;
+    gtsBoard[sr][sc] = d.p;
+    gtsDead.splice(gtsDead.indexOf(d),1);
+    gtsSpawnAt(sr,sc);
+    const msg2 = document.getElementById('gtsMsg');
+    if(msg2) msg2.textContent = '♻ ' + gtsTurnLabel() + ' respawned with shield (' + d.p.shield + ' turns)';
+    if(typeof window.gtsOnTurnReady==='function') window.gtsOnTurnReady();
+  }, 1000);
+}
+function gtsLongPass(){
+  // 2v2: the piece of this slot has no legal move — pass to the next slot.
+  if(!gtsLongMode || !gtsRunning || gtsGameOver || gtsRespawnWaiting) return;
+  gtsPassCount = (gtsPassCount||0)+1;
+  if(gtsPassCount >= 8){
+    gtsGameOver=true; gtsRunning=false;
+    const _wmsg=document.getElementById('gtsWinMsg'); if(_wmsg) _wmsg.textContent='DRAW — NO MOVES';
+    const _wsub=document.getElementById('gtsEndSub'); if(_wsub) _wsub.textContent='No legal moves left — draw.';
+    document.getElementById('gtsEndOverlay').classList.add('show');
+    return;
+  }
+  gtsNextTurn(true);
+  if(typeof window.gtsOnTurnReady==='function') window.gtsOnTurnReady();
+}
 function gtsEndMove(){
   try{ window._pushRepFrame && window._pushRepFrame(window._snapGtsBoard()); }catch(e){}
-  gtsTurn = gtsTurn==='w' ? 'b' : 'w';
-  // Decrement shield counters AFTER turn switch (each shield lasts 2 half-turns = 1 full cycle)
-  if(gtsShieldW>0){ gtsShieldW--; if(gtsShieldW===0) document.getElementById('gtsMsg').textContent='✅ White safe is vulnerable again.'; }
-  if(gtsShieldB>0){ gtsShieldB--; if(gtsShieldB===0) document.getElementById('gtsMsg').textContent='✅ Black safe is vulnerable again.'; }
+  gtsPassCount = 0;
+  gtsNextTurn(true);
   // Draw rule: if either side runs out of all non-SAFE pieces, end the game
+  // (2v2 long board: captured pieces respawn, so this rule does not apply there)
   const _wHasP=gtsBoard.flat().some(p=>p&&p.c==='w'&&p.t!=='SAFE');
   const _bHasP=gtsBoard.flat().some(p=>p&&p.c==='b'&&p.t!=='SAFE');
-  if(!_wHasP||!_bHasP){
+  if(!gtsLongMode && (!_wHasP||!_bHasP)){
     gtsGameOver=true; gtsRunning=false;
     const _myColD=window.gtsPlayerColor||'w';
     const _pureD=!_wHasP&&!_bHasP;
@@ -4924,9 +5215,6 @@ function gtsEndMove(){
     if(!_pureD) try{ window.notifyMatchFinished&&window.notifyMatchFinished(_wonD?'win':'loss',{noStreakReset:!_wonD}); }catch(e){}
     return;
   }
-  const tn = gtsTurn==='w' ? 'WHITE' : 'BLACK';
-  document.getElementById('gtsInfo').innerHTML='<span class="turnLbl">TURN</span><span class="turnVal">'+tn+'</span>';
-  gtsSel=null;gtsValMoves=[];
 }
 
 function gtsUpdate(){
@@ -4935,67 +5223,266 @@ function gtsUpdate(){
     if(!p)return;
     if(p.flashRed && p.flashRed>0) p.flashRed--;
     if(p.flashYellow && p.flashYellow>0) p.flashYellow--;
-    p.px = (p.px==null) ? c*GTL : p.px + (c*GTL - p.px) * 0.5;
-    p.py = (p.py==null) ? r*GTL : p.py + (r*GTL - p.py) * 0.5;
+    if(p.knock){
+      // Safe attack: lunge to the safe, then bounce back to the final square.
+      const k=p.knock; k.t+=0.055;
+      const u=k.t;
+      if(u<0.5){
+        const f=1-Math.pow(1-u/0.5,2);
+        p.px=k.sx+(k.mx-k.sx)*f; p.py=k.sy+(k.my-k.sy)*f;
+      } else if(u<1){
+        const f=(u-0.5)/0.5, e=f*f*(3-2*f);
+        p.px=k.mx+(k.ex-k.mx)*e; p.py=k.my+(k.ey-k.my)*e;
+      } else { p.px=k.ex; p.py=k.ey; p.knock=null; }
+    } else {
+      p.px = (p.px==null) ? c*GTL : p.px + (c*GTL - p.px) * 0.5;
+      p.py = (p.py==null) ? r*GTL : p.py + (r*GTL - p.py) * 0.5;
+    }
   }));
+  if(gtsLongMode) gtsUpdateCamera();
   tickParticles(gtsParticles);
 }
+// Camera focus: the selected piece, else the player's own piece (slot 0), else its
+// capture square while it respawns, else its safe.
+function gtsFocusPoint(){
+  const myCol = window.gtsPlayerColor || 'w';
+  if(gtsSel && gtsBoard[gtsSel.r] && gtsBoard[gtsSel.r][gtsSel.c]){
+    const p=gtsBoard[gtsSel.r][gtsSel.c]; return {x:p.px, y:p.py};
+  }
+  for(let r=0;r<gtsRows;r++) for(let c=0;c<gtsCols;c++){
+    const p=gtsBoard[r][c]; if(p && p.c===myCol && p.t!=='SAFE' && (p.slot===0 || typeof p.slot!=='number')) return {x:p.px, y:p.py};
+  }
+  for(let i=0;i<gtsDead.length;i++){
+    const d=gtsDead[i];
+    if(d.p && d.p.c===myCol && (typeof d.p.slot!=='number'?0:d.p.slot)===0) return {x:d.c*GTL, y:d.r*GTL};
+  }
+  for(let r=0;r<gtsRows;r++) for(let c=0;c<gtsCols;c++){
+    const p=gtsBoard[r][c]; if(p && p.c===myCol && p.t==='SAFE') return {x:p.px, y:p.py};
+  }
+  return {x:Math.floor(gtsCols/2)*GTL, y:Math.floor(gtsRows/2)*GTL};
+}
+// Smooth camera: follows the piece's animated position so the piece stays exactly
+// in the centre of the 11x11 view (5 squares in every direction).
+function gtsUpdateCamera(){
+  const f=gtsFocusPoint();
+  const tx=(f.x+GTL/2)/GTL - GTS_VIEW/2;
+  const ty=(f.y+GTL/2)/GTL - GTS_VIEW/2;
+  if(gtsCamSnap){ gtsCamL=tx; gtsCamT=ty; gtsCamSnap=false; }
+  else { gtsCamL += (tx-gtsCamL)*0.28; gtsCamT += (ty-gtsCamT)*0.28; }
+}
 
-function gtsDraw(){
-  gtsX.clearRect(0,0,GSZ,GSZ);
+function gtsDraw(){ if(gtsLongMode) gtsDrawLong(); else gtsDrawStd(); }
+// 2v2 camera draw: 11x11 view centred on the player's piece (5 squares of sight each way).
+function gtsDrawLong(){
+  const S=GTS_LONG_PX;
+  gtsX.clearRect(0,0,S,S);
+  gtsX.fillStyle='#140a04'; gtsX.fillRect(0,0,S,S);
   const ICONS={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'};
-  // When the player is black, flip the board vertically so black pieces sit at the bottom.
-  if(gtsFlip){ gtsX.save(); gtsX.translate(0, GSZ); gtsX.scale(1, -1); }
-  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
-    gtsX.fillStyle=(r+c)%2===0?'#f0d9b5':'#b58863';
-    gtsX.fillRect(c*GTL,r*GTL,GTL,GTL);
-    if(gtsSel&&gtsSel.r===r&&gtsSel.c===c){gtsX.fillStyle='rgba(255,215,0,.5)';gtsX.fillRect(c*GTL,r*GTL,GTL,GTL);}
+  const myCol = window.gtsPlayerColor || 'w';
+  // Camera is updated smoothly in gtsUpdateCamera (piece stays in the centre).
+  const ox = -gtsCamL*GTL, oy = -gtsCamT*GTL;
+  // Squares
+  for(let r=0;r<gtsRows;r++) for(let c=0;c<gtsCols;c++){
+    const x=c*GTL+ox, y=r*GTL+oy;
+    if(x+GTL<=0||x>=S||y+GTL<=0||y>=S) continue;
+    gtsX.fillStyle=((r+c)%2===0)?'#f0d9b5':'#b58863';
+    gtsX.fillRect(x,y,GTL,GTL);
+    if(gtsSel&&gtsSel.r===r&&gtsSel.c===c){gtsX.fillStyle='rgba(255,215,0,.5)';gtsX.fillRect(x,y,GTL,GTL);}
     const mv=gtsValMoves.find(m=>m.r===r&&m.c===c);
     if(mv){
-      if(mv.safe){gtsX.fillStyle='rgba(255,140,0,.45)';gtsX.fillRect(c*GTL,r*GTL,GTL,GTL);gtsX.strokeStyle='#ff8800';gtsX.lineWidth=2.5;gtsX.strokeRect(c*GTL+2,r*GTL+2,GTL-4,GTL-4);}
-      else if(mv.atk){gtsX.fillStyle='rgba(220,50,50,.45)';gtsX.fillRect(c*GTL,r*GTL,GTL,GTL);gtsX.strokeStyle='#e74c3c';gtsX.lineWidth=2.5;gtsX.strokeRect(c*GTL+2,r*GTL+2,GTL-4,GTL-4);}
-      else{gtsX.fillStyle='rgba(80,200,80,.7)';gtsX.beginPath();gtsX.arc(c*GTL+GTL/2,r*GTL+GTL/2,7,0,Math.PI*2);gtsX.fill();}
+      if(mv.safe){gtsX.fillStyle='rgba(255,140,0,.45)';gtsX.fillRect(x,y,GTL,GTL);gtsX.strokeStyle='#ff8800';gtsX.lineWidth=2.5;gtsX.strokeRect(x+2,y+2,GTL-4,GTL-4);}
+      else if(mv.atk){gtsX.fillStyle='rgba(220,50,50,.45)';gtsX.fillRect(x,y,GTL,GTL);gtsX.strokeStyle='#e74c3c';gtsX.lineWidth=2.5;gtsX.strokeRect(x+2,y+2,GTL-4,GTL-4);}
+      else{gtsX.fillStyle='rgba(80,200,80,.7)';gtsX.beginPath();gtsX.arc(x+GTL/2,y+GTL/2,7,0,Math.PI*2);gtsX.fill();}
     }
-    // Active turn highlight (only for movable pieces of the current color)
-    const pAt = gtsBoard[r][c];
-    if(pAt && pAt.c===gtsTurn && pAt.t!=='SAFE'){
+    const pAt=gtsBoard[r][c];
+    if(pAt && pAt.c===gtsTurn && pAt.t!=='SAFE' && (typeof pAt.slot!=='number' || pAt.slot===gtsTurnSlot)){
       if(!(gtsSel&&gtsSel.r===r&&gtsSel.c===c)){
-        gtsX.strokeStyle = gtsTurn==='w' ? '#FFD700' : '#FF6B6B';
-        gtsX.lineWidth=2;gtsX.strokeRect(c*GTL+2,r*GTL+2,GTL-4,GTL-4);
+        if(gtsTurn===myCol && pAt.slot===1){
+          // Teammate's turn: blue square overlay (the player's own piece stays gold).
+          gtsX.fillStyle='rgba(79,195,247,.28)'; gtsX.fillRect(x,y,GTL,GTL);
+          gtsX.strokeStyle='#4fc3f7'; gtsX.lineWidth=2.5; gtsX.strokeRect(x+2,y+2,GTL-4,GTL-4);
+        } else {
+          // Golden frame for the player's own team (never red on a piece you control).
+          gtsX.strokeStyle = gtsTurn===myCol ? '#FFD700' : '#FF6B6B';
+          gtsX.lineWidth=2; gtsX.strokeRect(x+2,y+2,GTL-4,GTL-4);
+        }
       }
     }
   }
-  if(window.csFx&&window.csFx.paintMove) window.csFx.paintMove(gtsX,'gts',{sq:GTL,ox:0,oy:0});
+  if(window.csFx&&window.csFx.paintMove) window.csFx.paintMove(gtsX,'gts',{sq:GTL,ox:ox,oy:oy});
+  // Captured pieces waiting to respawn: ghost of the piece + turn countdown at the capture square.
+  gtsDead.forEach(function(d){
+    const x=d.c*GTL+ox, y=d.r*GTL+oy;
+    if(x+GTL<=0||x>=S||y+GTL<=0||y>=S) return;
+    gtsX.fillStyle='rgba(120,20,20,.38)'; gtsX.fillRect(x,y,GTL,GTL);
+    gtsX.save(); gtsX.globalAlpha=0.36;
+    gtsX.translate(x+GTL/2, y+GTL/2+GTL*0.10);
+    const dsc=GTL/44*0.92; gtsX.scale(dsc,dsc);
+    drawPieceShape(gtsX, d.p.t, getPal(d.p.c==='w','classic'), true);
+    gtsX.restore();
+    const txt = d.cd + (d.cd<=1 ? ' turn' : ' turns') + ' for respawn';
+    gtsX.save();
+    gtsX.font='bold 11px Verdana'; gtsX.textAlign='center'; gtsX.textBaseline='middle';
+    gtsX.lineWidth=3.5; gtsX.strokeStyle='rgba(0,0,0,.9)';
+    gtsX.strokeText(txt, x+GTL/2, y+GTL/2+2);
+    gtsX.fillStyle = d.cd===0 ? '#ffd54a' : '#ff9f43';
+    gtsX.fillText(txt, x+GTL/2, y+GTL/2+2);
+    gtsX.restore();
+  });
+  // Pieces
+  for(let r=0;r<gtsRows;r++) for(let c=0;c<gtsCols;c++){
+    const p=gtsBoard[r][c]; if(!p) continue;
+    const px=p.px+ox+GTL/2, py=p.py+oy+GTL/2;
+    if(px<-GTL||px>S+GTL||py<-GTL||py>S+GTL) continue;
+    gtsX.save(); gtsX.translate(px,py);
+    if(p.t==='SAFE'){
+      const shieldThis=(p.c==='w'?gtsShieldW:gtsShieldB)>0;
+      if(shieldThis){
+        // Same bubble as the piece shield, but yellow for the safe.
+        const a=.30+Math.abs(Math.sin(Date.now()*.006))*0.35;
+        gtsX.fillStyle='rgba(255,210,40,'+a.toFixed(3)+')';
+        gtsX.shadowColor='#ffe066'; gtsX.shadowBlur=16;
+        gtsX.beginPath(); gtsX.arc(0, GTL*0.06, GTL*0.46, 0, Math.PI*2); gtsX.fill();
+        gtsX.shadowBlur=0; gtsX.strokeStyle='#fff8a0'; gtsX.lineWidth=2.2;
+        gtsX.beginPath(); gtsX.arc(0, GTL*0.06, GTL*0.46, 0, Math.PI*2); gtsX.stroke();
+        gtsX.font='bold 11px Verdana'; gtsX.textAlign='center'; gtsX.textBaseline='middle';
+        gtsX.lineWidth=3; gtsX.strokeStyle='rgba(0,0,0,.85)';
+        const _st=(p.c==='w'?gtsShieldW:gtsShieldB);
+        gtsX.strokeText(_st, GTL*0.33, -GTL*0.32);
+        gtsX.fillStyle='#fff6c0'; gtsX.fillText(_st, GTL*0.33, -GTL*0.32);
+      }
+      if(p.flashYellow&&p.flashYellow>0){gtsX.fillStyle='rgba(255,230,80,.85)';gtsX.beginPath();gtsX.arc(0,0,GTL*.40,0,Math.PI*2);gtsX.fill();}
+      if(p.flashRed&&p.flashRed>0){gtsX.fillStyle='rgba(255,50,50,.8)';gtsX.beginPath();gtsX.arc(0,0,GTL*.40,0,Math.PI*2);gtsX.fill();}
+      // White safe = WHITE piece, Black safe = BLACK piece (easy to tell the teams apart).
+      const safePal=p.c==='w'
+        ? {fill:'#f4f4f4',dark:'#8a8a8a',light:'#ffffff',shine:'#ffffff'}
+        : {fill:'#2b2b2b',dark:'#000000',light:'#555555',shine:'#9a9a9a'};
+      drawPieceShape(gtsX,'SAFE',safePal,true);
+      // HP bar ABOVE the safe (the player's name under it no longer covers it).
+      // Falls back below only when there is no room above (safe at the top edge).
+      const segW=8,segH=4,gap=2,totalW=4*segW+3*gap;
+      const hpThis=p.c==='w'?gtsHpW:gtsHpB;
+      const hpSy=(py-GTL/2-10)>=0 ? -GTL/2-10 : GTL/2-6;
+      for(let i=0;i<4;i++){
+        const sx=-totalW/2+i*(segW+gap), sy=hpSy;
+        gtsX.fillStyle = i<hpThis ? '#4caf50' : '#222';
+        gtsX.beginPath();gtsX.roundRect(sx,sy,segW,segH,1.2);gtsX.fill();
+        gtsX.strokeStyle='#000';gtsX.lineWidth=.8;gtsX.stroke();
+      }
+    } else {
+      // 2v2: active piece shield bubble (2 turns) with the turns left as a number
+      if(p.shield>0){
+        const a=.30+Math.abs(Math.sin(Date.now()*.006))*0.35;
+        gtsX.fillStyle='rgba(70,190,255,'+a.toFixed(3)+')';
+        gtsX.shadowColor='#7fd8ff'; gtsX.shadowBlur=16;
+        gtsX.beginPath(); gtsX.arc(0, GTL*0.10, GTL*0.46, 0, Math.PI*2); gtsX.fill();
+        gtsX.shadowBlur=0; gtsX.strokeStyle='#d8f4ff'; gtsX.lineWidth=2.2;
+        gtsX.beginPath(); gtsX.arc(0, GTL*0.10, GTL*0.46, 0, Math.PI*2); gtsX.stroke();
+        gtsX.font='bold 11px Verdana'; gtsX.textAlign='center'; gtsX.textBaseline='middle';
+        gtsX.lineWidth=3; gtsX.strokeStyle='rgba(0,0,0,.85)';
+        gtsX.strokeText(p.shield, GTL*0.33, -GTL*0.32);
+        gtsX.fillStyle='#eaf9ff'; gtsX.fillText(p.shield, GTL*0.33, -GTL*0.32);
+      }
+      gtsX.translate(0, GTL*0.32);
+      const sc=GTL/44*0.92; gtsX.scale(sc,sc);
+      const isUserPiece=(p.c===myCol);
+      const pal=getPal(p.c==='w', isUserPiece ? (pieceSkins[p.t]||'classic') : 'classic');
+      drawPieceShape(gtsX,p.t,pal,true);
+    }
+    gtsX.restore();
+    // Name label above the piece (like in LPS): player = profile color, bots = light gray.
+    if(p.t!=='SAFE'){
+      const label = gtsPartName(p.c, typeof p.slot==='number'?p.slot:0);
+      if(label){
+        const short = label.substring(0,10);
+        gtsX.save();
+        gtsX.font='bold 8px Verdana'; gtsX.textAlign='center'; gtsX.textBaseline='middle';
+        const measured = gtsX.measureText(short).width;
+        const tw = Math.max(measured+10,24);
+        gtsX.fillStyle='rgba(0,0,0,.78)';
+        gtsX.beginPath(); gtsX.roundRect(px-tw/2, py-GTL*0.68-6, tw, 13, 3); gtsX.fill();
+        gtsX.fillStyle = (p.c===myCol && (p.slot===0||typeof p.slot!=='number')) ? (profile.color||'#f1c40f') : '#ddd';
+        gtsX.fillText(short, px, py-GTL*0.68);
+        gtsX.restore();
+      }
+    }
+  }
+  paintParticles(gtsX,gtsParticles);
+}
+function gtsDrawStd(){
+  gtsX.clearRect(0,0,GSZ,GSZ);
+  const ICONS={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'};
+  const myCol = window.gtsPlayerColor || 'w';
+  // When the player is black, the board is flipped vertically (row r is drawn at 7-r).
+  // Squares, highlights and pieces all use the same mapped row, so pieces are never mirrored.
+  const rowTop = r => (gtsFlip ? (7-r) : r) * GTL;
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const sy = rowTop(r);
+    gtsX.fillStyle=(r+c)%2===0?'#f0d9b5':'#b58863';
+    gtsX.fillRect(c*GTL,sy,GTL,GTL);
+    if(gtsSel&&gtsSel.r===r&&gtsSel.c===c){gtsX.fillStyle='rgba(255,215,0,.5)';gtsX.fillRect(c*GTL,sy,GTL,GTL);}
+    const mv=gtsValMoves.find(m=>m.r===r&&m.c===c);
+    if(mv){
+      if(mv.safe){gtsX.fillStyle='rgba(255,140,0,.45)';gtsX.fillRect(c*GTL,sy,GTL,GTL);gtsX.strokeStyle='#ff8800';gtsX.lineWidth=2.5;gtsX.strokeRect(c*GTL+2,sy+2,GTL-4,GTL-4);}
+      else if(mv.atk){gtsX.fillStyle='rgba(220,50,50,.45)';gtsX.fillRect(c*GTL,sy,GTL,GTL);gtsX.strokeStyle='#e74c3c';gtsX.lineWidth=2.5;gtsX.strokeRect(c*GTL+2,sy+2,GTL-4,GTL-4);}
+      else{gtsX.fillStyle='rgba(80,200,80,.7)';gtsX.beginPath();gtsX.arc(c*GTL+GTL/2,sy+GTL/2,7,0,Math.PI*2);gtsX.fill();}
+    }
+    // Active turn highlight (only for movable pieces of the current color)
+    const pAt = gtsBoard[r][c];
+    if(pAt && pAt.c===gtsTurn && pAt.t!=='SAFE' && (typeof pAt.slot!=='number' || pAt.slot===gtsTurnSlot)){
+      if(!(gtsSel&&gtsSel.r===r&&gtsSel.c===c)){
+        if(gtsTurn===myCol && pAt.slot===1){
+          gtsX.fillStyle='rgba(79,195,247,.28)'; gtsX.fillRect(c*GTL,sy,GTL,GTL);
+          gtsX.strokeStyle='#4fc3f7'; gtsX.lineWidth=2.5; gtsX.strokeRect(c*GTL+2,sy+2,GTL-4,GTL-4);
+        } else {
+          gtsX.strokeStyle = gtsTurn===myCol ? '#FFD700' : '#FF6B6B';
+          gtsX.lineWidth=2;gtsX.strokeRect(c*GTL+2,sy+2,GTL-4,GTL-4);
+        }
+      }
+    }
+  }
+  if(window.csFx&&window.csFx.paintMove){
+    if(gtsFlip){ gtsX.save(); gtsX.translate(0, GSZ); gtsX.scale(1, -1); }
+    window.csFx.paintMove(gtsX,'gts',{sq:GTL,ox:0,oy:0});
+    if(gtsFlip) gtsX.restore();
+  }
   // Pieces
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
     const p=gtsBoard[r][c];if(!p)continue;
-    const px=p.px+GTL/2, py=p.py+GTL/2;
+    const px=p.px+GTL/2, py=(gtsFlip ? (GSZ - p.py - GTL) : p.py)+GTL/2;
     gtsX.save();gtsX.translate(px,py);
     if(p.t==='SAFE'){
       // FIX 4: Per-safe shield glow (yellow, half-HP)
       const shieldThis = (p.c==='w' ? gtsShieldW : gtsShieldB) > 0;
       if(shieldThis){
-        const a = .35 + Math.abs(Math.sin(Date.now()*.006))*.5;
-        gtsX.fillStyle = `rgba(255,210,40,${a})`;
-        gtsX.shadowColor='#ffe066'; gtsX.shadowBlur=18;
-        gtsX.beginPath(); gtsX.arc(0,0, GTL*.46, 0, Math.PI*2); gtsX.fill();
+        // Same bubble as the piece shield, but yellow for the safe.
+        const a = .30 + Math.abs(Math.sin(Date.now()*.006))*0.35;
+        gtsX.fillStyle = 'rgba(255,210,40,'+a.toFixed(3)+')';
+        gtsX.shadowColor='#ffe066'; gtsX.shadowBlur=16;
+        gtsX.beginPath(); gtsX.arc(0, GTL*0.06, GTL*.46, 0, Math.PI*2); gtsX.fill();
         gtsX.shadowBlur=0;
-        gtsX.strokeStyle='#fff8a0'; gtsX.lineWidth=2.5;
-        gtsX.beginPath(); gtsX.arc(0,0, GTL*.46, 0, Math.PI*2); gtsX.stroke();
+        gtsX.strokeStyle='#fff8a0'; gtsX.lineWidth=2.2;
+        gtsX.beginPath(); gtsX.arc(0, GTL*0.06, GTL*.46, 0, Math.PI*2); gtsX.stroke();
+        gtsX.font='bold 11px Verdana'; gtsX.textAlign='center'; gtsX.textBaseline='middle';
+        gtsX.lineWidth=3; gtsX.strokeStyle='rgba(0,0,0,.85)';
+        const _st=(p.c==='w'?gtsShieldW:gtsShieldB);
+        gtsX.strokeText(_st, GTL*0.33, -GTL*0.32);
+        gtsX.fillStyle='#fff6c0'; gtsX.fillText(_st, GTL*0.33, -GTL*0.32);
       }
       if(p.flashYellow && p.flashYellow>0){gtsX.fillStyle='rgba(255,230,80,.85)';gtsX.beginPath();gtsX.arc(0,0,GTL*.40,0,Math.PI*2);gtsX.fill();}
       if(p.flashRed && p.flashRed>0){gtsX.fillStyle='rgba(255,50,50,.8)';gtsX.beginPath();gtsX.arc(0,0,GTL*.40,0,Math.PI*2);gtsX.fill();}
       // Color-tint safe so user can tell which side it belongs to
+      // White safe = WHITE piece, Black safe = BLACK piece (easy to tell the teams apart).
       const safePal = p.c==='w'
-        ? {fill:'#7090a8',dark:'#304060',light:'#a0c0d0',shine:'#c0e0e0'}
-        : {fill:'#403040',dark:'#1a0a1a',light:'#605060',shine:'#80708a'};
+        ? {fill:'#f4f4f4',dark:'#8a8a8a',light:'#ffffff',shine:'#ffffff'}
+        : {fill:'#2b2b2b',dark:'#000000',light:'#555555',shine:'#9a9a9a'};
       drawPieceShape(gtsX,'SAFE',safePal,true);
-      // FIX (new batch): HP bar segments INSIDE the square, just below the safe
-      // (was above safe → clipped off the top of the canvas for the top safe)
+      // HP bar ABOVE the safe; below only for the top-edge safe (no room above).
       const segW=8,segH=4,gap=2,totalW=4*segW+3*gap;
       const hpThis = p.c==='w' ? gtsHpW : gtsHpB;
+      const hpSy=(py-GTL/2-10)>=0 ? -GTL/2-10 : GTL/2-6;
       for(let i=0;i<4;i++){
-        const sx=-totalW/2+i*(segW+gap), sy=GTL/2-6;
+        const sx=-totalW/2+i*(segW+gap), sy=hpSy;
         gtsX.fillStyle = i<hpThis ? '#4caf50' : '#222';
         gtsX.beginPath();gtsX.roundRect(sx,sy,segW,segH,1.2);gtsX.fill();
         gtsX.strokeStyle='#000';gtsX.lineWidth=.8;gtsX.stroke();
@@ -5005,14 +5492,13 @@ function gtsDraw(){
       gtsX.translate(0, GTL*0.32);
       const sc = GTL/44 * 0.92;
       gtsX.scale(sc, sc);
-      // FIX (new batch): only the user (white) gets the chosen skin in GTS
-      const isUserPiece = (p.c === 'w');
+      // Only the user's own colour gets the chosen skin in GTS
+      const isUserPiece = (p.c === myCol);
       const pal = getPal(p.c==='w', isUserPiece ? (pieceSkins[p.t]||'classic') : 'classic');
       drawPieceShape(gtsX, p.t, pal, true);
     }
     gtsX.restore();
   }
-  if(gtsFlip){ gtsX.restore(); }
   // Promotion overlay (drawn in screen space, not board space)
   if(gtsPromoting){
     gtsX.fillStyle='rgba(0,0,0,.78)';gtsX.fillRect(0,0,GSZ,GSZ);
@@ -5031,25 +5517,34 @@ function gtsDraw(){
   paintParticles(gtsX,gtsParticles);
 }
 
-function gtsLoop(){if(!gtsRunning)return;gtsUpdate();gtsDraw();requestAnimationFrame(gtsLoop);}
+function gtsLoop(){if(!gtsRunning){gtsLoopActive=false;return;}gtsLoopActive=true;gtsUpdate();gtsDraw();requestAnimationFrame(gtsLoop);}
 
 gtsC.addEventListener('click',e=>{
   if(!gtsRunning||gtsGameOver)return;
   // v0.06 — block clicks during AI turn (was previously broken: player could control AI pieces while AI was thinking)
   const _myCol = window.gtsPlayerColor || 'w';
   if(gtsTurn !== _myCol) return;
+  if(gtsLongMode && (gtsTurnSlot !== 0 || gtsRespawnWaiting)) return; // 2v2: the player only moves the slot-0 piece (W1 / B1), not while it respawns
   const rect=gtsC.getBoundingClientRect();
-  const sc=GSZ/rect.width;
-  const ex=(e.clientX-rect.left)*sc,ey=(e.clientY-rect.top)*sc;
-  // When board is flipped (black player), map display row to internal row: 7 - r
-  let rd = Math.floor(ey/GTL), cd = Math.floor(ex/GTL);
-  if(gtsFlip) rd = 7 - rd;
-  const c = cd, r = rd;
-  if(!ccIn(r,c))return;
-  if(gtsPromoting){
-    const promo=['Q','R','B','N'];
-    promo.forEach((t,i)=>{const bx=44+i*68,by=80;if(ex>=bx&&ex<=bx+58&&ey>=by&&ey<=by+58)gtsPromote(t);});
-    return;
+  const sc=gtsC.width/rect.width;
+  const ex=(e.clientX-rect.left)*sc, ey=(e.clientY-rect.top)*sc;
+  let r, c;
+  if(gtsLongMode){
+    // Camera view: 11x11 cells, top-left at (gtsCamL, gtsCamT) (float, smooth camera).
+    c = Math.floor((ex + gtsCamL*GTL)/GTL);
+    r = Math.floor((ey + gtsCamT*GTL)/GTL);
+    if(!gtsIn(r,c)) return;
+  } else {
+    // When board is flipped (black player), map display row to internal row: 7 - r
+    let rd = Math.floor(ey/GTL), cd = Math.floor(ex/GTL);
+    if(gtsFlip) rd = 7 - rd;
+    c = cd; r = rd;
+    if(!ccIn(r,c))return;
+    if(gtsPromoting){
+      const promo=['Q','R','B','N'];
+      promo.forEach((t,i)=>{const bx=44+i*68,by=80;if(ex>=bx&&ex<=bx+58&&ey>=by&&ey<=by+58)gtsPromote(t);});
+      return;
+    }
   }
   // v0.06 — in 2v2 the player can only select pieces they own (picked types + their pawns)
   const _gtsOwns = (p,col)=> window.gtsPlayerOwns ? window.gtsPlayerOwns(p,col) : (p && p.c===_myCol && p.t!=='SAFE');
@@ -5179,7 +5674,11 @@ const INFO_CONTENT = {
     lps:     {t:'LAST PIECE STANDING',b:'6 (or 4) players. Pick one piece type. Move on your turn. Last player with a piece on the board wins. A green poison ring closes in over time — get out!'},
     classic: {t:'CLASSIC CHESS',      b:'Standard 8x8 chess. Castling, en passant, promotion. Random color pick at the start. Win by checkmate or resign. In 2v2 the team picks 2 piece types. The King and Queen are coupled — picking one auto-includes the other.'},
     qoc:     {t:'QUEENS ON COLOR',    b:'Checkers / dame style. Pieces move diagonally one square and jump enemies. Reach the last rank to promote your checker into a Bishop (any-distance diagonals). Two wheels of fortune trigger random perks each round. In 2v2 you control half of your color.'},
-    gts:     {t:'GRIND THE SAFE',     b:'Two safes — one per side. Land on your enemy\'s safe square to drain its HP. Pieces don\'t leave the board, they bounce back. Each safe gets a yellow shield at half HP. In 2v2 the picked-piece rule applies: only your selected pieces + their front pawns are yours.'},
+    gts:     {t:'GRIND THE SAFE',     b:'Two safes — one per side. Land on your enemy\'s safe square to drain its HP. Pieces don\'t leave the board, they bounce back. Each safe gets a yellow shield at half HP. In 2v2 you pick one piece type: the board is 21 squares long and 11 wide, each side has 2 pieces of that type (one is yours, one is your teammate\'s), and the camera follows your piece with 5 squares of sight in each direction.'},
+    fun_classic: {t:'CLASSIC CHESS — PLAY FOR FUN', b:'Standard 8x8 chess. Castling, en passant, promotion. Random color pick at the start. Win by checkmate or resign. In 2v2 the team picks 2 piece types. The King and Queen are coupled — picking one auto-includes the other. Just a simulation — nothing to win or lose. You can pick any piece, even locked ones (locked pieces use the minimum power level). Potions and totems cannot be used in Play for Fun.'},
+    fun_qoc: {t:'QUEENS ON COLOR — PLAY FOR FUN', b:'Checkers / dame style. Pieces move diagonally one square and jump enemies. Reach the last rank to promote your checker into a Bishop (any-distance diagonals). Two wheels of fortune trigger random perks each round. In 2v2 you control half of your color. Just a simulation — nothing to win or lose. You can pick any piece, even locked ones (locked pieces use the minimum power level). Potions and totems cannot be used in Play for Fun.'},
+    fun_lps: {t:'LAST PIECE STANDING — PLAY FOR FUN', b:'6 (or 4) players. Pick one piece type. Move on your turn. Last player with a piece on the board wins. A green poison ring closes in over time — get out! Just a simulation — nothing to win or lose. You can pick any piece, even locked ones (locked pieces use the minimum power level). Potions and totems cannot be used in Play for Fun.'},
+    fun_gts: {t:'GRIND THE SAFE — PLAY FOR FUN', b:'Two safes — one per side. Land on your enemy\'s safe square to drain its HP. Pieces don\'t leave the board, they bounce back. Each safe gets a yellow shield at half HP. In 2v2 you pick one piece type: the board is 21 squares long and 11 wide, each side has 2 pieces of that type (one is yours, one is your teammate\'s), and the camera follows your piece with 5 squares of sight in each direction. Just a simulation — nothing to win or lose. You can pick any piece, even locked ones (locked pieces use the minimum power level). Potions and totems cannot be used in Play for Fun.'},
     P:{t:'PAWN',  b:'Defense piece. Moves 1 step forward, captures 1 step diagonally forward. In LPS the pawn is omnidirectional — it can move 1 square in ANY of the 4 cardinal directions and capture on any of the 4 diagonals.'},
     R:{t:'ROOK',  b:'Slides any number of squares horizontally or vertically.'},
     N:{t:'KNIGHT',b:'Moves in an L: 2 squares in one direction then 1 perpendicular. Jumps over other pieces.'},
@@ -5213,7 +5712,11 @@ const INFO_CONTENT = {
     lps:     {t:'ULTIMA PIESĂ ÎN PICIOARE', b:'6 (sau 4) jucători. Alegi un tip de piesă. Muți la rândul tău. Câștigă ultimul jucător cu piesă pe tablă. Un cerc verde otrăvit se strânge în timp — ieși din el!'},
     classic: {t:'ȘAH CLASIC',                b:'Șah standard 8x8. Rocadă, en passant, promovare. Culoarea se alege aleatoriu la început. Câștigi prin șah-mat sau abandon. La 2v2 echipa alege 2 tipuri de piese. Regele și Regina sunt cuplate — alegând una, cealaltă vine automat.'},
     qoc:     {t:'REGINE PE CULOARE',         b:'Stil dame/checkers. Piesele se mișcă diagonal o căsuță și sar peste inamici. Ajungând pe ultimul rând, pionul de dame se transformă în Nebun (diagonal pe orice distanță). Două roți ale norocului dau bonusuri aleatoare în fiecare rundă. La 2v2 controlezi jumătate din culoarea ta.'},
-    gts:     {t:'SPARGE SEIFUL',             b:'Două seifuri — câte unul pe parte. Aterizează pe seiful adversarului ca să-i scazi HP-ul. Piesele nu părăsesc tabla, sunt respinse înapoi. La jumătate de HP, fiecare seif primește un scut galben. La 2v2 se aplică regula pieselor alese: doar piesele tale + pionii din față îți aparțin.'},
+    gts:     {t:'SPARGE SEIFUL',             b:'Două seifuri — câte unul pe parte. Aterizează pe seiful adversarului ca să-i scazi HP-ul. Piesele nu părăsesc tabla, sunt respinse înapoi. La jumătate de HP, fiecare seif primește un scut galben. La 2v2 alegi un singur tip de piesă: tabla are 21 de căsuțe în lungime și 11 în lățime, fiecare parte are 2 piese de acel tip (una e a ta, una a coechipierului), iar camera urmărește piesa ta cu câte 5 căsuțe de vizibilitate în fiecare direcție.'},
+    fun_classic: {t:'ȘAH CLASIC — SIMULARE', b:'Șah standard 8x8. Rocadă, en passant, promovare. Culoarea se alege aleatoriu la început. Câștigi prin șah-mat sau abandon. La 2v2 echipa alege 2 tipuri de piese. Regele și Regina sunt cuplate — alegând una, cealaltă vine automat. Doar o simulare — nimic de câștigat sau pierdut. Poți alege orice piesă, chiar și blocate (piesele blocate folosesc nivelul minim de putere). Poțiunile și totemurile nu pot fi folosite în Play for Fun.'},
+    fun_qoc: {t:'REGINE PE CULOARE — SIMULARE', b:'Stil dame/checkers. Piesele se mișcă diagonal o căsuță și sar peste inamici. Ajungând pe ultimul rând, pionul de dame se transformă în Nebun (diagonal pe orice distanță). Două roți ale norocului dau bonusuri aleatoare în fiecare rundă. La 2v2 controlezi jumătate din culoarea ta. Doar o simulare — nimic de câștigat sau pierdut. Poți alege orice piesă, chiar și blocate (piesele blocate folosesc nivelul minim de putere). Poțiunile și totemurile nu pot fi folosite în Play for Fun.'},
+    fun_lps: {t:'ULTIMA PIESĂ ÎN PICIOARE — SIMULARE', b:'6 (sau 4) jucători. Alegi un tip de piesă. Muți la rândul tău. Câștigă ultimul jucător cu piesă pe tablă. Un cerc verde otrăvit se strânge în timp — ieși din el! Doar o simulare — nimic de câștigat sau pierdut. Poți alege orice piesă, chiar și blocate (piesele blocate folosesc nivelul minim de putere). Poțiunile și totemurile nu pot fi folosite în Play for Fun.'},
+    fun_gts: {t:'SPARGE SEIFUL — SIMULARE', b:'Două seifuri — câte unul pe parte. Aterizează pe seiful adversarului ca să-i scazi HP-ul. Piesele nu părăsesc tabla, sunt respinse înapoi. La jumătate de HP, fiecare seif primește un scut galben. La 2v2 alegi un singur tip de piesă: tabla are 21 de căsuțe în lungime și 11 în lățime, fiecare parte are 2 piese de acel tip (una e a ta, una a coechipierului), iar camera urmărește piesa ta cu câte 5 căsuțe de vizibilitate în fiecare direcție. Doar o simulare — nimic de câștigat sau pierdut. Poți alege orice piesă, chiar și blocate (piesele blocate folosesc nivelul minim de putere). Poțiunile și totemurile nu pot fi folosite în Play for Fun.'},
     P:{t:'PION',     b:'Piesă defensivă. Înaintează 1 pas, capturează 1 pas în diagonală în față. În LPS, pionul e omnidirecțional — se mișcă 1 căsuță în oricare din cele 4 direcții și capturează pe oricare din cele 4 diagonale.'},
     R:{t:'TURĂ',     b:'Alunecă pe orice număr de căsuțe orizontal sau vertical.'},
     N:{t:'CAL',      b:'Se mișcă în L: 2 căsuțe într-o direcție și 1 perpendicular. Sare peste alte piese.'},
@@ -5247,7 +5750,11 @@ const INFO_CONTENT = {
     lps:     {t:'ПОСЛЕДНЯЯ ФИГУРА',     b:'6 (или 4) игрока. Выбираешь один тип фигуры. Ходишь по очереди. Побеждает последний игрок с фигурой на доске. Зелёное ядовитое кольцо сжимается со временем — уходи!'},
     classic: {t:'КЛАССИЧЕСКИЕ ШАХМАТЫ', b:'Стандартные шахматы 8x8. Рокировка, взятие на проходе, превращение. Цвет случайный. Победа — мат или сдача. В 2v2 команда выбирает 2 типа фигур. Король и ферзь связаны — выбор одного включает второго.'},
     qoc:     {t:'ФЕРЗИ ПО ЦВЕТУ',       b:'Стиль шашек/дамок. Фигуры ходят по диагонали на 1 клетку и бьют через врагов. Дошедшая до последнего ряда шашка становится слоном (диагонали на любую длину). В каждом раунде срабатывают два колеса фортуны. В 2v2 ты контролируешь половину своего цвета.'},
-    gts:     {t:'ВСКРОЙ СЕЙФ',          b:'Два сейфа — по одному на сторону. Зайди на клетку сейфа врага, чтобы снять HP. Фигуры не уходят с доски, они отскакивают. На половине HP каждый сейф получает жёлтый щит. В 2v2 действует правило выбранных фигур: только твои фигуры + их пешки впереди.'},
+    gts:     {t:'ВСКРОЙ СЕЙФ',          b:'Два сейфа — по одному на сторону. Зайди на клетку сейфа врага, чтобы снять HP. Фигуры не уходят с доски, они отскакивают. На половине HP каждый сейф получает жёлтый щит. В 2v2 ты выбираешь один тип фигуры: доска 21 клетка в длину и 11 в ширину, у каждой стороны 2 фигуры этого типа (одна твоя, одна напарника), а камера следует за твоей фигурой с обзором 5 клеток в каждую сторону.'},
+    fun_classic: {t:'КЛАССИЧЕСКИЕ ШАХМАТЫ — СИМУЛЯЦИЯ', b:'Стандартные шахматы 8x8. Рокировка, взятие на проходе, превращение. Цвет случайный. Победа — мат или сдача. В 2v2 команда выбирает 2 типа фигур. Король и ферзь связаны — выбор одного включает второго. Просто симуляция — ничего не выиграть и не проиграть. Можно выбрать любую фигуру, даже закрытую (закрытые фигуры используют минимальный уровень силы). Зелья и тотемы нельзя использовать в Play for Fun.'},
+    fun_qoc: {t:'ФЕРЗИ ПО ЦВЕТУ — СИМУЛЯЦИЯ', b:'Стиль шашек/дамок. Фигуры ходят по диагонали на 1 клетку и бьют через врагов. Дошедшая до последнего ряда шашка становится слоном (диагонали на любую длину). В каждом раунде срабатывают два колеса фортуны. В 2v2 ты контролируешь половину своего цвета. Просто симуляция — ничего не выиграть и не проиграть. Можно выбрать любую фигуру, даже закрытую (закрытые фигуры используют минимальный уровень силы). Зелья и тотемы нельзя использовать в Play for Fun.'},
+    fun_lps: {t:'ПОСЛЕДНЯЯ ФИГУРА — СИМУЛЯЦИЯ', b:'6 (или 4) игрока. Выбираешь один тип фигуры. Ходишь по очереди. Побеждает последний игрок с фигурой на доске. Зелёное ядовитое кольцо сжимается со временем — уходи! Просто симуляция — ничего не выиграть и не проиграть. Можно выбрать любую фигуру, даже закрытую (закрытые фигуры используют минимальный уровень силы). Зелья и тотемы нельзя использовать в Play for Fun.'},
+    fun_gts: {t:'ВСКРОЙ СЕЙФ — СИМУЛЯЦИЯ', b:'Два сейфа — по одному на сторону. Зайди на клетку сейфа врага, чтобы снять HP. Фигуры не уходят с доски, они отскакивают. На половине HP каждый сейф получает жёлтый щит. В 2v2 ты выбираешь один тип фигуры: доска 21 клетка в длину и 11 в ширину, у каждой стороны 2 фигуры этого типа (одна твоя, одна напарника), а камера следует за твоей фигурой с обзором 5 клеток в каждую сторону. Просто симуляция — ничего не выиграть и не проиграть. Можно выбрать любую фигуру, даже закрытую (закрытые фигуры используют минимальный уровень силы). Зелья и тотемы нельзя использовать в Play for Fun.'},
     P:{t:'ПЕШКА',  b:'Защитная фигура. Идёт на 1 клетку вперёд, бьёт на 1 клетку по диагонали вперёд. В LPS пешка всенаправленная — ходит на 1 клетку в любом из 4 направлений и бьёт по любой из 4 диагоналей.'},
     R:{t:'ЛАДЬЯ',  b:'Скользит по горизонтали или вертикали на любое число клеток.'},
     N:{t:'КОНЬ',   b:'Движение буквой L: 2 клетки в одном направлении и 1 перпендикулярно. Перепрыгивает другие фигуры.'},
@@ -5379,6 +5886,8 @@ function qocPromoRow(color){ const base = color==='w' ? 0 : 7; return qocFlip ? 
 function initQOC(){
   window._nmfLastCall = 0; // allow this fresh game to record results
   window._repFrames = [];
+  window._csVoidMatch = false;
+  window._csSubQoc = false;
   qocFlip = false; // the randomizer flips the fresh board again when the player is black
   qocBoard = Array(8).fill(0).map(()=>Array(8).fill(null));
   // Standard 8x8 international-checkers placement on dark squares only
@@ -5401,7 +5910,7 @@ function initQOC(){
   document.getElementById('qocInfo').innerHTML = '<span class="turnLbl">TURN</span><span class="turnVal">WHITE</span>';
   goTo('qocScreen');
   qocStartRandomizer();
-  requestAnimationFrame(qocLoop);
+  if(!qocLoopActive) requestAnimationFrame(qocLoop);
 }
 function qocReplay(){ initQOC(); }
 function qocGoMenu(){ qocRunning=false; goTo('menuScreen'); }
@@ -5808,7 +6317,7 @@ function qocDraw(){
     qocX.restore();
   }
 }
-function qocLoop(){ if(!qocRunning) return; qocUpdate(); qocDraw(); requestAnimationFrame(qocLoop); }
+function qocLoop(){ if(!qocRunning){ qocLoopActive=false; return; } qocLoopActive=true; qocUpdate(); qocDraw(); requestAnimationFrame(qocLoop); }
 
 // Wheel of fortune — two wheels, both spinning
 const QOC_WHEEL_PERKS = [
@@ -6429,7 +6938,8 @@ function qocApplyPerk(perk){
   window.selectEv = function(ev, el){
     _origSelectEv && _origSelectEv(ev, el);
     const wrap = $('modeSelectorWrap');
-    if(wrap) wrap.classList.toggle('show', ev !== 'lps');
+    const _baseEv = window.csBaseEvent ? window.csBaseEvent(ev) : ev;
+    if(wrap) wrap.classList.toggle('show', _baseEv !== 'lps');
   };
 
   // ── FRIENDS ──────────────────────────────────────────────────────
@@ -6806,7 +7316,9 @@ function qocApplyPerk(perk){
     const PICO={R:'♜',N:'♞',B:'♝',Q:'♛',K:'♚',P:'♟'};
     const pieces=[];
     if(typeof gtsBoard==='undefined') return {pieces};
-    for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+    const GR=(typeof gtsRows==='number'?gtsRows:8);
+    const GC=(typeof gtsCols==='number'?gtsCols:8);
+    for(let r=0;r<GR;r++) for(let c=0;c<GC;c++){
       const p=gtsBoard[r][c]; if(!p) continue;
       const isSafe = p.t==='SAFE';
       const isUserPiece=p.c===(window.gtsPlayerColor||'w');
@@ -6815,7 +7327,7 @@ function qocApplyPerk(perk){
         safe: isSafe||undefined,
         hp: isSafe ? (p.c==='w'?gtsHpW:gtsHpB) : undefined});
     }
-    return {pieces, event:'gts', turn:gtsTurn, fx:(window.csFx?window.csFx.frameExtra('gts'):null)};
+    return {pieces, event:'gts', turn:gtsTurn, rows:GR, fx:(window.csFx?window.csFx.frameExtra('gts'):null)};
   };
   window._snapQocBoard = function(){
     const PICO={B:'♛',C:'♟',Q:'♛',K:'♚',R:'♜',N:'♞',P:'♟'};
@@ -6855,6 +7367,7 @@ function qocApplyPerk(perk){
     try { return JSON.parse(localStorage.getItem('chessstar_replays')||'[]'); } catch(e){ return []; }
   }
   function saveReplay(rep){
+    if(window._csVoidMatch) return; // 'Gotta go' left match: nothing is saved
     let arr = loadReplays();
     arr.unshift(rep);
     arr = arr.slice(0,10);
@@ -7177,11 +7690,11 @@ function qocApplyPerk(perk){
           if(typeof drawPieceShape==='function'){
             x.save(); x.scale(tl/44*0.9, tl/44*0.9);
             drawPieceShape(x,'SAFE', p.c==='w'
-              ? {fill:'#7090a8',dark:'#304060',light:'#a0c0d0',shine:'#c0e0e0'}
-              : {fill:'#403040',dark:'#1a0a1a',light:'#605060',shine:'#80708a'}, true);
+              ? {fill:'#f4f4f4',dark:'#8a8a8a',light:'#ffffff',shine:'#ffffff'}
+              : {fill:'#2b2b2b',dark:'#000000',light:'#555555',shine:'#9a9a9a'}, true);
             x.restore();
           } else {
-            x.fillStyle = p.c==='w'?'#7090a8':'#403040';
+            x.fillStyle = p.c==='w'?'#f4f4f4':'#2b2b2b';
             x.beginPath(); x.roundRect(-tl*0.3,-tl*0.3,tl*0.6,tl*0.5,3); x.fill();
           }
           const segW=Math.max(4,tl*0.14), segH=Math.max(3,tl*0.08), gap=Math.max(1,tl*0.035);
@@ -7638,6 +8151,99 @@ function qocApplyPerk(perk){
     };
   }
 
+  // ── SUGGEST WALK on the long GTS board (2v2) ──────────────────────────
+  // Shows the teammate's point of view: an 11x11 view centred on the teammate's
+  // piece, with that piece highlighted and all of its possible moves. Tapping a
+  // move square suggests it to the teammate; the teammate accepts or declines.
+  window.openGtsLongWalk = function(){
+    if(typeof gtsLongMode==='undefined' || !gtsLongMode || !gtsRunning || gtsGameOver) return;
+    const myCol = window.gtsPlayerColor || 'w';
+    let tr=-1, tc=-1;
+    for(let r=0;r<gtsRows && tr<0;r++) for(let c=0;c<gtsCols && tr<0;c++){
+      const p=gtsBoard[r][c]; if(p && p.c===myCol && p.t!=='SAFE' && p.slot===1){ tr=r; tc=c; }
+    }
+    if(tr<0){ showToast(window.tr('exit.walkWait','Teammate piece is waiting to respawn.')); return; }
+    const cvs=document.getElementById('walkSelCanvas');
+    const ov=document.getElementById('walkSelOverlay');
+    const msgEl=document.getElementById('walkSelMsg');
+    if(!cvs || !ov) return;
+    const V=GTS_VIEW, S=352;
+    const moves=gtsGetMoves(tr,tc)||[];
+    // Fit the teammate's piece and all of its moves in the view: a long-range
+    // safe attack can be farther than the 5-square sight of the normal camera.
+    let minR=tr, maxR=tr, minC=tc, maxC=tc;
+    moves.forEach(m=>{ if(m.r<minR)minR=m.r; if(m.r>maxR)maxR=m.r; if(m.c<minC)minC=m.c; if(m.c>maxC)maxC=m.c; });
+    const dim=Math.max(V, maxR-minR+3, maxC-minC+3);
+    const sq=S/dim;
+    let camL=tc-Math.floor(dim/2), camT=tr-Math.floor(dim/2);
+    if(camL>minC-1) camL=minC-1;
+    if(camL+dim-1<maxC+1) camL=maxC+2-dim;
+    if(camT>minR-1) camT=minR-1;
+    if(camT+dim-1<maxR+1) camT=maxR+2-dim;
+    _walkSelState={selR:tr, selC:tc, selMoves:null, long:true};
+    ov.classList.add('show');
+    if(msgEl) msgEl.textContent='Teammate POV — tap a highlighted move to suggest it';
+    const ctx=cvs.getContext('2d');
+    ctx.clearRect(0,0,S,S);
+    ctx.fillStyle='#140a04'; ctx.fillRect(0,0,S,S);
+    for(let vr=0;vr<dim;vr++) for(let vc=0;vc<dim;vc++){
+      const r=camT+vr, c=camL+vc;
+      if(!gtsIn(r,c)) continue;
+      const x=vc*sq, y=vr*sq;
+      ctx.fillStyle=((r+c)%2===0)?'#f0d9b5':'#b58863';
+      ctx.fillRect(x,y,sq,sq);
+    }
+    for(let vr=0;vr<dim;vr++) for(let vc=0;vc<dim;vc++){
+      const r=camT+vr, c=camL+vc;
+      if(!gtsIn(r,c)) continue;
+      const p=gtsBoard[r][c]; if(!p) continue;
+      const x=vc*sq+sq/2, y=vr*sq+sq/2;
+      ctx.save(); ctx.translate(x, y+sq*0.16);
+      const sc=sq/44*0.92; ctx.scale(sc,sc);
+      if(p.t==='SAFE'){
+        const safePal=p.c==='w'
+          ? {fill:'#f4f4f4',dark:'#8a8a8a',light:'#ffffff',shine:'#ffffff'}
+          : {fill:'#2b2b2b',dark:'#000000',light:'#555555',shine:'#9a9a9a'};
+        drawPieceShape(ctx,'SAFE',safePal,true);
+      } else {
+        const isUserPiece=(p.c===myCol);
+        const pal=getPal(p.c==='w', isUserPiece ? (pieceSkins[p.t]||'classic') : 'classic');
+        drawPieceShape(ctx,p.t,pal,true);
+      }
+      ctx.restore();
+    }
+    const tx=tc-camL, ty=tr-camT;
+    if(tx>=0&&tx<dim&&ty>=0&&ty<dim){
+      ctx.fillStyle='rgba(79,195,247,.30)'; ctx.fillRect(tx*sq,ty*sq,sq,sq);
+      ctx.strokeStyle='rgba(79,195,247,.95)'; ctx.lineWidth=2;
+      ctx.strokeRect(tx*sq+1,ty*sq+1,sq-2,sq-2);
+    }
+    moves.forEach(m=>{
+      const vc=m.c-camL, vr=m.r-camT;
+      if(vc<0||vc>=dim||vr<0||vr>=dim) return;
+      ctx.fillStyle=m.atk?'rgba(220,50,50,.45)':'rgba(66,165,245,.38)';
+      ctx.fillRect(vc*sq,vr*sq,sq,sq);
+      ctx.strokeStyle=m.atk?'#e74c3c':'rgba(130,205,255,.95)'; ctx.lineWidth=2;
+      ctx.strokeRect(vc*sq+2,vr*sq+2,sq-4,sq-4);
+      ctx.fillStyle=m.atk?'#ffd0c8':'rgba(190,230,255,.95)';
+      ctx.beginPath(); ctx.arc(vc*sq+sq/2,vr*sq+sq/2,sq*.13,0,Math.PI*2); ctx.fill();
+    });
+    cvs.onclick=function(e){
+      const rect=this.getBoundingClientRect();
+      const k=352/rect.width;
+      const ex=(e.clientX-rect.left)*k, ey=(e.clientY-rect.top)*k;
+      const vc=Math.floor(ex/sq), vr=Math.floor(ey/sq);
+      if(vc<0||vc>=dim||vr<0||vr>=dim) return;
+      const r=camT+vr, c=camL+vc;
+      const mv=moves.find(m=>m.r===r&&m.c===c);
+      if(!mv) return;
+      window.cancelWalkSel();
+      window._gtsLongSuggestion={sr:tr,sc:tc,dr:r,dc:c,by:myCol};
+      showToast(window.tr('exit.walkSuggested','Move suggested to teammate!'));
+      window.csWalkWaiting && window.csWalkWaiting(false);
+    };
+  };
+
   window.suggestWalk = function(){
     // ── CC TEAM MODE ──────────────────────────────────────────────────────
     if(window.ccPickedTypes && typeof ccRunning!=='undefined' && ccRunning && ccTurn===classicPlayerColor){
@@ -7647,6 +8253,10 @@ function qocApplyPerk(perk){
       return;
     }
     // ── GTS TEAM MODE ─────────────────────────────────────────────────────
+    if(typeof gtsLongMode!=='undefined' && gtsLongMode && typeof gtsRunning!=='undefined' && gtsRunning && !gtsGameOver){
+      if(typeof window.openGtsLongWalk==='function') window.openGtsLongWalk();
+      return;
+    }
     if(window.gtsPickedTypes && typeof gtsRunning!=='undefined' && gtsRunning && gtsTurn===(window.gtsPlayerColor||'w')){
       const pc=window.gtsPlayerColor||'w';
       const ownsFunc=(p,_c)=> p.c===pc && !window.gtsPlayerOwns(p,_c);
@@ -7939,11 +8549,11 @@ function qocApplyPerk(perk){
       'profile.title':'PROFILE','profile.wins':'WINS','profile.trophies':'TROPHIES','profile.pieces':'PIECES',
       'profile.name':'PLAYER NAME (MAX 10 CHARS)','profile.color':'NAME COLOR','profile.icon':'PROFILE ICON','profile.save':'SAVE',
       'settings.theme':'THEME','settings.dark':'DARK','settings.light':'LIGHT','settings.language':'LANGUAGE',
-      'invite.invites':'invites you to play','invite.event':'EVENT','invite.mode':'MODE','invite.accept':'ACCEPT','invite.decline':'DECLINE','evGroup.classics':'CLASSICS','evGroup.fun':'FUN & ACTION',
+      'invite.invites':'invites you to play','invite.event':'EVENT','invite.mode':'MODE','invite.accept':'ACCEPT','invite.decline':'DECLINE','evGroup.classics':'CLASSICS','evGroup.fun':'FUN & ACTION','evGroup.playForFun':'PLAY FOR FUN',
       'ev.badge.available':'AVAILABLE','ev.badge.new':'NEW!','ev.badge.selected':'SELECTED','ev.title':'EVENTS','ev.confirm':'✓ SELECT EVENT',
       'version.title':'UPDATE REQUIRED','version.body':'A newer version of Chess Star is available. Please refresh the page to continue playing.',
       'version.you':'You have','version.latest':'Latest','version.refresh':'REFRESH NOW',
-      'prepick.title':'CHOOSE YOUR PIECES','prepick.sub':'Pick the pieces your team will use this match.',
+      'prepick.title':'CHOOSE YOUR PIECES','prepick.sub':'Pick the pieces your team will use this match.','prepick.funAccess':'FUN ACCESS',
       'chat.title':'TEAM CHAT',
       'replays.title':'MATCHES REPLAY','replays.sub':'YOUR LAST 5 MATCHES','replays.open':'MATCHES REPLAY',
       'stats.captures':'Captures','stats.checks':'Checks given','stats.safeHits':'Safe hits','stats.queens':'Queens promoted',
@@ -7953,18 +8563,25 @@ function qocApplyPerk(perk){
       'pd.pawnOriginal':'Original Moves & Captures for Pawn','pd.pawnGeneral':"Pawn's General Moves & Captures",
       'pd.training':'Training Table','pd.lpsMatch':'LPS match','pd.cancel':'Cancel',
       'pd.exit':'EXIT','pd.simOver':'SIMULATION OVER','pd.noMoves':'No moves — passing',
-      'pd.trainHint':'No turns · statues come back after 5 moves without a capture'
+      'pd.trainHint':'No turns · statues come back after 5 moves without a capture',
+      'exit.btn':'EXIT','exit.title':'EXIT','exit.resign':'RESIGN','exit.gottaGo':'GOTTA GO','exit.cancel':'CANCEL','exit.confirm':'CONFIRM',
+      'exit.confirmResign':'Are you sure you want to resign?','exit.confirmGottaGo':'Leave the match now? A medium AI will play in your place and this match will not count for you.',
+      'exit.announceResign':'{name} wants to resign the match.','exit.waitTeammate':'Waiting for teammate to answer…',
+      'exit.allyAccepted':'Your teammate also resigned — the team resigned the match.','exit.allyDeclined':'Your teammate did not resign — nothing happens, keep playing.',
+      'exit.resignedMsg':'YOU RESIGNED ☠','exit.teamResignedSub':'Your team resigned the match.','exit.soloResignedSub':'You resigned the match.',
+      'exit.announceLeft':'{name} left the match. A medium AI plays in their place.',
+      'exit.walkWait':'Teammate piece is waiting to respawn.','exit.walkSuggested':'Move suggested to teammate!','exit.walkAccepted':'🤝 Teammate accepted the suggested move!','exit.walkDeclined':'✕ Teammate declined the suggested move'
     },
     ro: {
       'menu.subtitle':'v0.12 — ONLINE — ALEGE UN EVENIMENT',
       'profile.title':'PROFIL','profile.wins':'VICTORII','profile.trophies':'TROFEE','profile.pieces':'PIESE',
       'profile.name':'NUMELE JUCĂTORULUI (MAX 10)','profile.color':'CULOARE NUME','profile.icon':'PICTOGRAMĂ PROFIL','profile.save':'SALVEAZĂ',
       'settings.theme':'TEMĂ','settings.dark':'ÎNTUNECAT','settings.light':'LUMINOS','settings.language':'LIMBĂ',
-      'invite.invites':'te invită să joci','invite.event':'EVENIMENT','invite.mode':'MOD','invite.accept':'ACCEPTĂ','invite.decline':'REFUZĂ','evGroup.classics':'CLASICE','evGroup.fun':'DISTRACȚIE & ACȚIUNE',
+      'invite.invites':'te invită să joci','invite.event':'EVENIMENT','invite.mode':'MOD','invite.accept':'ACCEPTĂ','invite.decline':'REFUZĂ','evGroup.classics':'CLASICE','evGroup.fun':'DISTRACȚIE & ACȚIUNE','evGroup.playForFun':'JOACĂ PENTRU DISTRACȚIE',
       'ev.badge.available':'DISPONIBIL','ev.badge.new':'NOU!','ev.badge.selected':'SELECTAT','ev.title':'EVENIMENTE','ev.confirm':'✓ ALEGE EVENIMENTUL',
       'version.title':'ACTUALIZARE NECESARĂ','version.body':'O versiune mai nouă de Chess Star este disponibilă. Reîncarcă pagina pentru a continua.',
       'version.you':'Ai','version.latest':'Cea mai nouă','version.refresh':'REÎNCARCĂ',
-      'prepick.title':'ALEGE PIESELE','prepick.sub':'Alege piesele pe care le va folosi echipa ta.',
+      'prepick.title':'ALEGE PIESELE','prepick.sub':'Alege piesele pe care le va folosi echipa ta.','prepick.funAccess':'ACCES FUN',
       'chat.title':'CHAT ECHIPĂ',
       'replays.title':'RELUĂRI MECIURI','replays.sub':'ULTIMELE 5 MECIURI','replays.open':'RELUĂRI MECIURI',
       'stats.captures':'Capturi','stats.checks':'Șahuri date','stats.safeHits':'Lovituri seif','stats.queens':'Regine promovate',
@@ -7974,18 +8591,25 @@ function qocApplyPerk(perk){
       'pd.pawnOriginal':'Mutările și capturările originale ale pionului','pd.pawnGeneral':'Mutările și capturările generale ale pionului',
       'pd.training':'Masă de antrenament','pd.lpsMatch':'Meci LPS','pd.cancel':'Anulează',
       'pd.exit':'IEȘIRE','pd.simOver':'SIMULARE ÎNCHEIATĂ','pd.noMoves':'Nicio mutare — trec',
-      'pd.trainHint':'Fără ture · statuile reapar după 5 mutări fără captură'
+      'pd.trainHint':'Fără ture · statuile reapar după 5 mutări fără captură',
+      'exit.btn':'IEȘIRE','exit.title':'IEȘIRE','exit.resign':'CEDEAZĂ','exit.gottaGo':'TREBUIE SĂ PLEC','exit.cancel':'ANULEAZĂ','exit.confirm':'CONFIRMĂ',
+      'exit.confirmResign':'Sigur vrei să cedezi?','exit.confirmGottaGo':'Pleci din meci acum? Un AI mediu va juca în locul tău, iar meciul nu va conta pentru tine.',
+      'exit.announceResign':'{name} vrea să cedeze meciul.','exit.waitTeammate':'Se așteaptă răspunsul coechipierului…',
+      'exit.allyAccepted':'Și coechipierul a cedat — echipa a cedat meciul.','exit.allyDeclined':'Coechipierul nu a cedat — nu se întâmplă nimic, continuă să joci.',
+      'exit.resignedMsg':'AI CEDAT ☠','exit.teamResignedSub':'Echipa ta a cedat meciul.','exit.soloResignedSub':'Ai cedat meciul.',
+      'exit.announceLeft':'{name} a părăsit meciul. Un AI mediu joacă în locul lui.',
+      'exit.walkWait':'Piesa coechipierului așteaptă re-spawn.','exit.walkSuggested':'Mutare sugerată coechipierului!','exit.walkAccepted':'🤝 Coechipierul a acceptat mutarea sugerată!','exit.walkDeclined':'✕ Coechipierul a refuzat mutarea sugerată'
     },
     ru: {
       'menu.subtitle':'v0.12 — ОНЛАЙН — ВЫБЕРИ СОБЫТИЕ',
       'profile.title':'ПРОФИЛЬ','profile.wins':'ПОБЕДЫ','profile.trophies':'ТРОФЕИ','profile.pieces':'ФИГУРЫ',
       'profile.name':'ИМЯ ИГРОКА (МАКС 10)','profile.color':'ЦВЕТ ИМЕНИ','profile.icon':'ИКОНКА ПРОФИЛЯ','profile.save':'СОХРАНИТЬ',
       'settings.theme':'ТЕМА','settings.dark':'ТЁМНАЯ','settings.light':'СВЕТЛАЯ','settings.language':'ЯЗЫК',
-      'invite.invites':'приглашает тебя сыграть','invite.event':'СОБЫТИЕ','invite.mode':'РЕЖИМ','invite.accept':'ПРИНЯТЬ','invite.decline':'ОТКЛОНИТЬ','evGroup.classics':'КЛАССИКА','evGroup.fun':'РАЗВЛЕЧЕНИЯ И ЭКШЕН',
+      'invite.invites':'приглашает тебя сыграть','invite.event':'СОБЫТИЕ','invite.mode':'РЕЖИМ','invite.accept':'ПРИНЯТЬ','invite.decline':'ОТКЛОНИТЬ','evGroup.classics':'КЛАССИКА','evGroup.fun':'РАЗВЛЕЧЕНИЯ И ЭКШЕН','evGroup.playForFun':'ИГРА ДЛЯ УДОВОЛЬСТВИЯ',
       'ev.badge.available':'ДОСТУПНО','ev.badge.new':'НОВОЕ!','ev.badge.selected':'ВЫБРАНО','ev.title':'СОБЫТИЯ','ev.confirm':'✓ ВЫБРАТЬ СОБЫТИЕ',
       'version.title':'НУЖНО ОБНОВЛЕНИЕ','version.body':'Доступна новая версия Chess Star. Обнови страницу, чтобы продолжить.',
       'version.you':'У тебя','version.latest':'Последняя','version.refresh':'ОБНОВИТЬ',
-      'prepick.title':'ВЫБЕРИ ФИГУРЫ','prepick.sub':'Выбери фигуры, которыми будет играть твоя команда.',
+      'prepick.title':'ВЫБЕРИ ФИГУРЫ','prepick.sub':'Выбери фигуры, которыми будет играть твоя команда.','prepick.funAccess':'ДОСТУП В FUN',
       'chat.title':'ЧАТ КОМАНДЫ',
       'replays.title':'ПОВТОРЫ МАТЧЕЙ','replays.sub':'ПОСЛЕДНИЕ 5 МАТЧЕЙ','replays.open':'ПОВТОРЫ МАТЧЕЙ',
       'stats.captures':'Захваты','stats.checks':'Шахи','stats.safeHits':'Удары по сейфу','stats.queens':'Превращений в ферзя',
@@ -7995,7 +8619,14 @@ function qocApplyPerk(perk){
       'pd.pawnOriginal':'Оригинальные ходы и взятия пешки','pd.pawnGeneral':'Общие ходы и взятия пешки',
       'pd.training':'Тренировочный стол','pd.lpsMatch':'Матч LPS','pd.cancel':'Отмена',
       'pd.exit':'ВЫХОД','pd.simOver':'СИМУЛЯЦИЯ ЗАВЕРШЕНА','pd.noMoves':'Нет ходов — пропуск',
-      'pd.trainHint':'Без ходов · статуи возвращаются через 5 ходов без взятия'
+      'pd.trainHint':'Без ходов · статуи возвращаются через 5 ходов без взятия',
+      'exit.btn':'ВЫХОД','exit.title':'ВЫХОД','exit.resign':'СДАТЬСЯ','exit.gottaGo':'МНЕ ПОРА','exit.cancel':'ОТМЕНА','exit.confirm':'ПОДТВЕРДИТЬ',
+      'exit.confirmResign':'Точно хочешь сдаться?','exit.confirmGottaGo':'Выйти из матча сейчас? Средний ИИ будет играть вместо тебя, и матч не засчитается.',
+      'exit.announceResign':'{name} хочет сдаться.','exit.waitTeammate':'Ждём ответа напарника…',
+      'exit.allyAccepted':'Напарник тоже сдался — команда сдала матч.','exit.allyDeclined':'Напарник не сдался — ничего не происходит, играй дальше.',
+      'exit.resignedMsg':'ТЫ СДАЛСЯ ☠','exit.teamResignedSub':'Твоя команда сдала матч.','exit.soloResignedSub':'Ты сдал матч.',
+      'exit.announceLeft':'{name} покинул матч. Средний ИИ играет вместо него.',
+      'exit.walkWait':'Фигура напарника ждёт возрождения.','exit.walkSuggested':'Ход предложен напарнику!','exit.walkAccepted':'🤝 Напарник принял предложенный ход!','exit.walkDeclined':'✕ Напарник отклонил предложенный ход'
     }
   };
   let currentLang = (function(){ try{ return localStorage.getItem('chessstar_lang') || 'en'; }catch(e){ return 'en'; } })();
@@ -8192,9 +8823,10 @@ function qocApplyPerk(perk){
   function ccBoardCopy(){
     return ccBoard.map(row=>row.map(p=>p?{t:p.t,c:p.c,moved:p.moved,ownerFile:p.ownerFile,ownerType:p.ownerType}:null));
   }
-  function boardAttackers(board, targetR, targetC, color){
+  function boardAttackers(board, targetR, targetC, color, rows){
+    rows = rows || 8;
     let count=0;
-    for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+    for(let r=0;r<rows;r++) for(let c=0;c<8;c++){
       const p=board[r][c];
       if(!p||p.c!==color||p.t==='SAFE'||(r===targetR&&c===targetC)) continue;
       const dr=targetR-r,dc=targetC-c,ar=Math.abs(dr),ac=Math.abs(dc);
@@ -8347,6 +8979,8 @@ function qocApplyPerk(perk){
       if(!ccRunning || ccGameOver) return;
       const aiColor = classicPlayerColor==='w' ? 'b' : 'w';
       if(ccTurn===aiColor){ ccAiPlay(); return; }
+      // 'Gotta go': the medium AI plays the player's side until the match ends.
+      if(window._csSubClassic && ccTurn===classicPlayerColor && window.ccSubPlay){ window.ccSubPlay(); return; }
       // v0.06 — if it's player's turn but they own no movable pieces (2v2), let teammate AI play
       if(window.ccPickedTypes && !ccPlayerHasMove()){
         setTimeout(ccTeammateAiPlay, 450);
@@ -8397,6 +9031,33 @@ function qocApplyPerk(perk){
   }
   window.csTeammatePlay=window.csTeammatePlay||{};
   window.csTeammatePlay.classic=ccTeammateAiPlay;
+  // 'Gotta go': a medium AI (level 5) plays the player's side for the rest of the match.
+  window.ccSubPlay = function(){
+    if(!ccRunning || ccGameOver || ccPromoting) return;
+    if(ccTurn !== classicPlayerColor) return;
+    const boardRef=ccBoard, turn=ccTurn;
+    const level=5;
+    const moves=ccGenAllLegal(classicPlayerColor);
+    if(!moves.length) return;
+    const scored=moves.map(m=>({mv:m,score:ccScoreMove(m,classicPlayerColor,level)}));
+    scored.sort((a,b)=>b.score-a.score);
+    const pick=scored[Math.floor(Math.random()*Math.min(2,scored.length))].mv;
+    scheduleBotAction('classic-sub', 420,
+      ()=>ccRunning&&!ccGameOver&&!ccPromoting&&ccBoard===boardRef&&ccTurn===turn,
+      ()=>{
+        const legal=ccLegal(pick.sr,pick.sc).find(m=>m.r===pick.dr&&m.c===pick.dc&&m.castle===pick.mv.castle&&!!m.ep===!!pick.mv.ep);
+        if(!legal) return;
+        ccSel=null; ccValMoves=[];
+        scheduleBotAction('classic-sub-move', 260,
+          ()=>ccRunning&&!ccGameOver&&ccBoard===boardRef&&ccTurn===turn,
+          ()=>{
+            const sl=ccLegal(pick.sr,pick.sc).find(m=>m.r===pick.dr&&m.c===pick.dc&&m.castle===pick.mv.castle&&!!m.ep===!!pick.mv.ep);
+            if(!sl) return;
+            ccDoMove(pick.sr,pick.sc,pick.dr,pick.dc,sl);
+            if(ccPromoting) ccPromote('Q');
+          });
+      });
+  };
   function ccTeammateAiPlay(){
     if(!ccRunning || ccGameOver || ccPromoting) return;
     if(ccTurn !== classicPlayerColor) return;
@@ -8438,7 +9099,9 @@ function qocApplyPerk(perk){
   // GTS doesn't have ccLegal, so we use gtsGetMoves directly.
   function gtsGenAllForColor(color){
     const moves = [];
-    for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+    const R = (typeof gtsRows==='number'?gtsRows:8);
+    const C = (typeof gtsCols==='number'?gtsCols:8);
+    for(let r=0;r<R;r++) for(let c=0;c<C;c++){
       const p = gtsBoard[r][c];
       if(!p || p.c!==color || p.t==='SAFE') continue;
       const ms = gtsGetMoves(r,c);
@@ -8447,7 +9110,9 @@ function qocApplyPerk(perk){
     return moves;
   }
   function gtsScoreMove(mv, aiColor, level){
+    if(mv.mv && mv.mv.shield) return -999; // 2v2: a shielded piece cannot be captured
     let s = 0;
+    const R = (typeof gtsRows==='number'?gtsRows:8);
     const target = gtsBoard[mv.dr] && gtsBoard[mv.dr][mv.dc];
     const safeIsEnemy=target&&target.t==='SAFE'&&target.c!==aiColor;
     if(safeIsEnemy){
@@ -8469,16 +9134,18 @@ function qocApplyPerk(perk){
       s+=(PIECE_VAL[target.t]||0)*5;
     }
     // Advance toward the enemy safe, but do not value a direct hit above material safety.
-    const enemySafeRow = aiColor==='b' ? 7 : 0;
-    s+=(1-Math.abs(mv.dr-enemySafeRow)/7)*0.7;
-    if(mv.dr>=3&&mv.dr<=4&&mv.dc>=3&&mv.dc<=4) s+=0.45;
-    if(mv.piece==='P'&&(mv.dr===0||mv.dr===7)) s+=22;
+    const enemySafeRow = aiColor==='b' ? R-1 : 0;
+    s+=(1-Math.abs(mv.dr-enemySafeRow)/Math.max(1,R-1))*0.7;
+    const midRow=(R-1)/2;
+    const _cHi=(typeof gtsCols==='number'&&gtsCols>8)?6:5;
+    if(Math.abs(mv.dr-midRow)<=1.5&&mv.dc>=2&&mv.dc<=_cHi) s+=0.45;
+    if(R===8&&mv.piece==='P'&&(mv.dr===0||mv.dr===7)) s+=22;
     // Opening: develop minors and central pawns first; an early queen walk just
     // gets chased around, so it needs a real capture to be worth it.
     const men0=gtsBoard.reduce((n,row)=>n+row.filter(p=>p&&p.t!=='SAFE').length,0);
-    if(men0>24){
+    if(men0>24&&R===8){
       if((mv.piece==='N'||mv.piece==='B')&&(mv.sr===0||mv.sr===7)) s+=0.9;
-      if(mv.piece==='P'&&mv.dc>=2&&mv.dc<=5) s+=0.35;
+      if(mv.piece==='P'&&mv.dc>=2&&mv.dc<=_cHi) s+=0.35;
       if(mv.piece==='Q'&&!(target&&target.c!==aiColor&&target.t!=='SAFE')) s-=1.6;
       if(mv.piece==='K') s-=1.2;
     }
@@ -8492,7 +9159,7 @@ function qocApplyPerk(perk){
         const dr=mv.dr-mv.sr,dc=mv.dc-mv.sc,mag=Math.max(Math.abs(dr),Math.abs(dc));
         const stepR=Math.round(dr/mag),stepC=Math.round(dc/mag);
         finalR=mv.dr-stepR;finalC=mv.dc-stepC;
-        if(!ccIn(finalR,finalC)||gtsBoard[finalR][finalC]&&!(finalR===mv.sr&&finalC===mv.sc)){
+        if(!gtsIn(finalR,finalC)||gtsBoard[finalR][finalC]&&!(finalR===mv.sr&&finalC===mv.sc)){
           finalR=mv.sr;finalC=mv.sc;
         }
         gtsBoard[mv.sr][mv.sc]=null;
@@ -8504,15 +9171,16 @@ function qocApplyPerk(perk){
       }
       const enemy=aiColor==='w'?'b':'w';
       const pieceValue=PIECE_VAL[piece.t]||1;
-      const attackers=boardAttackers(gtsBoard,finalR,finalC,enemy);
-      const defenders=boardAttackers(gtsBoard,finalR,finalC,aiColor);
+      const attackers=boardAttackers(gtsBoard,finalR,finalC,enemy,R);
+      const defenders=boardAttackers(gtsBoard,finalR,finalC,aiColor,R);
       if(attackers>defenders) s-=(attackers-defenders)*pieceValue*(level>=7?7:4.5);
       else if(attackers>0) s-=pieceValue*0.4;
 
       // Check whether the opponent can hit our safe immediately after this move.
       let enemySafeHit=false;
       const ownShieldAfterMove=Math.max(0,(aiColor==='w'?gtsShieldW:gtsShieldB)-1);
-      for(let r=0;r<8&&!enemySafeHit;r++) for(let c=0;c<8&&!enemySafeHit;c++){
+      const _C2=(typeof gtsCols==='number'?gtsCols:8);
+      for(let r=0;r<R&&!enemySafeHit;r++) for(let c=0;c<_C2&&!enemySafeHit;c++){
         const other=gtsBoard[r][c];
         if(!other||other.c!==enemy||other.t==='SAFE') continue;
         if(gtsGetMoves(r,c).some(reply=>{
@@ -8533,29 +9201,33 @@ function qocApplyPerk(perk){
   }
   function gtsAiPlay(){
     if(!gtsRunning || gtsGameOver || gtsPromoting) return;
-    // v0.06 — AI plays the OPPOSITE color of the human (gtsPlayerColor; defaults to white)
     const myCol = window.gtsPlayerColor || 'w';
-    const aiColor = myCol === 'w' ? 'b' : 'w';
-    if(gtsTurn !== aiColor) return;
+    // 'Gotta go' hands the player's slot to a medium AI (level 5).
+    const isSubTurn = !!window._csSubGts && gtsTurn === myCol && (!gtsLongMode || gtsTurnSlot === 0);
+    if(!isSubTurn && gtsTurn === myCol) return;
+    const aiColor = gtsTurn; // plays whoever is to move (enemy or substitute)
+    const turnSlot = gtsTurnSlot;
     const boardRef=gtsBoard,turn=gtsTurn;
-    const level = window.aiLevel ? window.aiLevel('enemy') : 5;
+    const level = isSubTurn ? 5 : (window.aiLevel ? window.aiLevel('enemy') : 5);
     const msg = document.getElementById('gtsMsg');
     if(msg) msg.textContent = window.translateMsg('🤖 AI thinking...');
-    const moves=gtsGenAllForColor(aiColor);
-    if(!moves.length) return;
+    let moves=gtsGenAllForColor(aiColor);
+    if(gtsLongMode) moves=moves.filter(m=>{ const p=gtsBoard[m.sr][m.sc]; return p && p.slot===turnSlot; });
+    if(gtsLongMode){ const _open=moves.filter(m=>!m.mv.shield); if(_open.length) moves=_open; }
+    if(!moves.length){ if(gtsLongMode) setTimeout(gtsLongPass,220); return; }
     const scored=moves.map(m=>({mv:m,score:gtsScoreMove(m,aiColor,level)}));
     scored.sort((a,b)=>b.score-a.score);
     const k=level>=8?1:(level>=5?2:4);
     const pick=scored[Math.floor(Math.random()*Math.min(k,scored.length))].mv;
     const thinkMs=botThinkingTime(level,moves.length,'gts');
     scheduleBotAction('gts-ai',thinkMs,
-      ()=>gtsRunning&&!gtsGameOver&&!gtsPromoting&&gtsBoard===boardRef&&gtsTurn===turn,
+      ()=>gtsRunning&&!gtsGameOver&&!gtsPromoting&&gtsBoard===boardRef&&gtsTurn===turn&&(!gtsLongMode||gtsTurnSlot===turnSlot),
       ()=>{
         const legal=gtsGetMoves(pick.sr,pick.sc).find(m=>m.r===pick.dr&&m.c===pick.dc&&!!m.safe===!!pick.mv.safe&&!!m.ep===!!pick.mv.ep);
         if(!legal) return;
         gtsSel=null; gtsValMoves=[];
         scheduleBotAction('gts-ai-move',300,
-          ()=>gtsRunning&&!gtsGameOver&&gtsBoard===boardRef&&gtsTurn===turn,
+          ()=>gtsRunning&&!gtsGameOver&&gtsBoard===boardRef&&gtsTurn===turn&&(!gtsLongMode||gtsTurnSlot===turnSlot),
           ()=>{
             const stillLegal=gtsGetMoves(pick.sr,pick.sc).find(m=>m.r===pick.dr&&m.c===pick.dc&&!!m.safe===!!pick.mv.safe&&!!m.ep===!!pick.mv.ep);
             if(!stillLegal){gtsSel=null;gtsValMoves=[];return;}
@@ -8564,6 +9236,7 @@ function qocApplyPerk(perk){
           });
       });
   }
+  window.gtsSubPlay = gtsAiPlay;
 
   // ── v0.06 — OWNERSHIP HELPERS + TEAMMATE AI (GTS) ──
   window.gtsPlayerOwns = function(p, c){
@@ -8571,6 +9244,7 @@ function qocApplyPerk(perk){
     const my = window.gtsPlayerColor || 'w';
     if(p.c !== my) return false;
     if(p.t === 'SAFE') return false;
+    if(typeof gtsLongMode!=='undefined' && gtsLongMode) return p.slot===0; // 2v2 long board: 2 pieces per side, slot 0 is the player's
     if(!window.gtsPickedTypes) return true;
     if(window.gtsPickedTypes.has(p.t)) return true;
     const pawnFile=Number.isInteger(p.ownerFile)?p.ownerFile:c;
@@ -8579,7 +9253,9 @@ function qocApplyPerk(perk){
   };
   function gtsPlayerHasMove(){
     if(!window.gtsPickedTypes) return true;
-    for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+    const R=(typeof gtsRows==='number'?gtsRows:8);
+    const C=(typeof gtsCols==='number'?gtsCols:8);
+    for(let r=0;r<R;r++) for(let c=0;c<C;c++){
       const p = gtsBoard[r][c];
       if(!p || !window.gtsPlayerOwns(p, c)) continue;
       if(gtsGetMoves(r,c).length > 0) return true;
@@ -8591,11 +9267,36 @@ function qocApplyPerk(perk){
     if(!gtsRunning || gtsGameOver || gtsPromoting) return;
     const myCol = window.gtsPlayerColor || 'w';
     if(gtsTurn !== myCol) return;
-    const moves = gtsGenAllForColor(myCol).filter(m=>{
+    if(gtsLongMode && gtsTurnSlot !== 1) return; // 2v2: the teammate owns slot 1 (W2 / B2)
+    const turnSlot = gtsTurnSlot;
+    // Long board: apply the move the player suggested with Suggest Walk (if it is still legal).
+    if(gtsLongMode && window._gtsLongSuggestion){
+      const sg = window._gtsLongSuggestion; window._gtsLongSuggestion = null;
+      const sp = gtsBoard[sg.sr] && gtsBoard[sg.sr][sg.sc];
+      if(sp && sp.c===myCol && sp.slot===1 && !window.gtsPlayerOwns(sp,sg.sc)){
+        const lm=(gtsGetMoves(sg.sr,sg.sc)||[]).find(m=>m.r===sg.dr&&m.c===sg.dc);
+        const lvl = window.aiLevel ? window.aiLevel('ally') : 5;
+        const accept = window.botWalkDecision ? window.botWalkDecision(lvl) : (Math.random()<0.65);
+        if(lm && accept){
+          const boardRef0=gtsBoard, turn0=gtsTurn;
+          if(typeof showToast==='function') showToast(window.tr('exit.walkAccepted','🤝 Teammate accepted the suggested move!'));
+          scheduleBotAction('gts-ally', 450,
+            ()=>gtsRunning&&!gtsGameOver&&gtsBoard===boardRef0&&gtsTurn===turn0&&gtsTurnSlot===turnSlot,
+            ()=>{ const p2=gtsBoard[sg.sr]&&gtsBoard[sg.sr][sg.sc]; if(!p2) return;
+              const mv2=(gtsGetMoves(sg.sr,sg.sc)||[]).find(m=>m.r===sg.dr&&m.c===sg.dc);
+              if(!mv2) return; gtsSel=null; gtsValMoves=[]; gtsDoMove(sg.sr,sg.sc,sg.dr,sg.dc,mv2); if(gtsPromoting) gtsPromote('Q');
+            });
+          return;
+        }
+        if(typeof showToast==='function') showToast(window.tr('exit.walkDeclined','✕ Teammate declined the suggested move'));
+      }
+    }
+    let moves = gtsGenAllForColor(myCol).filter(m=>{
       const p = gtsBoard[m.sr][m.sc];
-      return !window.gtsPlayerOwns(p, m.sc);
+      return !window.gtsPlayerOwns(p, m.sc) && (!gtsLongMode || (p && p.slot===turnSlot));
     });
-    if(!moves.length) return;
+    if(gtsLongMode){ const _open=moves.filter(m=>!m.mv.shield); if(_open.length) moves=_open; }
+    if(!moves.length){ if(gtsLongMode) setTimeout(gtsLongPass,220); return; }
     const boardRef=gtsBoard,turn=gtsTurn;
     const level = window.aiLevel ? window.aiLevel('ally') : 5;
     const msg = document.getElementById('gtsMsg');
@@ -8606,7 +9307,7 @@ function qocApplyPerk(perk){
     const pick=scored[Math.floor(Math.random()*Math.min(k,scored.length))].mv;
     const thinkMs=botThinkingTime(level,moves.length,'gts');
     scheduleBotAction('gts-ally',thinkMs,
-      ()=>gtsRunning&&!gtsGameOver&&!gtsPromoting&&gtsBoard===boardRef&&gtsTurn===turn,
+      ()=>gtsRunning&&!gtsGameOver&&!gtsPromoting&&gtsBoard===boardRef&&gtsTurn===turn&&(!gtsLongMode||gtsTurnSlot===turnSlot),
       ()=>{
         const piece=gtsBoard[pick.sr][pick.sc];
         const legal=gtsGetMoves(pick.sr,pick.sc).find(m=>m.r===pick.dr&&m.c===pick.dc&&!!m.safe===!!pick.mv.safe&&!!m.ep===!!pick.mv.ep);
@@ -8614,7 +9315,7 @@ function qocApplyPerk(perk){
         // Never paint the bot's legal moves: only the player's own selection is shown.
         gtsSel=null; gtsValMoves=[];
         scheduleBotAction('gts-ally-move',300,
-          ()=>gtsRunning&&!gtsGameOver&&gtsBoard===boardRef&&gtsTurn===turn,
+          ()=>gtsRunning&&!gtsGameOver&&gtsBoard===boardRef&&gtsTurn===turn&&(!gtsLongMode||gtsTurnSlot===turnSlot),
           ()=>{
             const stillLegal=gtsGetMoves(pick.sr,pick.sc).find(m=>m.r===pick.dr&&m.c===pick.dc&&!!m.safe===!!pick.mv.safe&&!!m.ep===!!pick.mv.ep);
             if(!stillLegal){gtsSel=null;gtsValMoves=[];return;}
@@ -8624,19 +9325,42 @@ function qocApplyPerk(perk){
       });
   }
 
+  // Schedules whoever must act on the current turn (AI enemy, AI teammate, or the player).
+  function gtsRunNextTurn(){
+    if(!gtsRunning || gtsGameOver) return;
+    const myCol = window.gtsPlayerColor || 'w';
+    const aiCol = myCol === 'w' ? 'b' : 'w';
+    if(gtsLongMode){
+      // 2v2: wait while the active piece respawns (it will call this again).
+      if(gtsRespawnWaiting) return;
+      // 2v2 order W1 → B1 → W2 → B2: the player moves his own slot-0 piece (W1/B1),
+      // the teammate bot moves slot 1 of his color (W2/B2) and the enemy bot moves both enemy slots.
+      if(gtsTurn === aiCol){ gtsAiPlay(); return; }
+      if(gtsTurn === myCol && gtsTurnSlot === 1){ setTimeout(gtsTeammateAiPlay, 380); return; }
+      if(window._csSubGts){ gtsAiPlay(); return; } // 'Gotta go': medium AI plays the player's slot
+      // Player's slot-0 turn: pass automatically if that piece has no legal move.
+      setTimeout(function(){
+        if(!gtsRunning || gtsGameOver || !gtsLongMode) return;
+        if(gtsTurn !== (window.gtsPlayerColor || 'w') || gtsTurnSlot !== 0) return;
+        if(!gtsPlayerHasMove()) gtsLongPass();
+      }, 420);
+      return;
+    }
+    if(gtsTurn === aiCol){ gtsAiPlay(); return; }
+    if(window._csSubGts){ gtsAiPlay(); return; } // 'Gotta go': medium AI plays the player's side
+    // v0.06 — teammate plays if player has no owned movable pieces
+    if(window.gtsPickedTypes && !gtsPlayerHasMove()){
+      setTimeout(gtsTeammateAiPlay, 450);
+    }
+  }
+  window.gtsOnTurnReady = gtsRunNextTurn;
+
   // Hook AI in by wrapping gtsEndMove
   if(typeof gtsEndMove === 'function'){
     const _origGtsEndMove = gtsEndMove;
     window.gtsEndMove = function(){
       _origGtsEndMove();
-      if(!gtsRunning || gtsGameOver) return;
-      const myCol = window.gtsPlayerColor || 'w';
-      const aiCol = myCol === 'w' ? 'b' : 'w';
-      if(gtsTurn === aiCol){ gtsAiPlay(); return; }
-      // v0.06 — teammate plays if player has no owned movable pieces
-      if(window.gtsPickedTypes && !gtsPlayerHasMove()){
-        setTimeout(gtsTeammateAiPlay, 450);
-      }
+      gtsRunNextTurn();
     };
     try { eval('gtsEndMove = window.gtsEndMove'); } catch(e){}
   }
@@ -8647,6 +9371,12 @@ function qocApplyPerk(perk){
       _origInitGTS.apply(this, arguments);
       const myCol = window.gtsPlayerColor || 'w';
       const aiCol = myCol === 'w' ? 'b' : 'w';
+      if(gtsLongMode){
+        if(gtsTurn === aiCol){ window.csAfterIntro('gtsEvOverlay', ()=>setTimeout(gtsAiPlay, 380)); return; }
+        if(gtsTurn === myCol && gtsTurnSlot === 1){ window.csAfterIntro('gtsEvOverlay', ()=>setTimeout(gtsTeammateAiPlay, 380)); return; }
+        gtsRunNextTurn();
+        return;
+      }
       if(gtsTurn === aiCol){ window.csAfterIntro('gtsEvOverlay', ()=>setTimeout(gtsAiPlay, 380)); return; }
       if(window.gtsPickedTypes && !gtsPlayerHasMove()){ window.csAfterIntro('gtsEvOverlay', ()=>setTimeout(gtsTeammateAiPlay, 380)); }
     };
@@ -8678,6 +9408,33 @@ function qocApplyPerk(perk){
     return false;
   }
   window.csTeammatePlay.qoc=qocTeammateAiPlay;
+  // 'Gotta go': a medium AI (level 5) plays the player's side for the rest of the match.
+  window.qocSubPlay = function(){
+    if(!qocRunning || qocOver) return;
+    const myCol = window.qocPlayerColor || 'w';
+    if(qocTurn !== myCol) return;
+    const boardRef=qocBoard, turn=qocTurn;
+    let moves=qocCollectMoves(myCol);
+    if(qocMustChain){
+      const {r,c}=qocMustChain;
+      moves=moves.filter(x=>x.fr===r&&x.fc===c&&x.m.atk);
+    } else if(moves.some(x=>x.m.atk)){
+      moves=moves.filter(x=>x.m.atk);
+    }
+    if(!moves.length) return;
+    const level=5;
+    const scored=moves.map(record=>({record,score:qocScoreMove(record,myCol,level)})).sort((a,b)=>b.score-a.score);
+    const pick=scored[Math.floor(Math.random()*Math.min(2,scored.length))].record;
+    scheduleBotAction('qoc-sub', 420,
+      ()=>qocRunning&&!qocOver&&qocBoard===boardRef&&qocTurn===turn,
+      ()=>{
+        const legal=qocGetMoves(pick.fr,pick.fc).find(m=>m.r===pick.m.r&&m.c===pick.m.c&&!!m.atk===!!pick.m.atk&&
+          (!m.cap&&!pick.m.cap||m.cap&&pick.m.cap&&m.cap.r===pick.m.cap.r&&m.cap.c===pick.m.cap.c));
+        if(!legal) return;
+        qocDoMove(pick.fr,pick.fc,legal.r,legal.c,legal);
+        if(qocMustChain&&qocTurn===myCol) window.qocSubPlay();
+      });
+  };
   function qocTeammateAiPlay(){
     if(!qocRunning || qocOver) return;
     const my = window.qocPlayerColor || 'w';
@@ -8721,6 +9478,8 @@ function qocApplyPerk(perk){
       try{ window._pushRepFrame && window._pushRepFrame(window._snapQocBoard()); }catch(e){}
       if(!qocRunning || qocOver) return;
       const my = window.qocPlayerColor || 'w';
+      // 'Gotta go': the medium AI plays the player's side until the match ends.
+      if(qocTurn === my && window._csSubQoc && window.qocSubPlay){ setTimeout(()=>{ if(qocRunning&&!qocOver) window.qocSubPlay(); }, 380); return; }
       // After any move, if it's the player's turn but they have no owned-piece moves, teammate plays
       if(qocTurn === my && window.qocSlotsActive && !qocPlayerHasMove()){
         // Only trigger when there exist teammate pieces with moves
@@ -8770,47 +9529,62 @@ function qocApplyPerk(perk){
   // ── PRE-GAME PIECE PICKER (2v2 = pick 2 piece types) ──
   let prePickSel = [];
   let prePickAfter = null;
-  window.openPrePick = function(mode, onConfirm){
+  let prePickNeed = 1;
+  let prePickAllowLocked = false;
+  window.openPrePick = function(mode, onConfirm, opts){
+    opts = opts || {};
     prePickSel = [];
     prePickAfter = onConfirm;
-    const need = mode==='2v2' ? 2 : 1;
+    const need = opts.single ? 1 : (mode==='2v2' ? 2 : 1);
+    prePickNeed = need;
+    prePickAllowLocked = !!opts.allowLocked; // Play for Fun lets the player pick locked pieces
     const sub = document.getElementById('prePickSub');
     // v0.06 — localized subtitles
     const lang = window.currentLang || 'en';
     const SUBS = {
-      en: { '2v2':'Pick the 2 pieces your team will use this match.', def:'Pick the piece you want to play.' },
-      ro: { '2v2':'Alege cele 2 piese pe care echipa ta le va folosi în acest meci.', def:'Alege piesa pe care vrei s-o joci.' },
-      ru: { '2v2':'Выбери 2 фигуры, которые твоя команда будет использовать в этом матче.', def:'Выбери фигуру, которой хочешь играть.' }
+      en: { '2v2':'Pick the 2 pieces your team will use this match.', def:'Pick the piece you want to play.', single:'Pick one piece. Every player and bot in this match plays with this piece.' },
+      ro: { '2v2':'Alege cele 2 piese pe care echipa ta le va folosi în acest meci.', def:'Alege piesa pe care vrei s-o joci.', single:'Alege o piesă. Toți jucătorii și boții din acest meci joacă cu această piesă.' },
+      ru: { '2v2':'Выбери 2 фигуры, которые твоя команда будет использовать в этом матче.', def:'Выбери фигуру, которой хочешь играть.', single:'Выбери одну фигуру. Все игроки и боты в этом матче играют этой фигурой.' }
     };
     const dict = SUBS[lang] || SUBS.en;
-    if(sub) sub.textContent = mode==='2v2' ? dict['2v2'] : dict.def;
+    if(sub) sub.textContent = opts.single ? dict.single : (mode==='2v2' ? dict['2v2'] : dict.def);
     const SELECTED = { en:' selected', ro:' selectate', ru:' выбрано' };
     document.getElementById('prePickCount').textContent = '0 / '+need+(SELECTED[lang]||SELECTED.en);
     // Refresh locks
     const wins = window.totalWins || 0;
     document.querySelectorAll('.ppCard').forEach(card=>{
       const pt = card.getAttribute('data-pc');
-      const unlocked = wins >= (PIECE_UNLOCK_WINS[pt]||0);
+      const reallyUnlocked = wins >= (PIECE_UNLOCK_WINS[pt]||0);
+      const unlocked = prePickAllowLocked || reallyUnlocked;
       card.classList.toggle('locked', !unlocked);
       card.classList.remove('on');
       card.onclick = unlocked ? (()=>togglePrePick(pt)) : null;
+      // Play for Fun: locked pieces say "FUN ACCESS" under the piece; unlocked ones stay as they are.
+      const funBadge = prePickAllowLocked && !reallyUnlocked;
       const badge = card.querySelector('.lockBadge');
       if(badge){
         badge.classList.toggle('open', unlocked);
+        badge.style.display = funBadge ? 'none' : '';
         badge.innerHTML = '<img class="lockIco" src="img/'+(unlocked?'pd-lock-open.png':'pd-lock-closed.png')+'" alt="">';
       }
+      let funEl = card.querySelector('.ppFun');
+      if(!funEl){ funEl = document.createElement('div'); funEl.className = 'ppFun'; card.appendChild(funEl); }
+      funEl.style.display = funBadge ? '' : 'none';
+      if(funBadge) funEl.textContent = (typeof window.tr==='function') ? window.tr('prepick.funAccess','FUN ACCESS') : 'FUN ACCESS';
     });
     document.getElementById('ppGo').disabled = true;
-    // v0.06 — hide Pawn card in 2v2 (pawns auto-assign in front of selected pieces)
+    // v0.06 — hide Pawn card in 2v2 Classic (pawns auto-assign in front of selected pieces).
+    // GTS 2v2 picks ONE type (single), so Pawn stays available there.
     const pawnCard = document.querySelector('#prePickGrid .ppCard[data-pc="P"]');
-    if(pawnCard) pawnCard.style.display = (mode==='2v2') ? 'none' : '';
+    if(pawnCard) pawnCard.style.display = (mode==='2v2' && need===2) ? 'none' : '';
     document.getElementById('prePickModal').classList.add('show');
   };
   window.togglePrePick = function(pt){
-    if(!window.isPieceUnlocked(pt)) return;
-    const need = (window.currentMode==='2v2') ? 2 : 1;
+    if(!prePickAllowLocked && !window.isPieceUnlocked(pt)) return;
+    const need = prePickNeed;
     const i = prePickSel.indexOf(pt);
     if(i>=0) prePickSel.splice(i,1);
+    else if(need===1) prePickSel=[pt];
     else if(prePickSel.length < need) prePickSel.push(pt);
     document.querySelectorAll('.ppCard').forEach(card=>{
       const p = card.getAttribute('data-pc');
@@ -8840,8 +9614,10 @@ function qocApplyPerk(perk){
     window.startSelectedEvent = function(){
       const mode = window.currentMode || '1v1';
 
-      // ── Piece requirement gate (1v1 only) ──────────────────────────────
-      if(mode === '1v1'){
+      const _sim = !!window.simEvent; // Play for Fun = simulation match
+
+      // ── Piece requirement gate (1v1 only, skipped in Play for Fun) ─────
+      if(mode === '1v1' && !_sim){
         const REQUIRED = { classic:['P','R','N','B','Q','K'], gts:['P','R','N','B','Q'], qoc:['P'], lps:[] };
         const NAMES    = { P:'Pawn', R:'Rook', N:'Knight', B:'Bishop', Q:'Queen', K:'King' };
         const missing  = (REQUIRED[currentEvent]||[]).filter(t=>!window.isPieceUnlocked(t));
@@ -8856,6 +9632,7 @@ function qocApplyPerk(perk){
       window.ccPickedFiles = null;
       window.gtsPickedTypes = null;
       window.gtsPickedFiles = null;
+      window.gtsLongMode = false; // 2v2 GTS turns this on (20x8 board, 2 pieces per side)
       window.qocSlotsActive = false;
       window.qocSlotCount = 1;
 
@@ -8868,6 +9645,26 @@ function qocApplyPerk(perk){
           }
           return window.showMatchmaking ? window.showMatchmaking('LAST PIECE STANDING', _origStart, 6) : _origStart();
         }
+        // Play for Fun (1v1): also show the piece picker (locked pieces = "FUN ACCESS").
+        if(_sim && (currentEvent === 'classic' || currentEvent === 'gts')){
+          window.openPrePick('1v1', (picks)=>{
+            const typesArr = (picks || []).slice(0,1);
+            window.csSetFunPowers(typesArr);
+            if(currentEvent === 'gts'){
+              window.gtsPickedTypes = new Set(typesArr);
+              window.gtsPickedFiles = null;
+              window.gtsLongMode = false;
+            } else {
+              window.ccPickedTypes = new Set(typesArr);
+              window.ccPickedFiles = window.derivePawnFiles(typesArr);
+            }
+            window.teamPicks = picks;
+            const _evLabelsFun = {classic:'CLASSIC CHESS',gts:'GRIND THE SAFE',qoc:'QUEENS ON COLOR',lps:'LAST PIECE STANDING'};
+            window.showMatchmaking ? window.showMatchmaking(_evLabelsFun[currentEvent]||currentEvent, _origStart) : _origStart();
+          }, {allowLocked:true});
+          return;
+        }
+        if(_sim) window.csSetFunPowers(); // 1v1 fun match uses all pieces: unlocked = current power, locked = minimum
         const _evLabels = {classic:'CLASSIC CHESS',gts:'GRIND THE SAFE',qoc:'QUEENS ON COLOR',lps:'LAST PIECE STANDING'};
         return window.showMatchmaking ? window.showMatchmaking(_evLabels[currentEvent]||currentEvent, _origStart) : _origStart();
       }
@@ -8877,11 +9674,27 @@ function qocApplyPerk(perk){
         // 2v2 → 2 slots (player gets the left half).
         window.qocSlotsActive = true;
         window.qocSlotCount = 2;
+        if(_sim) window.csSetFunPowers(['P','Q']);
         const _evLblQ = {classic:'CLASSIC CHESS',gts:'GRIND THE SAFE',qoc:'QUEENS ON COLOR'};
         return window.showMatchmaking ? window.showMatchmaking(_evLblQ[currentEvent]||currentEvent, _origStart) : _origStart();
       }
 
-      // CC / GTS — show the piece-type picker, then matchmaking, then start
+      // GTS 2v2 — pick ONE piece type: every player/bot on the 20x8 board plays that type,
+      // 2 pieces per side (one for you, one for your teammate).
+      if(currentEvent === 'gts'){
+        window.openPrePick('2v2', (picks)=>{
+          const typesArr = (picks || []).slice(0,1);
+          window.gtsPickedTypes = new Set(typesArr);
+          window.gtsPickedFiles = null;
+          window.gtsLongMode = true;
+          if(_sim) window.csSetFunPowers(typesArr);
+          window.teamPicks = picks;
+          window.showMatchmaking ? window.showMatchmaking('GRIND THE SAFE', _origStart) : _origStart();
+        }, {single:true, allowLocked:_sim});
+        return;
+      }
+
+      // CC 2v2 — pick 2 piece types (+ pawns in front), then matchmaking, then start
       window.openPrePick(mode, (picks)=>{
         let typesArr = (picks || []).slice();
 
@@ -8896,18 +9709,14 @@ function qocApplyPerk(perk){
         const types = new Set(typesArr);
         const files = window.derivePawnFiles(typesArr);
 
-        if(currentEvent === 'classic'){
-          window.ccPickedTypes = types;
-          window.ccPickedFiles = files;
-        } else if(currentEvent === 'gts'){
-          window.gtsPickedTypes = types;
-          window.gtsPickedFiles = files;
-        }
+        window.ccPickedTypes = types;
+        window.ccPickedFiles = files;
+        if(_sim) window.csSetFunPowers(typesArr);
 
         window.teamPicks = picks;
-        const _evLblCC = {classic:'CLASSIC CHESS',gts:'GRIND THE SAFE'};
+        const _evLblCC = {classic:'CLASSIC CHESS'};
         window.showMatchmaking ? window.showMatchmaking(_evLblCC[currentEvent]||currentEvent, _origStart) : _origStart();
-      });
+      }, {allowLocked:_sim});
     };
   }
 
@@ -9098,6 +9907,12 @@ function qocApplyPerk(perk){
     if(chatLog.length>50) chatLog = chatLog.slice(-50);
     renderChatLog();
     try{ window.netSend && window.netSend('chat', { text: emoji }); }catch(e){}
+  };
+  // System line in team chat (match announcements, resign / leave notices)
+  window.tcSystem = function(text){
+    chatLog.push({ me:false, author:'SYSTEM', text:String(text||''), t: Date.now() });
+    if(chatLog.length>50) chatLog = chatLog.slice(-50);
+    renderChatLog();
   };
 
   // ── FUZZY FRIEND SEARCH (by name only — code is private account backup key) ──
@@ -10056,11 +10871,16 @@ window.openLpsPick = function(onConfirm){
   PIECES.forEach(p=>{
     // same unlock table as the pieces menu, so a piece unlocked there is pickable here
     const need=(window.PIECE_UNLOCK_WINS||{})[p.t]||0;
-    const owned=totalWins>=need;
+    const reallyUnlocked = totalWins>=need;
+    const owned = !!window.simEvent || reallyUnlocked; // Play for Fun lets the player pick locked pieces
+    const funBadge = !!window.simEvent && !reallyUnlocked;
+    const funLbl = (typeof window.tr==='function') ? window.tr('prepick.funAccess','FUN ACCESS') : 'FUN ACCESS';
     const card=document.createElement('div');
     card.className='ppCard'+(owned?'':' locked');
     card.innerHTML='<div class="ppIco">'+p.icon+'</div><div class="ppNm">'+p.name+'</div>'
-      +'<div class="lockBadge'+(owned?' open':'')+'"><img class="lockIco" src="img/'+(owned?'pd-lock-open.png':'pd-lock-closed.png')+'" alt=""></div>';
+      +(funBadge
+        ? '<div class="ppFun">'+funLbl+'</div>'
+        : '<div class="lockBadge'+(owned?' open':'')+'"><img class="lockIco" src="img/'+(owned?'pd-lock-open.png':'pd-lock-closed.png')+'" alt=""></div>');
     if(owned){
       card.onclick=()=>{
         grid.querySelectorAll('.ppCard').forEach(c=>c.classList.remove('on'));
@@ -10084,6 +10904,7 @@ window.v08CloseLpsPick=function(){
 window.v08ConfirmLpsPick=function(){
   if(!_v08LpsPickSel){ window.showToast&&window.showToast('Pick a piece first'); return; }
   window.lpsChosenType=_v08LpsPickSel;
+  if(window.simEvent) window.csSetFunPowers([_v08LpsPickSel]);
   $$('v08LpsPickModal').classList.remove('show');
   const cb=_v08LpsPickCb; _v08LpsPickCb=null;
   if(cb) cb(window.lpsChosenType);
@@ -10922,7 +11743,7 @@ window.showComingSoon = function(feature) {
   })();
 
   // ── Expose piece move SFX ─────────────────────────────────────────
-  window._sfxMove=function(){ playSFX(moveBuf); };
+  window._sfxMove=function(){ if(window._csVoidMatch) return; playSFX(moveBuf); };
 
   // ── Leaving the site/app must silence the music ──────────────────
   function silenceAllAudio(){
@@ -11229,7 +12050,8 @@ window.showComingSoon = function(feature) {
   function snapBoard(board){
     const m = {};
     if(!board) return m;
-    for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+    const rows = board.length || 0;
+    for(let r=0;r<rows;r++) for(let c=0;c<8;c++){
       const p = board[r] && board[r][c];
       if(p) m[r+','+c] = p;
     }
@@ -11239,7 +12061,8 @@ window.showComingSoon = function(feature) {
   function diffDeaths(kind, before, board, move, moverPos){
     if(!board) return;
     const alive = new Set();
-    for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+    const rows = board.length || 0;
+    for(let r=0;r<rows;r++) for(let c=0;c<8;c++){
       const p = board[r] && board[r][c];
       if(p) alive.add(p);
     }
@@ -12206,6 +13029,221 @@ window.showComingSoon = function(feature) {
   const trainCanvas=document.getElementById('trainCanvas');
   if(trainCanvas) trainCanvas.addEventListener('click', trainClick);
   setTimeout(refreshLabels, 80);
+})();
+</script>
+<script>
+/* ════════════════════════════════════════════════════════
+   Play for Fun (simulation matches) + GTS 2v2 camera FX
+   ════════════════════════════════════════════════════════ */
+(function(){
+  // 1) Play for Fun = simulation: nothing is won or lost.
+  //    Wins, trophies, losses, streaks, AI adaptation and server stats do not change.
+  //    Future quests/challenges read window.simEvent to count these matches.
+  const _nmfReal = window.notifyMatchFinished;
+  window.notifyMatchFinished = function(result, opts){
+    if(window.simEvent) return; // simulation: ignore the result completely
+    if(window._csVoidMatch) return; // 'Gotta go' left match: counts for nothing
+    return _nmfReal.apply(this, arguments);
+  };
+  // A normal invite or team lobby always leaves Play for Fun.
+  const _inviteReal = window.inviteRespond;
+  if(_inviteReal){
+    window.inviteRespond = function(accept){
+      if(accept) window.simEvent = false;
+      return _inviteReal.apply(this, arguments);
+    };
+  }
+  const _tlReal = window.openTeamLobby;
+  if(_tlReal){
+    window.openTeamLobby = function(){ window.simEvent = false; return _tlReal.apply(this, arguments); };
+  }
+
+  // Mode selector: LPS (normal or Play for Fun) has no 1v1/2v2 split.
+  function _syncModeWrap(ev){
+    const wrap = document.getElementById('modeSelectorWrap');
+    if(wrap) wrap.classList.toggle('show', window.csBaseEvent(ev) !== 'lps');
+  }
+  const _openEvReal = window.openEventsScreen;
+  if(_openEvReal){
+    window.openEventsScreen = function(){
+      const out = _openEvReal.apply(this, arguments);
+      _syncModeWrap(typeof pendingEvent!=='undefined' ? pendingEvent : currentEvent);
+      return out;
+    };
+  }
+  _syncModeWrap(window.simEvent ? 'fun_'+currentEvent : currentEvent);
+
+  // 2) GTS camera: shift the shared match FX (last-move tint, bursts) by the camera offset.
+  if(window.csFx && window.csFx.paintLive){
+    const _paintLive = window.csFx.paintLive;
+    window.csFx.paintLive = function(ctx, kind, geom){
+      if(kind==='gts' && typeof gtsLongMode!=='undefined' && gtsLongMode){
+        ctx.save();
+        ctx.translate(-gtsCamL*GTL, -gtsCamT*GTL);
+        try{ return _paintLive.call(this, ctx, kind, geom); }
+        finally{ ctx.restore(); }
+      }
+      return _paintLive.apply(this, arguments);
+    };
+  }
+})();
+</script>
+<script>
+/* ════════════════════════════════════════════════════════
+   EXIT MENU (in-match): Resign / Gotta go / Cancel
+   ════════════════════════════════════════════════════════ */
+(function(){
+  function tr(k, fb){ return (typeof window.tr==='function') ? window.tr(k, fb) : fb; }
+  function el(id){ return document.getElementById(id); }
+  function announce(text){
+    if(!text) return;
+    try{ showToast(text); }catch(e){}
+    try{ window.tcSystem && window.tcSystem(text); }catch(e){}
+    try{
+      const scr=document.querySelector('.screen.active');
+      if(scr){
+        const mid = scr.id==='classicScreen' ? 'classicMsg' : scr.id==='gtsScreen' ? 'gtsMsg' : scr.id==='qocScreen' ? 'qocMsg' : null;
+        const m = mid && el(mid); if(m) m.textContent = text;
+      }
+    }catch(e){}
+  }
+  function currentScreenGame(){
+    const scr=document.querySelector('.screen.active');
+    if(!scr) return null;
+    return scr.id==='classicScreen' ? 'classic' : scr.id==='gtsScreen' ? 'gts' : scr.id==='qocScreen' ? 'qoc' : null;
+  }
+  function refreshExitModalTexts(){
+    const set=(id,k,fb)=>{ const e=el(id); if(e) e.textContent=tr(k,fb); };
+    set('csExitTitle','exit.title','EXIT');
+    set('csExitResignBtn','exit.resign','RESIGN');
+    set('csExitGottoBtn','exit.gottaGo','GOTTA GO');
+    set('csExitCancelBtn','exit.cancel','CANCEL');
+  }
+  window.openExitMenu = function(){
+    window._csExitGame = currentScreenGame() || window._csExitGame || currentEvent || 'gts';
+    refreshExitModalTexts();
+    const m=el('csExitModal'); if(m) m.classList.add('show');
+  };
+  window.closeExitMenu = function(){
+    const m=el('csExitModal'); if(m) m.classList.remove('show');
+  };
+  function prepConfirm(){
+    const y=el('v08CfmYes'), n=el('v08CfmNo');
+    if(y) y.textContent = tr('exit.confirm','CONFIRM');
+    if(n) n.textContent = tr('exit.cancel','CANCEL');
+  }
+  window.csExitChoose = function(kind){
+    const g = window._csExitGame || currentScreenGame();
+    window._csExitGame = g;
+    window.closeExitMenu();
+    prepConfirm();
+    if(kind==='resign'){
+      window._v08Confirm(tr('exit.confirmResign','Are you sure you want to resign?'), ()=>{ window.csDoResign(g); });
+    } else if(kind==='gottago'){
+      window._v08Confirm(tr('exit.confirmGottaGo','Leave the match now? A medium AI will play in your place and this match will not count for you.'), ()=>{ window.csDoGottaGo(g); });
+    }
+  };
+  function playerName(){ try{ return (window.profile && profile.name) || 'Player 1'; }catch(e){ return 'Player 1'; } }
+  function isTeamMode(){ return (window.currentMode === '2v2'); }
+  function clearBots(){
+    try{ botActionTimers.forEach(function(p){ clearTimeout(p.timer); }); botActionTimers.clear(); }catch(e){}
+  }
+  // Teammate bot answer to a resign request: agree if the team is clearly behind, or sometimes.
+  function teamBehind(g){
+    try{
+      if(g==='gts'){
+        const my=window.gtsPlayerColor||'w';
+        const myHp = my==='w'?gtsHpW:gtsHpB, oppHp = my==='w'?gtsHpB:gtsHpW;
+        if(myHp<=1 || myHp<oppHp) return true;
+      } else if(g==='classic'){
+        let mine=0, theirs=0;
+        for(let r=0;r<8;r++) for(let c=0;c<8;c++){ const p=ccBoard[r][c]; if(!p) continue;
+          if(p.c===classicPlayerColor) mine += (window.PIECE_VAL&&PIECE_VAL[p.t])||1; else theirs += (window.PIECE_VAL&&PIECE_VAL[p.t])||1; }
+        if(mine < theirs-3) return true;
+      } else if(g==='qoc'){
+        let mine=0, theirs=0;
+        for(let r=0;r<8;r++) for(let c=0;c<8;c++){ const p=qocBoard[r][c]; if(!p) continue;
+          if(p.c===(window.qocPlayerColor||'w')) mine++; else theirs++; }
+        if(mine < theirs-2) return true;
+      }
+    }catch(e){}
+    return Math.random() < 0.3;
+  }
+  function endResigned(g, team){
+    const msgTxt = tr('exit.resignedMsg','YOU RESIGNED ☠');
+    const subTxt = team ? tr('exit.teamResignedSub','Your team resigned the match.') : tr('exit.soloResignedSub','You resigned the match.');
+    clearBots();
+    try{
+      if(g==='gts'){
+        gtsGameOver=true; gtsRunning=false; gtsRespawnToken++; clearTimeout(gtsRespawnTimer);
+        if(el('gtsWinMsg')) el('gtsWinMsg').textContent=msgTxt;
+        if(el('gtsEndSub')) el('gtsEndSub').textContent=subTxt;
+        if(el('gtsStatKills')) el('gtsStatKills').textContent=window.gtsPlayerKills||0;
+        if(el('gtsStatHits')) el('gtsStatHits').textContent=window.gtsPlayerHits||0;
+        if(el('gtsEndOverlay')) el('gtsEndOverlay').classList.add('show');
+        try{ window.notifyMatchFinished && window.notifyMatchFinished('loss'); }catch(e){}
+        try{ window.saveReplay && window.saveReplay({event:'gts',mode:window.currentMode||'1v1',date:Date.now(),result:'loss',kills:window.gtsPlayerKills||0,hits:window.gtsPlayerHits||0,frames:(window._repFrames||[]).slice()}); }catch(e){}
+      } else if(g==='classic'){
+        ccGameOver=true; ccRunning=false;
+        if(el('classicWinMsg')) el('classicWinMsg').textContent=msgTxt;
+        if(el('classicEndSub')) el('classicEndSub').textContent=subTxt;
+        if(el('ccStatKills')) el('ccStatKills').textContent=window.ccPlayerKills||0;
+        if(el('ccStatChecks')) el('ccStatChecks').textContent=window.ccPlayerChecks||0;
+        if(el('classicEndOverlay')) el('classicEndOverlay').classList.add('show');
+        try{ window.notifyMatchFinished && window.notifyMatchFinished('loss'); }catch(e){}
+        try{ window.saveReplay && window.saveReplay({event:'classic',mode:window.currentMode||'1v1',date:Date.now(),result:'loss',kills:window.ccPlayerKills||0,checks:window.ccPlayerChecks||0,frames:(window._repFrames||[]).slice()}); }catch(e){}
+      } else if(g==='qoc'){
+        qocOver=true; qocRunning=false;
+        if(el('qocWinMsg')) el('qocWinMsg').textContent=msgTxt;
+        if(el('qocEndSub')) el('qocEndSub').textContent=subTxt;
+        if(el('qocStatKills')) el('qocStatKills').textContent=window.qocPlayerKills||0;
+        if(el('qocStatQueens')) el('qocStatQueens').textContent=window.qocPlayerQueens||0;
+        if(el('qocEndOverlay')) el('qocEndOverlay').classList.add('show');
+        try{ window.notifyMatchFinished && window.notifyMatchFinished('loss'); }catch(e){}
+        try{ window.saveReplay && window.saveReplay({event:'qoc',mode:window.currentMode||'1v1',date:Date.now(),result:'loss',kills:window.qocPlayerKills||0,frames:(window._repFrames||[]).slice()}); }catch(e){}
+      }
+    }catch(e){}
+  }
+  window.csDoResign = function(g){
+    if(!g) return;
+    const nm = playerName();
+    const team = isTeamMode();
+    announce(tr('exit.announceResign','{name} wants to resign the match.').replace('{name}', nm));
+    if(!team){ endResigned(g, false); return; }
+    announce(tr('exit.waitTeammate','Waiting for teammate to answer…'));
+    setTimeout(function(){
+      if(teamBehind(g)){
+        announce(tr('exit.allyAccepted','Your teammate also resigned — the team resigned the match.'));
+        endResigned(g, true);
+      } else {
+        announce(tr('exit.allyDeclined','Your teammate did not resign — nothing happens, keep playing.'));
+      }
+    }, 1400);
+  };
+  window.csDoGottaGo = function(g){
+    if(!g) return;
+    const nm = playerName();
+    window._csVoidMatch = true; // the match counts for nothing: no win/loss, no streak, no replay
+    announce(tr('exit.announceLeft','{name} left the match. A medium AI plays in their place.').replace('{name}', nm));
+    try{
+      if(g==='gts'){
+        window._csSubGts = true; window._gtsLongSuggestion = null;
+        if(el('gtsEndOverlay')) el('gtsEndOverlay').classList.remove('show');
+        goTo('menuScreen');
+        setTimeout(function(){ try{ if(gtsRunning && gtsTurn===(window.gtsPlayerColor||'w') && (!gtsLongMode || gtsTurnSlot===0)) window.gtsOnTurnReady && window.gtsOnTurnReady(); }catch(e){} }, 300);
+      } else if(g==='classic'){
+        window._csSubClassic = true;
+        if(el('classicEndOverlay')) el('classicEndOverlay').classList.remove('show');
+        goTo('menuScreen');
+        setTimeout(function(){ try{ if(ccRunning && !ccGameOver && ccTurn===classicPlayerColor && window.ccSubPlay) window.ccSubPlay(); }catch(e){} }, 300);
+      } else if(g==='qoc'){
+        window._csSubQoc = true;
+        if(el('qocEndOverlay')) el('qocEndOverlay').classList.remove('show');
+        goTo('menuScreen');
+        setTimeout(function(){ try{ if(qocRunning && !qocOver && qocTurn===(window.qocPlayerColor||'w') && window.qocSubPlay) window.qocSubPlay(); }catch(e){} }, 300);
+      }
+    }catch(e){}
+  };
 })();
 </script>
 </body>
