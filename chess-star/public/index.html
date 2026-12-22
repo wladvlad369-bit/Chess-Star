@@ -1644,7 +1644,7 @@ body.lightTheme .msReward{color:#a08060;}
   <div id="catFilter">
     <div class="catTab on" data-cat="all" onclick="setCatFilter('all')">ALL</div>
     <div class="catTab" data-cat="classic" onclick="setCatFilter('classic')">MAIN</div>
-    <div class="catTab" data-cat="wood" onclick="setCatFilter('wood')">ENCHANTED WOODS</div>
+    <div class="catTab" data-cat="wood" onclick="setCatFilter('wood')">WYRDRWOOD</div>
   </div>
   <div id="catGrid"></div>
 </div>
@@ -2667,7 +2667,7 @@ PAL_WOOD_LIGHT.isLight = true;
 
 // FIX (new batch): skin-aware palette — 'wood' → realistic 3D, anything else → flat 2D classic
 function getPal(isLight, skin){
-  if(skin==='wood') return isLight ? PAL_WOOD_LIGHT : PAL_WOOD_DARK;
+  if(skin==='wood' || skin==='wyrdwood') return isLight ? PAL_WOOD_LIGHT : PAL_WOOD_DARK;
   return isLight ? PAL_LIGHT : PAL_DARK;
 }
 
@@ -2675,6 +2675,9 @@ function getPal(isLight, skin){
 // Cropped RGBA sprites keep the source artwork's shading and transparent edges.
 const CLASSIC_IMGS = {};
 const CLASSIC_PROC = {}; // keys: 'P_b','P_w','R_b','R_w', etc.
+// Wyrdwood skin: carved wood sprites (same crop pipeline as Main).
+const WYRDWOOD_IMGS = {};
+const WYRDWOOD_PROC = {};
 
 // Add a subtle white glow to black pieces so they remain visible on light squares.
 function _processFullImg(img, isWhite){
@@ -2709,6 +2712,15 @@ function _cacheClassicPieces(){
   });
 }
 
+function _cacheWyrdwoodPieces(){
+  ['P','R','N','B','Q','K'].forEach(t=>{
+    const imgW = WYRDWOOD_IMGS[t+'_w'];
+    const imgB = WYRDWOOD_IMGS[t+'_b'];
+    if(imgW&&imgW.complete&&imgW.naturalHeight>10) WYRDWOOD_PROC[t+'_w'] = _processFullImg(imgW, true);
+    if(imgB&&imgB.complete&&imgB.naturalHeight>10) WYRDWOOD_PROC[t+'_b'] = _processFullImg(imgB, false);
+  });
+}
+
 function preloadPieceImgs(){
   const srcs = {
     'P_w':'/icons/main-piece-pawn-w.png',   'P_b':'/icons/main-piece-pawn-b.png',
@@ -2718,14 +2730,24 @@ function preloadPieceImgs(){
     'Q_w':'/icons/main-piece-queen-w.png',  'Q_b':'/icons/main-piece-queen-b.png',
     'K_w':'/icons/main-piece-king-w.png',   'K_b':'/icons/main-piece-king-b.png',
   };
-  // csPieceReady lets the startup splash wait for the sprites instead of racing them.
-  window.csPieceReady = Promise.all(Object.keys(srcs).map(k=>new Promise(res=>{
+  const wsrcs = {
+    'P_w':'/icons/wyrdwood-pawn-w.png',   'P_b':'/icons/wyrdwood-pawn-b.png',
+    'R_w':'/icons/wyrdwood-rook-w.png',   'R_b':'/icons/wyrdwood-rook-b.png',
+    'N_w':'/icons/wyrdwood-knight-w.png', 'N_b':'/icons/wyrdwood-knight-b.png',
+    'B_w':'/icons/wyrdwood-bishop-w.png', 'B_b':'/icons/wyrdwood-bishop-b.png',
+    'Q_w':'/icons/wyrdwood-queen-w.png',  'Q_b':'/icons/wyrdwood-queen-b.png',
+    'K_w':'/icons/wyrdwood-king-w.png',   'K_b':'/icons/wyrdwood-king-b.png',
+  };
+  const loadSet = (map, store)=>Object.keys(map).map(k=>new Promise(res=>{
     const img = new Image();
-    img.onload = ()=>{ CLASSIC_IMGS[k] = img; res(); };
+    img.onload = ()=>{ store[k] = img; res(); };
     img.onerror = ()=>res();
-    img.src = srcs[k];
-  }))).then(()=>{
+    img.src = map[k];
+  }));
+  // csPieceReady lets the startup splash wait for the sprites instead of racing them.
+  window.csPieceReady = Promise.all([...loadSet(srcs, CLASSIC_IMGS), ...loadSet(wsrcs, WYRDWOOD_IMGS)]).then(()=>{
     _cacheClassicPieces();
+    _cacheWyrdwoodPieces();
     const pm = document.getElementById('piecesMenuScreen');
     if(pm && pm.classList.contains('active')) renderPiecesMenu();
   });
@@ -2768,21 +2790,32 @@ function drawPieceShape(ctx,type,pal,shadow){
   } else if(style === 'classic2d'){
     drawClassic2D(ctx, type, pal);
   } else if(style === 'wood'){
-    // Wood skin = realistic 3D pieces. Scale them into the same box as the Main pieces
-    // so they never look tiny and never spill outside their square.
-    const WB={P:[12,29],R:[14,31.2],N:[14,37.2],B:[13,35.4],Q:[16,39.5],K:[15,39.2]}[type];
-    if(WB){
-      const k=Math.min(34/WB[0],43/WB[1])*0.97;
-      ctx.save();
-      ctx.translate(0, 8-12.2*k);
-      ctx.scale(k,k);
-      if(type==='P') drawP(ctx,pal);
-      else if(type==='R') drawR(ctx,pal);
-      else if(type==='N') drawN(ctx,pal);
-      else if(type==='B') drawB(ctx,pal);
-      else if(type==='Q') drawQ(ctx,pal);
-      else if(type==='K') drawK(ctx,pal);
-      ctx.restore();
+    // Wyrdwood skin = carved wood sprites. Same 34×43 box, bottom-aligned at y=8 as Main.
+    const wyKey = type + ((pal && pal.isLight) ? '_w' : '_b');
+    const woc = (typeof WYRDWOOD_PROC!=='undefined') ? WYRDWOOD_PROC[wyKey] : null;
+    if(woc){
+      const maxW = 34, maxH = 43;
+      const scale = Math.min(maxW / woc.width, maxH / woc.height);
+      const dw = woc.width * scale, dh = woc.height * scale;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(woc, -dw / 2, -dh + 8, dw, dh);
+    } else {
+      // Fallback: procedural wood pieces while sprites load
+      const WB={P:[12,29],R:[14,31.2],N:[14,37.2],B:[13,35.4],Q:[16,39.5],K:[15,39.2]}[type];
+      if(WB){
+        const k=Math.min(34/WB[0],43/WB[1])*0.97;
+        ctx.save();
+        ctx.translate(0, 8-12.2*k);
+        ctx.scale(k,k);
+        if(type==='P') drawP(ctx,pal);
+        else if(type==='R') drawR(ctx,pal);
+        else if(type==='N') drawN(ctx,pal);
+        else if(type==='B') drawB(ctx,pal);
+        else if(type==='Q') drawQ(ctx,pal);
+        else if(type==='K') drawK(ctx,pal);
+        ctx.restore();
+      }
     }
   }
   if(shadow){ctx.shadowBlur=0;ctx.shadowOffsetY=0;}
@@ -3093,6 +3126,13 @@ window.applyPieceDetailHeader = applyPieceDetailHeader;
 // FIX (new batch): color toggle for piece-detail preview (white vs black)
 let pdPreviewColor = 'w';
 
+// Detail menus (piece menu + skin menu): taller pieces (bishop, queen, king) are
+// drawn a little larger so their details are easy to see. Base scale is 3.5.
+const MENU_DETAIL_ZOOM = {P:1.0, R:1.05, N:1.12, B:1.2, Q:1.24, K:1.3};
+function menuDetailZoom(type){
+  return 3.5 * (MENU_DETAIL_ZOOM[type] || 1);
+}
+
 function openPieceDetail(t){
   currentDetailPiece=t;
   pdPreviewColor='w';
@@ -3136,7 +3176,7 @@ function renderPieceDetail(){
   x.save();
   // Center the piece visually (its origin is at the standing point; total piece spans ~y=-27..+10)
   x.translate(cssW/2, cssH*0.74);
-  x.scale(3.5, 3.5);
+  const z=menuDetailZoom(currentDetailPiece); x.scale(z, z);
   const pal=getPal(pdPreviewColor==='w', pieceSkins[currentDetailPiece]);
   drawPieceShape(x,currentDetailPiece,pal,true);
   x.restore();
@@ -3215,7 +3255,7 @@ function renderSkinDrawer(){
 // FIX 10: Skin definitions with category and full naming convention
 const SKIN_DEFS=[
   {id:'classic',name:'Main',cat:'classic',catName:'Main Skin'},
-  {id:'wood',   name:'E.Woods',cat:'wood',   catName:'Enchanted Woods'},
+  {id:'wood',   name:'Wyrdwood',cat:'wood',   catName:'Wyrdwood'},
 ];
 const MAIN_SKIN_ID='classic';
 function isSkinUnlocked(skin){
@@ -3345,7 +3385,8 @@ function renderSkinDetail(){
   const x=c.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0);
   x.clearRect(0,0,cssW,cssH);
   x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
-  x.save(); x.translate(cssW/2, cssH*0.74); x.scale(3.5,3.5);
+  x.save(); x.translate(cssW/2, cssH*0.74);
+  const z=menuDetailZoom(skinDetailPiece); x.scale(z,z);
   drawPieceShape(x, skinDetailPiece, getPal(skinDetailColor==='w', skinDetailSkin), true);
   x.restore();
   const sk=SKIN_DEFS.find(s=>s.id===skinDetailSkin);
