@@ -1,0 +1,34 @@
+[
+  {
+    "file": "wyrdwood-pawn-w-idle.png",
+    "frames": 8,
+    "frame_width": 384,
+    "frame_height": 384,
+    "fps": 7,
+    "loop": true
+  },
+  {
+    "file": "wyrdwood-pawn-w-move.png",
+    "frames": 5,
+    "frame_width": 384,
+    "frame_height": 384,
+    "fps": 15,
+    "loop": false
+  },
+  {
+    "file": "wyrdwood-pawn-w-death.png",
+    "frames": 8,
+    "frame_width": 384,
+    "frame_height": 384,
+    "fps": 12,
+    "loop": false
+  },
+  {
+    "file": "wyrdwood-pawn-w-spawn.png",
+    "frames": 8,
+    "frame_width": 384,
+    "frame_height": 384,
+    "fps": 12,
+    "loop": false
+  }
+]

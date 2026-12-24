@@ -2666,9 +2666,24 @@ PAL_LIGHT.isLight = true;
 PAL_WOOD_LIGHT.isLight = true;
 
 // FIX (new batch): skin-aware palette — 'wood' → realistic 3D, anything else → flat 2D classic
+// Every palette carries `sk` (the skin id) so animations can find the sheet set for that skin.
+const PAL_BY_SKIN = {};
 function getPal(isLight, skin){
-  if(skin==='wood' || skin==='wyrdwood') return isLight ? PAL_WOOD_LIGHT : PAL_WOOD_DARK;
-  return isLight ? PAL_LIGHT : PAL_DARK;
+  const sk = (skin==='wood' || skin==='wyrdwood') ? 'wood' : (skin || 'classic');
+  const ck = sk + (isLight ? '|w' : '|b');
+  let pal = PAL_BY_SKIN[ck];
+  if(!pal){
+    const base = sk==='wood' ? (isLight ? PAL_WOOD_LIGHT : PAL_WOOD_DARK) : (isLight ? PAL_LIGHT : PAL_DARK);
+    pal = Object.assign({}, base, {sk:sk});
+    PAL_BY_SKIN[ck] = pal;
+  }
+  return pal;
+}
+// Effective skin of a board piece: a per-piece override (e.g. a promoted pawn keeps
+// the pawn's skin) wins over the skin chosen for its type.
+function pieceSkin(p, typeKey){
+  if(p && p.skin) return p.skin;
+  return (typeof pieceSkins!=='undefined' && pieceSkins[typeKey]) || 'classic';
 }
 
 // ── MAIN IMAGE PIECES ──
@@ -2781,10 +2796,14 @@ function drawClassic2D(ctx, type, pal){
   ctx.fillStyle = pal.fill; ctx.fillText(g, 0, 8);
 }
 
-function drawPieceShape(ctx,type,pal,shadow){
+function drawPieceShape(ctx,type,pal,shadow,anim){
   if(shadow){ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=5;ctx.shadowOffsetY=3;}
   ctx.lineJoin='round'; ctx.lineCap='round';
   const style = pal.style;
+  // Animated skins: any skin/piece/colour with sheets in csAnim draws its frame first.
+  if(type!=='SAFE' && window.csAnim && window.csAnim.draw(ctx, type, !!(pal && pal.isLight), anim, (pal && pal.sk) || 'classic')){
+    return;
+  }
   if(type==='SAFE'){
     drawSafe(ctx,(pal&&pal.fill)?{fill:pal.fill,dark:pal.dark,light:pal.light,shine:pal.shine}:{fill:'#607080',dark:'#405060',light:'#80a0b0',shine:'#a0c0d0'});
   } else if(style === 'classic2d'){
@@ -3724,8 +3743,6 @@ lpsC.width=LSZ;lpsC.height=LSZ;
 
 let lpsBoard=[],lpsTurn=0,lpsSel=null,lpsRunning=false;
 let lpsMoves=0,lpsRounds=0,lpsPoisonOn=false,lpsPoisonStg=0;
-// Quiet rounds (one per player) before every piece walks back to its spawn square.
-const LPS_HOME_RESET_ROUNDS = 5;
 let lpsCapMoves = 0;
 let lpsStats={kills:0,killer:'-'};
 let lpsParticles=[],lpsSkulls=[],lpsPops=[];
@@ -3858,8 +3875,7 @@ function initLPSStandard(type){
       player:pl,type:t,isLight,
       shieldTurns:0,shield:true,poisonTurns:0,
       px:LPS_PAD+s.x*LTL,py:LPS_PAD+s.y*LTL,
-      denyAnim:0,knockback:null,rot:0,
-      home:{x:s.x,y:s.y},pendingHome:false
+      denyAnim:0,knockback:null,rot:0
     };
   });
 }
@@ -3893,7 +3909,6 @@ function initLPSPawn(){
         shieldTurns:0, shield:true, poisonTurns:0,
         px: LPS_PAD+pos.x*LTL, py: LPS_PAD+pos.y*LTL,
         denyAnim:0, knockback:null, rot:0,
-        home:{x:pos.x,y:pos.y}, pendingHome:false,
         dx: set.dx, dy: set.dy
         // FIX (new batch): no facing/rotation — pawns stay upright regardless of direction
       };
@@ -3915,8 +3930,7 @@ function initLPSQueen(){
       player: playerId, type: 'Q', isLight: colors[playerId],
       shieldTurns:0, shield:true, poisonTurns:0,
       px: LPS_PAD+pos.x*LTL, py: LPS_PAD+pos.y*LTL,
-      denyAnim:0, knockback:null, rot:0,
-      home:{x:pos.x,y:pos.y},pendingHome:false
+      denyAnim:0, knockback:null, rot:0
     };
   });
 }
@@ -3980,28 +3994,6 @@ function lpsGetMoves(x,y){
   return m;
 }
 
-// ── spawn-square recall ──
-// After LPS_HOME_RESET_ROUNDS quiet rounds every piece goes back to its spawn
-// square. A piece whose square is taken waits there until it frees up.
-function lpsSendPiecesHome(){
-  lpsBoard.forEach((row,y)=>row.forEach((p,x)=>{
-    if(p && p.home && (p.home.x!==x || p.home.y!==y)) p.pendingHome=true;
-  }));
-  return lpsFlushPiecesHome();
-}
-function lpsFlushPiecesHome(){
-  let moved=false;
-  lpsBoard.forEach((row,y)=>row.forEach((p,x)=>{
-    if(!p || !p.pendingHome || !p.home || p.dyingAt) return;
-    if(lpsBoard[p.home.y][p.home.x]) return;
-    lpsBoard[p.home.y][p.home.x]=p; lpsBoard[y][x]=null;
-    p.px=LPS_PAD+p.home.x*LTL; p.py=LPS_PAD+p.home.y*LTL;
-    p.pendingHome=false;
-    moved=true;
-  }));
-  return moved;
-}
-
 function lpsPlayerHasMove(){
   for(let y=0;y<8;y++) for(let x=0;x<8;x++){
     const p=lpsBoard[y][x];
@@ -4019,12 +4011,6 @@ function lpsNextTurn(){
   try{ window._pushRepFrame && window._pushRepFrame(window._snapLpsBoard()); }catch(e){}
   lpsMoves++;
   lpsCapMoves++;
-  if(lpsCapMoves >= LPS_HOME_RESET_ROUNDS*lpsNumPlayers){
-    lpsCapMoves=0;
-    if(lpsSendPiecesHome()){ try{ window._pushRepFrame && window._pushRepFrame(window._snapLpsBoard()); }catch(e){} }
-  } else if(lpsFlushPiecesHome()){
-    try{ window._pushRepFrame && window._pushRepFrame(window._snapLpsBoard()); }catch(e){}
-  }
   lpsBoard.forEach(r=>r.forEach(p=>{
     if(p&&p.player===lpsTurn){
       p.shieldTurns++;
@@ -4305,7 +4291,7 @@ function lpsDraw(){
     // FIX (new batch): only the user's pieces use the chosen skin in LPS;
     // all other players render with the default Classic skin so it's clear which is yours.
     // In a try simulation the piece keeps the skin that was tried (even a locked one).
-    const mySkin = (window._lpsSim && window._lpsSimSkin && p.player===0) ? window._lpsSimSkin : pieceSkins[p.type];
+    const mySkin = (window._lpsSim && window._lpsSimSkin && p.player===0) ? window._lpsSimSkin : pieceSkin(p, p.type);
     const myLight = (window._lpsSim && window._lpsSimColor && p.player===0) ? (window._lpsSimColor==='w') : p.isLight;
     const pal=getPal(myLight, p.player===0 ? mySkin : 'classic');
     const pcx=p.px+LTL/2, pcy=p.py+LTL/2;
@@ -4317,7 +4303,7 @@ function lpsDraw(){
     // FIX (new batch): pawns no longer rotated — always upright
     lpsX.save();
     lpsX.scale(0.86,0.86);
-    drawPieceShape(lpsX,p.type,pal,true);
+    drawPieceShape(lpsX,p.type,pal,true,{kind:'lps', piece:p});
     lpsX.restore();
     lpsX.restore();
     // Shield sits OVER the piece, smaller and translucent, so the piece, the shield
@@ -4575,7 +4561,10 @@ function ccDoMove(fr,fc,tr,tc,mv){
 
 function ccPromote(t){
   if(!ccPromoting)return;
-  ccBoard[ccPromoR][ccPromoC].t=t;
+  const p=ccBoard[ccPromoR][ccPromoC];
+  // A promoted pawn keeps the skin chosen for pawns when it is not Main.
+  if(p && p.c===classicPlayerColor && pieceSkins['P'] && pieceSkins['P']!=='classic') p.skin=pieceSkins['P'];
+  p.t=t;
   ccPromoting=false;ccPromoR=-1;ccPromoC=-1;
   ccEndMove();
 }
@@ -4732,8 +4721,8 @@ function ccDraw(){
     ccX.scale(sc, sc);
     // FIX (new batch): only the user's color uses the chosen skin in Classic Chess
     const isUserPiece = (p.c === classicPlayerColor);
-    const pal = getPal(p.c==='w', isUserPiece ? (pieceSkins[p.t]||'classic') : 'classic');
-    drawPieceShape(ccX, p.t, pal, true);
+    const pal = getPal(p.c==='w', isUserPiece ? pieceSkin(p, p.t) : 'classic');
+    drawPieceShape(ccX, p.t, pal, true, {kind:'cc', piece:p});
     ccX.restore();
   }
   // Promotion overlay
@@ -4748,7 +4737,9 @@ function ccDraw(){
       ccX.strokeStyle='#f1c40f';ccX.lineWidth=2;ccX.beginPath();ccX.roundRect(bx,by,58,58,7);ccX.stroke();
       ccX.save(); ccX.translate(bx+29, by+50);
       ccX.scale(1.3, 1.3);
-      const pal = getPal(ccTurn==='w', pieceSkins[t]||'classic');
+      // Preview the promoted piece with the pawn's non-Main skin too.
+      const _ccPromoSkin=(pieceSkins['P'] && pieceSkins['P']!=='classic') ? pieceSkins['P'] : (pieceSkins[t]||'classic');
+      const pal = getPal(ccTurn==='w', _ccPromoSkin);
       drawPieceShape(ccX, t, pal, true);
       ccX.restore();
     });
@@ -5130,7 +5121,10 @@ function gtsDoMove(fr,fc,tr,tc,mv){
 
 function gtsPromote(t){
   if(!gtsPromoting)return;
-  gtsBoard[gtsPromoR][gtsPromoC].t=t;
+  const p=gtsBoard[gtsPromoR][gtsPromoC];
+  // A promoted pawn keeps the skin chosen for pawns when it is not Main.
+  if(p && p.c===(window.gtsPlayerColor||'w') && pieceSkins['P'] && pieceSkins['P']!=='classic') p.skin=pieceSkins['P'];
+  p.t=t;
   gtsPromoting=false;gtsPromoR=-1;gtsPromoC=-1;gtsEndMove();
 }
 
@@ -5427,8 +5421,8 @@ function gtsDrawLong(){
       gtsX.translate(0, GTL*0.32);
       const sc=GTL/44*0.92; gtsX.scale(sc,sc);
       const isUserPiece=(p.c===myCol);
-      const pal=getPal(p.c==='w', isUserPiece ? (pieceSkins[p.t]||'classic') : 'classic');
-      drawPieceShape(gtsX,p.t,pal,true);
+      const pal=getPal(p.c==='w', isUserPiece ? pieceSkin(p, p.t) : 'classic');
+      drawPieceShape(gtsX,p.t,pal,true,{kind:'gts', piece:p});
     }
     gtsX.restore();
     // Name label above the piece (like in LPS): player = profile color, bots = light gray.
@@ -5535,8 +5529,8 @@ function gtsDrawStd(){
       gtsX.scale(sc, sc);
       // Only the user's own colour gets the chosen skin in GTS
       const isUserPiece = (p.c === myCol);
-      const pal = getPal(p.c==='w', isUserPiece ? (pieceSkins[p.t]||'classic') : 'classic');
-      drawPieceShape(gtsX, p.t, pal, true);
+      const pal = getPal(p.c==='w', isUserPiece ? pieceSkin(p, p.t) : 'classic');
+      drawPieceShape(gtsX, p.t, pal, true, {kind:'gts', piece:p});
     }
     gtsX.restore();
   }
@@ -5550,7 +5544,8 @@ function gtsDrawStd(){
       gtsX.fillStyle='#3e2723';gtsX.beginPath();gtsX.roundRect(bx,by,58,58,7);gtsX.fill();
       gtsX.strokeStyle='#f1c40f';gtsX.lineWidth=2;gtsX.beginPath();gtsX.roundRect(bx,by,58,58,7);gtsX.stroke();
       gtsX.save(); gtsX.translate(bx+29, by+50); gtsX.scale(1.3, 1.3);
-      const pal = getPal(gtsTurn==='w', pieceSkins[t]||'classic');
+      const _gtsPromoSkin=(pieceSkins['P'] && pieceSkins['P']!=='classic') ? pieceSkins['P'] : (pieceSkins[t]||'classic');
+      const pal = getPal(gtsTurn==='w', _gtsPromoSkin);
       drawPieceShape(gtsX, t, pal, true);
       gtsX.restore();
     });
@@ -6017,6 +6012,8 @@ function qocDoMove(fr,fc,tr,tc,mv){
   // Promotion
   if(p.t==='C'){
     if(tr===qocPromoRow(p.c)){
+      // A promoted checker keeps the skin chosen for checkers/pawns when it is not Main.
+      if(p.c===_qMyCol && pieceSkins['P'] && pieceSkins['P']!=='classic') p.skin=pieceSkins['P'];
       p.t='B';
       if(p.c===_qMyCol) window.qocPlayerQueens = (window.qocPlayerQueens||0) + 1;
     }
@@ -6352,8 +6349,8 @@ function qocDraw(){
     qocX.translate(0, 12); qocX.scale(0.92, 0.92);
     const isMine = (p.c===(qocPlayerColor||'w'));
     const skinKey = p.t==='C' ? 'P' : 'Q';
-    const pal = getPal(p.c==='w', isMine ? (pieceSkins[skinKey]||'classic') : 'classic');
-    drawPieceShape(qocX, p.t==='C' ? 'P' : 'Q', pal, true);
+    const pal = getPal(p.c==='w', isMine ? pieceSkin(p, skinKey) : 'classic');
+    drawPieceShape(qocX, p.t==='C' ? 'P' : 'Q', pal, true, {kind:'qoc', piece:p});
     qocX.restore();
     qocX.restore();
   }
@@ -6437,7 +6434,9 @@ function qocApplyPerk(perk){
     }
     if(candidates.length){
       const pick = candidates[Math.floor(Math.random()*candidates.length)];
-      qocBoard[pick.r][pick.c].t = 'B';
+      const cp=qocBoard[pick.r][pick.c];
+      if(cp.c===(window.qocPlayerColor||'w') && pieceSkins['P'] && pieceSkins['P']!=='classic') cp.skin=pieceSkins['P'];
+      cp.t = 'B';
     }
   }
   document.getElementById('qocMsg').textContent = 'Perk: ' + perk.n;
@@ -7347,7 +7346,7 @@ function qocApplyPerk(perk){
       const p=ccBoard[r][c]; if(!p) continue;
       const isUserPiece=p.c===classicPlayerColor;
       pieces.push({r, c2:c, c:p.c, s:PICO[p.t]||'?', t:p.t,
-        sk:isUserPiece?(pieceSkins[p.t]||'classic'):'classic'});
+        sk:isUserPiece?pieceSkin(p, p.t):'classic'});
     }
     let check=null;
     try{ if(ccCheck){ const k=ccFindKing(ccTurn); if(k) check={r:k.r,c:k.c}; } }catch(e){}
@@ -7364,7 +7363,7 @@ function qocApplyPerk(perk){
       const isSafe = p.t==='SAFE';
       const isUserPiece=p.c===(window.gtsPlayerColor||'w');
       pieces.push({r, c2:c, c:p.c, s:PICO[p.t]||(isSafe?'SAFE':'?'), t:p.t,
-        sk:isUserPiece&&!isSafe?(pieceSkins[p.t]||'classic'):'classic',
+        sk:isUserPiece&&!isSafe?pieceSkin(p, p.t):'classic',
         safe: isSafe||undefined,
         hp: isSafe ? (p.c==='w'?gtsHpW:gtsHpB) : undefined});
     }
@@ -7379,7 +7378,7 @@ function qocApplyPerk(perk){
       const t=p.t==='C'?'P':'Q';
       const isUserPiece=p.c===(qocPlayerColor||'w');
       pieces.push({r, c2:c, c:p.c, s:PICO[p.t]||'?', t,
-        sk:isUserPiece?(pieceSkins[t]||'classic'):'classic'});
+        sk:isUserPiece?pieceSkin(p, t):'classic'});
     }
     let forced=[];
     try{
@@ -7399,7 +7398,7 @@ function qocApplyPerk(perk){
     if(typeof lpsBoard==='undefined') return {pieces};
     for(let r=0;r<8;r++) for(let c=0;c<8;c++){
       const p=lpsBoard[r][c]; if(!p) continue;
-      pieces.push({r, c2:c, c:p.player===0?'w':'b', s:PICO[p.type]||'?', t:p.type, lgt:p.isLight, sh:p.shield, pl:p.player, sk:p.player===0?(typeof pieceSkins!=='undefined'?pieceSkins[p.type]:'classic'):'classic'});
+      pieces.push({r, c2:c, c:p.player===0?'w':'b', s:PICO[p.type]||'?', t:p.type, lgt:p.isLight, sh:p.shield, pl:p.player, sk:p.player===0?pieceSkin(p, p.type):'classic'});
     }
     return {pieces, poisonStg:lpsPoisonStg||0, poisonOn:lpsPoisonOn||false, event:'lps', turn:lpsTurn,
       fx:(window.csFx?window.csFx.frameExtra('lps'):null)};
@@ -7611,24 +7610,34 @@ function qocApplyPerk(perk){
     }
     const pb = $('repPlayBtn'); if(pb) pb.textContent = '▶';
     $('repPlayer').classList.add('show');
-    drawReplayFrame();
+    animateRepTransition(null);
   }
   window.repRestart = function(){
     if(!repCur) return;
     repPlaying = false; clearInterval(repTimer);
     const pb = $('repPlayBtn'); if(pb) pb.textContent = '▶';
-    repIdx = 0; drawReplayFrame();
+    repIdx = 0; animateRepTransition(null);
   };
   let _repPrevFrame = null;
   let _repAnimReq = null;
+  let _repTrans = null;   // {fromF, t0, dur} while a frame transition animates
   const _repTypesByGlyph = {'♜':'R','♖':'R','♞':'N','♘':'N','♝':'B','♗':'B','♛':'Q','♕':'Q','♚':'K','♔':'K','♟':'P','♙':'P'};
+  // Normalized frames are cached so a frame keeps the same object identity across
+  // draws (csAnim keys its per-frame animation state on it).
+  const _repNorm = new WeakMap();
   function normalizeReplayFrame(frame){
     if(!frame||!Array.isArray(frame.pieces)) return frame;
-    return {...frame,pieces:frame.pieces.map(p=>{
-      if(p.t||p.safe) return p;
-      const t=_repTypesByGlyph[p.s];
-      return t?{...p,t}:p;
-    })};
+    if(_repNorm.has(frame)) return _repNorm.get(frame);
+    let out = frame;
+    if(frame.pieces.some(p=>!(p.t||p.safe))){
+      out = {...frame,pieces:frame.pieces.map(p=>{
+        if(p.t||p.safe) return p;
+        const t=_repTypesByGlyph[p.s];
+        return t?{...p,t}:p;
+      })};
+    }
+    _repNorm.set(frame, out);
+    return out;
   }
   function _drawRepBoard(x, c, f, interp, prevF){
     f=normalizeReplayFrame(f);
@@ -7776,13 +7785,20 @@ function qocApplyPerk(perk){
         // Determine skin for this piece
         const skin = p.sk || 'classic';
         x.save();
-        if(skin==='wood' && typeof getPal==='function' && typeof drawPieceShape==='function'){
-          const pal=getPal(isLight,'wood');
+        if(skin!=='classic' && typeof getPal==='function' && typeof drawPieceShape==='function'){
+          const pal=getPal(isLight,skin);
           x.translate(px2,py2+tl*0.27);
           // Scale to fit tile (same footprint as the Main pieces)
           const scaleF=tl/48;
           x.scale(scaleF,scaleF);
-          drawPieceShape(x,p.t||'P',pal,false);
+          // Animated skins also play in replays: the mover plays `move`, the rest idle.
+          let info;
+          if(window.csAnim && window.csAnim.repInfo){
+            const lastFx = f && f.fx && f.fx.last;
+            const mover = !!(lastFx && p.r===lastFx.tr && p.c2===lastFx.tc);
+            info = window.csAnim.repInfo(f, p, mover);
+          }
+          drawPieceShape(x,p.t||'P',pal,false,info);
         } else {
           // Try to use processed classic piece image if available
           const imgKey=(p.t||'?')+(isLight?'_w':'_b');
@@ -7823,17 +7839,24 @@ function qocApplyPerk(perk){
     _drawRepBoard(x, c, f, interp===undefined?1:interp, prevF||null);
     $('repProgress').textContent = repIdx+' / '+(repCur.frames.length-1);
   }
-  function animateRepTransition(fromF){
-    if(_repAnimReq){ cancelAnimationFrame(_repAnimReq); _repAnimReq=null; }
-    const dur=240, t0=Date.now();
-    function tick(){
-      const elapsed=Date.now()-t0;
-      const t=Math.min(1,elapsed/dur);
-      drawReplayFrame(fromF, t);
-      if(t<1){ _repAnimReq=requestAnimationFrame(tick); }
-      else { _repAnimReq=null; }
+  // One redraw loop keeps the replay canvas alive while the player is open, so
+  // skin animations (idle, move, death) play there like on the live boards.
+  function repAnimTick(){
+    const el = document.getElementById('repPlayer');
+    if(!repCur || !el || !el.classList.contains('show')){ _repAnimReq=null; _repTrans=null; return; }
+    let fromF=null, t=1;
+    if(_repTrans){
+      fromF=_repTrans.fromF;
+      t=Math.min(1,(Date.now()-_repTrans.t0)/_repTrans.dur);
+      if(t>=1) _repTrans=null;
     }
-    _repAnimReq=requestAnimationFrame(tick);
+    drawReplayFrame(fromF, t);
+    _repAnimReq=requestAnimationFrame(repAnimTick);
+  }
+  function animateRepTransition(fromF){
+    _repTrans = fromF ? {fromF:fromF, t0:Date.now(), dur:240} : null;
+    if(_repAnimReq) cancelAnimationFrame(_repAnimReq);
+    _repAnimReq=requestAnimationFrame(repAnimTick);
   }
   window.repPrev = function(){
     if(!repCur) return;
@@ -7863,6 +7886,8 @@ function qocApplyPerk(perk){
   };
   window.repClose = function(){
     repPlaying=false; clearInterval(repTimer);
+    if(_repAnimReq){ cancelAnimationFrame(_repAnimReq); _repAnimReq=null; }
+    _repTrans=null;
     $('repPlayer').classList.remove('show');
   };
 
@@ -8248,8 +8273,8 @@ function qocApplyPerk(perk){
         drawPieceShape(ctx,'SAFE',safePal,true);
       } else {
         const isUserPiece=(p.c===myCol);
-        const pal=getPal(p.c==='w', isUserPiece ? (pieceSkins[p.t]||'classic') : 'classic');
-        drawPieceShape(ctx,p.t,pal,true);
+        const pal=getPal(p.c==='w', isUserPiece ? pieceSkin(p, p.t) : 'classic');
+        drawPieceShape(ctx,p.t,pal,true,{kind:'gts', piece:p});
       }
       ctx.restore();
     }
@@ -12060,7 +12085,10 @@ window.showComingSoon = function(feature) {
     noteDeath: function(kind, r, c, piece, cause){
       const s = st(kind), light = !!(piece && piece.isLight);
       const why = cause || 'capture';
-      s.deaths.push({r:r, c:c, light:light, cause:why});
+      // Remember the animation set of the dead piece so replays can play its death sheet.
+      let akey = null;
+      try{ if(window.csAnim && window.csAnim.keyFor) akey = window.csAnim.keyFor(kind, piece); }catch(e){}
+      s.deaths.push({r:r, c:c, light:light, cause:why, key:akey||undefined});
       s.parts.push({r:r, c:c, light:light, cause:why, t0:Date.now()});
     },
     // Frame payload: last move + every death since the previous snapshot.
@@ -12083,7 +12111,7 @@ window.showComingSoon = function(feature) {
     paintReplay: function(ctx, kind, frame, prev, t, geom){
       // Frame snapshots keep the effect data under `fx`; older ones may be flat.
       const fr = (frame && frame.fx) || frame || {};
-      effects.forEach(function(e){ try{ e.replay(ctx, fr, prev||null, t===undefined?1:t, geom); }catch(err){} });
+      effects.forEach(function(e){ try{ e.replay(ctx, fr, prev||null, t===undefined?1:t, geom, kind); }catch(err){} });
     }
   };
 
@@ -12202,6 +12230,280 @@ window.showComingSoon = function(feature) {
   hookDraw('cc',  function(){ return ccX;  }, CTL);
   hookDraw('gts', function(){ return gtsX; }, GTL);
   hookDraw('qoc', function(){ return qocX; }, QTL);
+})();
+</script>
+
+<script>
+/* ════════════════════════════════════════════════════════════════════
+   v0.12 — WYRDIWOOD ANIMATIONS (prototype: Wyrdwood Pawn White)
+   Sprite sheets are horizontal strips of 384×384 frames. The piece base
+   sits at 95% of the frame height (y=365), centred on x=192. The static
+   sprite equals idle frame 1, so unanimated draws (menus, replay) still
+   look right. States are kept per piece object, so a piece keeps its
+   animation through moves. Deaths are painted by csFx after the board.
+   ════════════════════════════════════════════════════════════════════ */
+(function(){
+  const NOW = ()=>Date.now();
+  const BASE = '/icons/anims/wyrdwood/';
+  const VER = '3';   // bump when a sheet file is replaced, so browsers do not keep the old art
+  // Sets are keyed by skin + piece + colour: 'wood|P_w'. A future skin/piece only
+  // needs its own entry here (and a palette with that `sk` in getPal); every board,
+  // training table and replay then picks it up automatically.
+  const DEFS = {
+    'wood|P_w': { box: 43/336, base: 365, dir: BASE,
+      idle:   {file:'wyrdwood-pawn-w-idle.png',   frames:8, fps:7,  loop:true},
+      move:   {file:'wyrdwood-pawn-w-move.png',   frames:5, fps:15, loop:false},
+      death:  {file:'wyrdwood-pawn-w-death.png',  frames:8, fps:12, loop:false},
+      spawn:  {file:'wyrdwood-pawn-w-spawn.png',  frames:8, fps:12, loop:false}
+    }
+  };
+  function keyOf(skin, type, isLight){
+    return (skin || 'classic') + '|' + type + (isLight ? '_w' : '_b');
+  }
+  const sheets = {};
+  function loadSheet(key, name, a){
+    const d = DEFS[key]; if(!d || !a || !a.file) return;
+    if(sheets[key+'|'+name]) return;
+    const img = new Image();
+    img.src = (d.dir || BASE) + a.file + '?v=' + VER;
+    sheets[key+'|'+name] = img;
+  }
+  Object.keys(DEFS).forEach(function(key){
+    const d = DEFS[key];
+    Object.keys(d).forEach(function(name){ loadSheet(key, name, d[name]); });
+  });
+  // Read the sheets folder manifest too: a replaced or added sheet (new frames, fps
+  // or a new skin/piece/colour) is picked up everywhere without editing this file.
+  const PIECE_CODE = {pawn:'P', rook:'R', knight:'N', bishop:'B', queen:'Q', king:'K'};
+  if(typeof fetch === 'function'){
+    fetch(BASE + 'manifest.json', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(list){
+      (Array.isArray(list) ? list : []).forEach(function(a){
+        const m = /^([a-z0-9]+)-([a-z]+)-([wb])-([a-z]+)\.png$/i.exec(a && a.file || '');
+        if(!m) return;
+        const type = PIECE_CODE[m[2].toLowerCase()]; if(!type) return;
+        const key = keyOf(m[1].toLowerCase()==='wyrdwood' ? 'wood' : m[1].toLowerCase(), type, m[3].toLowerCase()==='w');
+        const d = DEFS[key] || (DEFS[key] = {box: 43/336, base: 365, dir: BASE});
+        const name = m[4].toLowerCase();
+        d[name] = {file:a.file, frames:a.frames, fps:a.fps, loop:!!a.loop};
+        loadSheet(key, name, d[name]);
+      });
+    }).catch(function(){});
+  }
+  const states = new WeakMap();   // piece object -> {name, t0[, frameRef]}
+  const deaths = [];              // [{kind, r, c, key, t0}] painted by csFx
+  let currentKind = null;         // kind of the board csFx is painting
+  const KIND_K = { cc:0.95, gts:0.92, lps:0.86, qoc:0.92 };
+  const repObjs = new WeakMap();  // replay frame -> {pieceKey: stateObj}
+  const repDeathT = new WeakMap();// replay frame -> time its deaths first showed
+
+  function boardOf(kind){
+    try{
+      if(kind==='cc') return ccBoard;
+      if(kind==='gts') return gtsBoard;
+      if(kind==='qoc') return qocBoard;
+      if(kind==='lps') return lpsBoard;
+    }catch(e){}
+    return null;
+  }
+  // Which animation set this piece uses, mirroring the palette chosen by each board's draw.
+  // Any piece type, colour and skin works: the set must only exist in DEFS.
+  function pieceKey(kind, piece){
+    if(!piece) return null;
+    let skin = null, light = false, mine = false, type = null;
+    try{
+      if(kind==='cc'){
+        type = piece.t;
+        skin = pieceSkin(piece, piece.t);
+        light = piece.c === 'w';
+        mine = piece.c === classicPlayerColor;
+      } else if(kind==='gts'){
+        type = piece.t;
+        skin = pieceSkin(piece, piece.t);
+        light = piece.c === 'w';
+        mine = piece.c === window.gtsPlayerColor;
+      } else if(kind==='qoc'){
+        const sk = piece.t==='C' ? 'P' : 'Q';
+        type = sk;
+        skin = pieceSkin(piece, sk);
+        light = piece.c === 'w';
+        mine = piece.c === (window.qocPlayerColor || 'w');
+      } else if(kind==='lps'){
+        if(piece.player !== 0) return null;
+        type = piece.type || piece.t;
+        if(window._lpsSim){
+          skin = window._lpsSimSkin || 'classic';
+          light = window._lpsSimColor !== 'b';
+        } else {
+          skin = pieceSkin(piece, type);
+          light = !!piece.isLight;
+        }
+        mine = true;
+      }
+    }catch(e){ return null; }
+    if(!mine || !type || !skin) return null;
+    const key = keyOf(skin, type, light);
+    return DEFS[key] ? key : null;
+  }
+
+  // Choose the frame to draw. Without a piece (menus) it is plain idle.
+  function pick(key, info){
+    const d = DEFS[key]; if(!d) return null;
+    const now = NOW();
+    if(info && info.kind === 'rep'){
+      // Replay: every frame is a snapshot, so a piece starts fresh on each frame.
+      // The mover of the frame plays `move`; every other piece idles.
+      const p = info.piece;
+      let rs = states.get(p);
+      if(!rs || rs.frameRef !== info.frameRef){
+        rs = {name: info.mover ? 'move' : 'idle', t0:now, frameRef:info.frameRef};
+        states.set(p, rs);
+      }
+      if(rs.name !== 'idle' && now - rs.t0 >= (d[rs.name] || d.idle).frames / (d[rs.name] || d.idle).fps * 1000){
+        rs = {name:'idle', t0:now, frameRef:rs.frameRef};
+        states.set(p, rs);
+      }
+      if(!d[rs.name]){ rs = {name:'idle', t0:now, frameRef:rs.frameRef}; states.set(p, rs); }
+      const a = d[rs.name];
+      const fr = rs.name === 'idle'
+        ? Math.floor((now - rs.t0)/1000 * a.fps) % a.frames
+        : Math.min(a.frames-1, Math.floor((now - rs.t0)/1000 * a.fps));
+      return {name:rs.name, frame:fr, def:d};
+    }
+    if(!info || !info.piece){
+      return {name:'idle', frame: Math.floor(now/1000*d.idle.fps) % d.idle.frames, def:d};
+    }
+    const p = info.piece;
+    let s = states.get(p);
+    if(!s){ s = {name:'spawn', t0:now}; states.set(p, s); }
+    else if(s.name === 'death'){
+      // Back on the board (GTS 2v2 respawn): play spawn again.
+      s = {name:'spawn', t0:now}; states.set(p, s);
+    }
+    if(s.name !== 'idle'){
+      const a = d[s.name] || d.idle;
+      if(now - s.t0 >= a.frames / a.fps * 1000){ s = {name:'idle', t0:now}; states.set(p, s); }
+    }
+    if(!d[s.name]){ s = {name:'idle', t0:now}; states.set(p, s); }
+    const name = s.name, a = d[name];
+    if(!a) return null;
+    let frame;
+    if(name === 'idle') frame = Math.floor((now - s.t0)/1000 * a.fps) % a.frames;
+    else frame = Math.min(a.frames-1, Math.floor((now - s.t0)/1000 * a.fps));
+    return {name:name, frame:frame, def:d};
+  }
+  function drawFrame(ctx, key, res){
+    const img = sheets[key+'|'+res.name];
+    if(!img || !img.complete || !img.naturalWidth) return false;
+    const d = res.def, F = 384, S = d.box;
+    const dw = F * S, top = 8 - d.base * S;
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, res.frame * F, 0, F, F, -dw/2, top, dw, dw);
+    return true;
+  }
+  window.csAnim = {
+    draw: function(ctx, type, isLight, info, skin){
+      const key = keyOf(skin, type, isLight);
+      if(!DEFS[key]) return false;
+      const res = pick(key, info);
+      return res ? drawFrame(ctx, key, res) : false;
+    },
+    frame: function(type, isLight, info, skin){
+      const key = keyOf(skin, type, isLight);
+      return DEFS[key] ? pick(key, info) : null;
+    },
+    // Start a named animation on a piece-like object (used by the Training Table).
+    play: function(piece, name){
+      if(!piece) return;
+      states.set(piece, {name:name, t0:NOW()});
+    },
+    // True when this skin/piece type/colour has animation sheets.
+    has: function(type, isLight, skin){
+      return !!DEFS[keyOf(skin, type, isLight)];
+    },
+    // Animation key of a dead/live piece on a board, or null when it has no sheets.
+    keyFor: function(kind, piece){ return pieceKey(kind, piece); },
+    // Per-frame animation info for a replay piece (kind 'rep').
+    repInfo: function(frame, piece, mover){
+      let m = repObjs.get(frame);
+      if(!m){ m = Object.create(null); repObjs.set(frame, m); }
+      const k = (piece.pl !== undefined ? piece.pl : piece.c) + '|' + piece.c + '|' + piece.t + '|' + piece.r + ',' + piece.c2;
+      if(!m[k]) m[k] = {};
+      return {kind:'rep', piece:m[k], frameRef:frame, mover:!!mover};
+    }
+  };
+
+  // ── csFx hooks: move / death ─────────────────────────────────────
+  const fx = window.csFx;
+  if(fx && !fx.__csAnimWrapped){
+    fx.__csAnimWrapped = true;
+    const _noteMove = fx.noteMove, _noteDeath = fx.noteDeath, _paintLive = fx.paintLive;
+    fx.paintLive = function(ctx, kind, geom){
+      currentKind = kind;
+      try{ return _paintLive.apply(this, arguments); }
+      finally{ currentKind = null; }
+    };
+    fx.noteMove = function(kind, fr, fc, tr, tc, color){
+      const out = _noteMove.apply(this, arguments);
+      try{
+        const b = boardOf(kind), p = b && b[tr] && b[tr][tc];
+        if(p && pieceKey(kind, p)){
+          states.set(p, {name:'move', t0:NOW()});
+        }
+      }catch(e){}
+      return out;
+    };
+    fx.noteDeath = function(kind, r, c, piece, cause){
+      const out = _noteDeath.apply(this, arguments);
+      try{
+        const dkey = pieceKey(kind, piece);
+        if(dkey){
+          const now = NOW();
+          states.set(piece, {name:'death', t0:now});
+          deaths.push({kind:kind, r:r, c:c, key:dkey, t0:now});
+        }
+      }catch(e){}
+      return out;
+    };
+    function paintDeath(ctx, key, r, c, el, geom, k){
+      const def = DEFS[key]; if(!def || !def.death) return;
+      const a = def.death, total = a.frames / a.fps * 1000;
+      if(el > total) return;
+      const img = sheets[key+'|death'];
+      if(!img || !img.complete || !img.naturalWidth) return;
+      const f = Math.min(a.frames-1, Math.floor(el/1000 * a.fps));
+      const S = def.box * (geom.sq/44) * k;
+      const dw = 384 * S, top = 8 - def.base * S;
+      ctx.save();
+      ctx.translate(geom.ox + (c+0.5)*geom.sq, geom.oy + (r+0.5)*geom.sq + geom.sq*0.31);
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, f*384, 0, 384, 384, -dw/2, top, dw, dw);
+      ctx.restore();
+    }
+    fx.register({
+      live: function(ctx, s, geom){
+        const kind = currentKind; if(!kind) return;
+        const now = NOW(), k = KIND_K[kind] || 0.92;
+        for(let i=deaths.length-1;i>=0;i--){
+          const d = deaths[i]; if(d.kind !== kind) continue;
+          const def = DEFS[d.key], a = def.death;
+          const total = a.frames / a.fps * 1000, el = now - d.t0;
+          if(el > total + 400){ deaths.splice(i,1); continue; }
+          if(el > total) continue;
+          paintDeath(ctx, d.key, d.r, d.c, el, geom, k);
+        }
+      },
+      replay: function(ctx, frame, prev, t, geom, kind){
+        kind = kind || (frame && frame.event) || 'cc';
+        const list = frame && frame.deaths; if(!list || !list.length) return;
+        if(!repDeathT.has(frame)) repDeathT.set(frame, NOW());
+        const el = NOW() - repDeathT.get(frame), k = KIND_K[kind] || 0.92;
+        for(let i=0;i<list.length;i++){
+          const d = list[i]; if(!d || !d.key) continue;
+          paintDeath(ctx, d.key, d.r, d.c, el, geom, k);
+        }
+      }
+    });
+  }
 })();
 </script>
 
@@ -12544,12 +12846,12 @@ window.showComingSoon = function(feature) {
     x.fillStyle=g; x.fillRect(cx*cell,cy*cell,cell,cell);
   }
 
-  function drawPieceAt(x,type,fx,fy,pad,cell,pal,k){
+  function drawPieceAt(x,type,fx,fy,pad,cell,pal,k,info){
     const scale=(cell*(k||0.88))/PIECE_H;
     const X=pad+fx*cell+cell/2;
     const Y=pad+fy*cell+cell/2+PIECE_CY*scale;
     x.save(); x.translate(X,Y); x.scale(scale,scale);
-    drawPieceShape(x,type,pal,true);
+    drawPieceShape(x,type,pal,true,info);
     x.restore();
   }
 
@@ -12849,7 +13151,7 @@ window.showComingSoon = function(feature) {
     const dpr=Math.min(window.devicePixelRatio||1,2);
     train={
       piece:ctx.piece, skin:ctx.skin||'classic', color:(ctx.color==='b'?'b':'w'), N:TRAIN_N, cell:TRAIN_SIZE/TRAIN_N,
-      dpr, player:{x:3,y:6}, sel:null, valid:[], missed:0, spark:null, anim:null, statues:[]
+      dpr, player:{x:3,y:6}, sel:null, valid:[], missed:0, spark:null, anim:null, statues:[], actor:{}
     };
     STATUE_SQUARES.forEach(([x,y])=>train.statues.push({x,y,alive:true,pending:false}));
     const cv=document.getElementById('trainCanvas');
@@ -12858,7 +13160,10 @@ window.showComingSoon = function(feature) {
     x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
     refreshLabels();
     goTo('trainScreen');
+    // Wyrdwood animation: spawn on entry, then idle.
+    if(window.csAnim && window.csAnim.play) window.csAnim.play(train.actor,'spawn');
     trainDraw();
+    trainKick();
   }
 
   function trainTargets(){
@@ -12925,7 +13230,7 @@ window.showComingSoon = function(feature) {
       ppx=t.anim.fx+(t.anim.tx-t.anim.fx)*e;
       ppy=t.anim.fy+(t.anim.ty-t.anim.fy)*e;
     }
-    drawPieceAt(x,t.piece,ppx,ppy,0,cell,getPal(t.color!=='b',t.skin));
+    drawPieceAt(x,t.piece,ppx,ppy,0,cell,getPal(t.color!=='b',t.skin), undefined, {kind:'train', piece:t.actor});
     // name tag marks the controlled piece (statues stay unlabelled)
     const pname=(typeof profile!=='undefined'&&profile&&profile.name)?profile.name:'Player';
     const short=pname.substring(0,10);
@@ -12949,14 +13254,16 @@ window.showComingSoon = function(feature) {
         t.spark=null;
       }
     }
+    // Shared capture burst over the captured statue (no skin death sheet: statues are Main).
+    if(window.csFx && window.csFx.paintLive) window.csFx.paintLive(x, 'train', {sq:cell, ox:0, oy:0});
   }
 
   function trainLoop(){
     if(!train){ trainRaf=0; return; }
     if(train.anim && performance.now()-train.anim.t0 >= train.anim.dur) train.anim=null;
     trainDraw();
-    if(train.spark || train.anim) trainRaf=requestAnimationFrame(trainLoop);
-    else trainRaf=0;
+    // Keep redrawing so looping idle frames (and the frame swaps) stay alive.
+    trainRaf=requestAnimationFrame(trainLoop);
   }
   function trainKick(){ if(!trainRaf) trainRaf=requestAnimationFrame(trainLoop); }
 
@@ -12986,7 +13293,12 @@ window.showComingSoon = function(feature) {
     t.player.x=x; t.player.y=y;
     if(cap){
       const s=t.statues.find(o=>o.alive&&o.x===x&&o.y===y);
-      if(s){ s.alive=false; s.pending=false; }
+      if(s){
+        s.alive=false; s.pending=false;
+        // Capture burst (shared FX) only: statues are always Main and never use
+        // the tried skin's death sheet.
+        if(window.csFx && window.csFx.noteDeath) window.csFx.noteDeath('train', y, x, {isLight:false}, 'capture');
+      }
       t.missed=0;
       t.spark={x,y,t0:performance.now()};
       trainKick();
@@ -12996,6 +13308,8 @@ window.showComingSoon = function(feature) {
     if(t.missed>=RESPAWN_AFTER){ t.missed=0; respawnStatues(); }
     revivePending();
     t.sel=null; t.valid=[];
+    // Wyrdwood animation: move after every move or capture.
+    if(window.csAnim && window.csAnim.play) window.csAnim.play(t.actor, 'move');
     trainKick();
   }
 
