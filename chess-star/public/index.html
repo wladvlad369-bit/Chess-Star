@@ -474,7 +474,7 @@ body.lightTheme .msClaimBtn.done{border-color:#a8a8a8;background:#e0e0e0;color:#
 .boxRwSingleName{font-size:20px;font-weight:bold;color:#ffe27a;letter-spacing:2px;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.8);}
 .boxRwSingleQty{font-size:28px;font-weight:bold;color:#f1c40f;letter-spacing:2px;text-shadow:0 1px 3px rgba(0,0,0,.8);}
 @keyframes boxItemPop{0%{opacity:0;transform:scale(.5);}100%{opacity:1;transform:scale(1);}}
-.boxRwSummary{flex:1;min-height:0;overflow-y:auto;display:none;flex-direction:column;justify-content:center;gap:8px;padding:4px 2px 80px;}
+.boxRwSummary{flex:1;min-height:0;overflow-y:auto;display:none;flex-direction:column;justify-content:flex-start;gap:8px;padding:12px 2px 80px;}
 .boxRwSummary.show{display:flex;}
 .boxRwBreak{font-size:11px;color:#c9a070;margin-left:6px;letter-spacing:1px;}
 .boxRwRow{display:flex;align-items:center;gap:10px;border:2px solid #5d4037;border-radius:10px;background:#160b03;padding:8px 12px;opacity:0;transform:translateY(10px) scale(.94);transition:opacity .22s ease,transform .22s cubic-bezier(.2,1.3,.4,1);flex-shrink:0;}
@@ -14222,19 +14222,21 @@ window.showComingSoon = function(feature) {
   }
   function buildSummary(){
     const sum=$('boxRwSummary'); sum.innerHTML=''; S.sumRows=[];
+    const dropKey=d=>(d.rewardType==='pfp'||d.rewardType==='sticker'||d.rewardType==='ornament')?(d.rewardType+':'+d.rewardId):d.id;
     const map=new Map();
-    S.drops.forEach(d=>{ if(!map.has(d.id)) map.set(d.id,[]); map.get(d.id).push(d.qty); });
-    map.forEach((qtys,id)=>{
+    S.drops.forEach(d=>{ const k=dropKey(d); if(!map.has(k)) map.set(k,[]); map.get(k).push(d.qty); });
+    map.forEach((qtys,key)=>{
       const total=qtys.reduce((a,b)=>a+b,0);
       const row=document.createElement('div'); row.className='boxRwRow';
-      const sample = S.drops.find(d=>d.id===id);
+      const sample = S.drops.find(d=>dropKey(d)===key);
+      const id = sample ? sample.id : key;
       const img=document.createElement('img'); img.alt=''; img.draggable=false;
       if(sample && sample.rewardType==='pfp'){ img.src='/icons/pfp/'+sample.rewardId+'.webp'; }
       else if(sample && sample.rewardType==='sticker'){ img.src='/icons/items/sticker.webp'; }
       else if(sample && sample.rewardType==='ornament'){ const od=(window.csOrnamentDefs||[]).find(o=>o.id===sample.rewardId); img.src=(od&&od.icon)?od.icon:'/icons/items/'+id+'.webp'; }
       else { img.src='/icons/items/'+id+'.webp'; }
       const nm=document.createElement('div'); nm.className='boxRwName';
-      if(sample && sample.rewardType==='pfp'){ nm.textContent = (window.csPfpName?window.csPfpName(sample.rewardId):sample.rewardId); }
+      if(sample && sample.rewardType==='pfp'){ nm.textContent = 'pfp - ' + (window.csPfpName?window.csPfpName(sample.rewardId):sample.rewardId); }
       else if(sample && sample.rewardType==='sticker'){ nm.textContent = (sample.rewardId); }
       else if(sample && sample.rewardType==='ornament'){ nm.textContent = (sample.rewardId); }
       else { nm.textContent=(ITEM_NAMES[id]||id); }
@@ -14255,7 +14257,7 @@ window.showComingSoon = function(feature) {
     else if(d.rewardType==='ornament'){ const od=(window.csOrnamentDefs||[]).find(o=>o.id===d.rewardId); imgEl.src=(od&&od.icon)?od.icon:'/icons/items/'+d.id+'.webp'; }
     else { imgEl.src='/icons/items/'+d.id+'.webp'; }
     let nm;
-    if(d.rewardType==='pfp'){ nm=(window.csPfpName?window.csPfpName(d.rewardId):d.rewardId); }
+    if(d.rewardType==='pfp'){ nm='pfp - '+(window.csPfpName?window.csPfpName(d.rewardId):d.rewardId); }
     else if(d.rewardType==='sticker' || d.rewardType==='ornament'){ nm=d.rewardId; }
     else { nm=(ITEM_NAMES[d.id]||d.id); }
     $('boxRwSingleName').textContent=nm;
@@ -14278,6 +14280,7 @@ window.showComingSoon = function(feature) {
     if(!S) return;
     S.phase='rewards'; S.ui='single'; S.index=-1;
     $('boxTitle').style.visibility='hidden';   // never mix the box name with the rewards heading
+    $('boxTitle').style.display='none';
     $('boxStage').style.display='none';
     $('boxGlow').className='boxGlow';
     $('boxRewards').classList.add('show');
@@ -14324,6 +14327,7 @@ window.showComingSoon = function(feature) {
     $('boxStage').style.display='';
     $('boxRewards').classList.remove('show');
     $('boxTitle').style.visibility='';
+    $('boxTitle').style.display='';
     $('boxRwSingle').classList.remove('show');
     $('boxRwSummary').classList.remove('show');
     S=null;
@@ -14372,6 +14376,7 @@ window.showComingSoon = function(feature) {
     ov.setAttribute('data-box', window.CS_BOXES[boxId] ? boxId : 'box');
     $('boxHint').style.visibility='';
     $('boxTitle').style.visibility='';
+    $('boxTitle').style.display='';
     // Hide the picture until the new box's first frame is ready, so a badge from the
     // previous box (Big Box / Giant Box) never flashes on another box for a frame or two.
     const bImg=$('boxImg');
