@@ -14227,8 +14227,17 @@ window.showComingSoon = function(feature) {
     map.forEach((qtys,id)=>{
       const total=qtys.reduce((a,b)=>a+b,0);
       const row=document.createElement('div'); row.className='boxRwRow';
-      const img=document.createElement('img'); img.src='/icons/items/'+id+'.webp'; img.alt=''; img.draggable=false;
-      const nm=document.createElement('div'); nm.className='boxRwName'; nm.textContent=(ITEM_NAMES[id]||id);
+      const sample = S.drops.find(d=>d.id===id);
+      const img=document.createElement('img'); img.alt=''; img.draggable=false;
+      if(sample && sample.rewardType==='pfp'){ img.src='/icons/pfp/'+sample.rewardId+'.webp'; }
+      else if(sample && sample.rewardType==='sticker'){ img.src='/icons/items/sticker.webp'; }
+      else if(sample && sample.rewardType==='ornament'){ const od=(window.csOrnamentDefs||[]).find(o=>o.id===sample.rewardId); img.src=(od&&od.icon)?od.icon:'/icons/items/'+id+'.webp'; }
+      else { img.src='/icons/items/'+id+'.webp'; }
+      const nm=document.createElement('div'); nm.className='boxRwName';
+      if(sample && sample.rewardType==='pfp'){ nm.textContent = (window.csPfpName?window.csPfpName(sample.rewardId):sample.rewardId); }
+      else if(sample && sample.rewardType==='sticker'){ nm.textContent = (sample.rewardId); }
+      else if(sample && sample.rewardType==='ornament'){ nm.textContent = (sample.rewardId); }
+      else { nm.textContent=(ITEM_NAMES[id]||id); }
       if(qtys.length>1){ const br=document.createElement('span'); br.className='boxRwBreak'; br.textContent='('+qtys.join('+')+')'; nm.appendChild(br); }
       const qt=document.createElement('div'); qt.className='boxRwQty'; qt.textContent='× '+total;
       row.appendChild(img); row.appendChild(nm); row.appendChild(qt); sum.appendChild(row); S.sumRows.push(row);
@@ -14240,8 +14249,16 @@ window.showComingSoon = function(feature) {
     const d=S.drops[i];
     const box=$('boxRwSingle');
     box.classList.remove('show');
-    $('boxRwSingleImg').src='/icons/items/'+d.id+'.webp';
-    $('boxRwSingleName').textContent=(ITEM_NAMES[d.id]||d.id);
+    const imgEl=$('boxRwSingleImg');
+    if(d.rewardType==='pfp'){ imgEl.src='/icons/pfp/'+d.rewardId+'.webp'; }
+    else if(d.rewardType==='sticker'){ imgEl.src='/icons/items/sticker.webp'; }
+    else if(d.rewardType==='ornament'){ const od=(window.csOrnamentDefs||[]).find(o=>o.id===d.rewardId); imgEl.src=(od&&od.icon)?od.icon:'/icons/items/'+d.id+'.webp'; }
+    else { imgEl.src='/icons/items/'+d.id+'.webp'; }
+    let nm;
+    if(d.rewardType==='pfp'){ nm=(window.csPfpName?window.csPfpName(d.rewardId):d.rewardId); }
+    else if(d.rewardType==='sticker' || d.rewardType==='ornament'){ nm=d.rewardId; }
+    else { nm=(ITEM_NAMES[d.id]||d.id); }
+    $('boxRwSingleName').textContent=nm;
     $('boxRwSingleQty').textContent='× '+d.qty;
     void box.offsetWidth;
     box.classList.add('show');
@@ -14321,7 +14338,26 @@ window.showComingSoon = function(feature) {
     const ov=$('boxOverlay'); if(!ov) return;
     preloadBox(b);
     const drops = rollBox(boxId);
-    drops.forEach(d=>{ if(window.csAddItem) window.csAddItem(d.id, d.qty); });
+    // Resolve cosmetic drops (pfp/sticker/ornament) into real items and unlock them.
+    drops.forEach(d=>{
+      if(d.id==='pfp'){
+        const pool=(window.csPfpList||[]).filter(p=>!p.piece);
+        const locked=pool.filter(p=>!(window.csPfpUnlocked && window.csPfpUnlocked(p)));
+        const cand=locked.length?locked:pool;
+        if(cand.length){ const pick=cand[Math.floor(Math.random()*cand.length)]; d.rewardType='pfp'; d.rewardId=pick.id; if(window.csUnlockPfp) window.csUnlockPfp(pick.id); }
+      } else if(d.id==='sticker'){
+        const pool=(window.csStickerDefs||[]);
+        const locked=pool.filter(s=>!(s.unlocked));
+        const cand=locked.length?locked:pool;
+        if(cand.length){ const pick=cand[Math.floor(Math.random()*cand.length)]; d.rewardType='sticker'; d.rewardId=pick.id; if(window.csUnlockSticker) window.csUnlockSticker(pick.id); }
+      } else if(d.id==='ornament'){
+        const pool=(window.csOrnamentDefs||[]);
+        const locked=pool.filter(o=>!(window.csIsOrnamentUnlocked && window.csIsOrnamentUnlocked(o.id)));
+        const cand=locked.length?locked:pool;
+        if(cand.length){ const pick=cand[Math.floor(Math.random()*cand.length)]; d.rewardType='ornament'; d.rewardId=pick.id; if(window.csUnlockOrnament) window.csUnlockOrnament(pick.id); }
+      }
+      if(window.csAddItem) window.csAddItem(d.id, d.qty);
+    });
     if(S) stopAll();
     const lang = window.currentLang || 'en';
     const t = TXT[lang] || TXT.en;
@@ -15290,6 +15326,10 @@ window.showComingSoon = function(feature) {
   window.csIsOrnamentUnlocked = function(id){ const d=ORNAMENT_DEFS.find(o=>o.id===id); return !!(d && (d.unlocked || (window.csUnlockedOrnaments && window.csUnlockedOrnaments.has(id)))); };
   window.csUnlockOrnament = function(id){ if(!id) return; if(!window.csUnlockedOrnaments) window.csUnlockedOrnaments=new Set(); window.csUnlockedOrnaments.add(id); try{ localStorage.setItem('chessstar_unlocked_ornaments', JSON.stringify([...window.csUnlockedOrnaments])); }catch(e){} if(window.renderCatalog) window.renderCatalog(); };
   window.csStickerDefs=STICKER_DEFS;
+  try { window.csUnlockedStickers = new Set(JSON.parse(localStorage.getItem('chessstar_unlocked_stickers')||'[]')); }
+  catch(e){ window.csUnlockedStickers = new Set(); }
+  window.csUnlockSticker = function(id){ if(!id) return; if(!window.csUnlockedStickers) window.csUnlockedStickers=new Set(); window.csUnlockedStickers.add(id); try{ localStorage.setItem('chessstar_unlocked_stickers', JSON.stringify([...window.csUnlockedStickers])); }catch(e){} if(window.renderCatalog) window.renderCatalog(); };
+  window.csIsStickerUnlocked = function(id){ const d=STICKER_DEFS.find(s=>s.id===id); return !!(d && (d.unlocked || (window.csUnlockedStickers && window.csUnlockedStickers.has(id)))); };
   const IMG={};
   ORNAMENT_DEFS.forEach(o=>{ if(o.icon){ const im=new Image(); im.src=o.icon; IMG[o.id]=im; } });
 
@@ -15567,15 +15607,22 @@ window.showComingSoon = function(feature) {
     if(onClick){ c.style.cursor='pointer'; c.onclick=onClick; }
     return c;
   }
+  function catSecIcon(key){
+    if(key==='skins') return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px;"><path d="M3 8 Q12 2 21 8"/><line x1="12" y1="8" x2="12" y2="10"/><path d="M5 10 L19 10"/><path d="M6 10 L4 18 L20 18 L18 10"/></svg>';
+    if(key==='ornaments') return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" style="vertical-align:-3px;margin-right:6px;"><circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="4"/><path d="M9 6 L12 3 L15 6"/></svg>';
+    if(key==='pfp') return '<img src="/icons/items/pfp.webp" alt="" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;object-fit:contain;">';
+    if(key==='stickers') return '<img src="/icons/items/sticker.webp" alt="" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;object-fit:contain;">';
+    return '';
+  }
   function catSection(key, titleKey, buildBody){
     const sec=document.createElement('div'); sec.className='catSection'+(catCollapsed[key]?' collapsed':'');
     const head=document.createElement('div'); head.className='catSecHead';
-    head.innerHTML='<span>'+esc(tr(titleKey,titleKey))+'</span><span class="catArrow">⌄</span>';
+    head.innerHTML='<span class="catSecIcon">'+catSecIcon(key)+'</span><span>'+esc(tr(titleKey,titleKey))+'</span><span class="catArrow">⌄</span>';
     const body=document.createElement('div'); body.className='catSecBody';
     buildBody(body);
     // count items in the header
     const cnt=document.createElement('span'); cnt.className='catCount'; cnt.textContent='('+body.querySelectorAll('.catItem').length+')';
-    head.firstChild.appendChild(cnt);
+    head.children[1].appendChild(cnt);
     head.onclick=()=>{ catCollapsed[key]=!catCollapsed[key]; sec.classList.toggle('collapsed', catCollapsed[key]); };
     sec.appendChild(head); sec.appendChild(body);
     return sec;
