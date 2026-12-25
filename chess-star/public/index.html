@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Chess Star v0.11</title>
+<title>Chess Star v0.13</title>
 <script src="/api/socket/socket.io.js" defer></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -1376,6 +1376,36 @@ body.lightTheme .msReward{color:#a08060;}
 /* ── v0.08 notification badge ── */
 .v08Badge{position:absolute;top:4px;left:4px;background:#e74c3c;color:#fff;border:1px solid #000;border-radius:50%;min-width:14px;height:14px;font-size:8px;font-weight:bold;display:none;align-items:center;justify-content:center;padding:0 2px;pointer-events:none;}
 .v08Badge.show{display:flex;}
+
+/* catalog preview */
+#catPreview{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:18px;box-sizing:border-box;}
+#catPreview.show{display:flex;}
+#catPrevBox{width:min(360px,94vw);max-height:92vh;overflow-y:auto;background:#1a0a03;border:2px solid #5d4037;border-radius:14px;padding:14px 14px 16px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;}
+body.lightTheme #catPrevBox{background:#fff8e8;border-color:#c0a070;}
+#catPrevClose{position:absolute;top:8px;right:10px;background:none;border:none;color:#f1c40f;font-size:22px;cursor:pointer;line-height:1;padding:4px;}
+body.lightTheme #catPrevClose{color:#7a4e20;}
+#catPrevTitle{font-size:13px;font-weight:bold;letter-spacing:2px;color:#f1c40f;text-align:center;margin-top:4px;padding:0 24px;}
+body.lightTheme #catPrevTitle{color:#7a4e20;}
+#catPrevCanvas{width:220px;height:220px;display:block;}
+#catPrevImg{width:min(260px,70vw);height:min(260px,70vw);object-fit:contain;border-radius:14px;display:block;background:#120700;border:2px solid #3e1a00;}
+body.lightTheme #catPrevImg{background:#f0e0c0;border-color:#c0a070;}
+#catPrevSticker{width:min(220px,60vw);height:min(220px,60vw);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;color:#f1c40f;border:2px dashed #5d4037;border-radius:14px;background:#120700;text-align:center;padding:10px;box-sizing:border-box;}
+body.lightTheme #catPrevSticker{color:#7a4e20;background:#f0e0c0;border-color:#c0a070;}
+#catPrevRow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;width:100%;}
+#catPrevPieceWrap{display:flex;flex-direction:column;align-items:center;gap:4px;}
+#catPrevPieceLab{font-size:8px;letter-spacing:1px;color:#a08060;font-weight:bold;}
+#catPrevPiece{background:#26140d;border:2px solid #5d4037;color:#f1c40f;font-size:11px;font-weight:bold;padding:8px 10px;border-radius:8px;letter-spacing:1px;cursor:pointer;}
+body.lightTheme #catPrevPiece{background:#fff;border-color:#c0a070;color:#7a4e20;}
+#catPrevColors{display:flex;gap:8px;}
+.catPCol{display:flex;align-items:center;gap:5px;padding:8px 12px;border-radius:8px;background:#26140d;border:2px solid #5d4037;color:#c8a060;font-size:10px;font-weight:900;letter-spacing:1px;cursor:pointer;}
+.catPCol.on{border-color:#f1c40f;color:#f1c40f;box-shadow:0 0 8px rgba(241,196,15,.35);}
+.catPCol .sw{width:12px;height:12px;border-radius:50%;border:1px solid #000;display:inline-block;}
+.catPCol[data-c="w"] .sw{background:#f4f1e8;}
+.catPCol[data-c="b"] .sw{background:#1a1a1a;}
+body.lightTheme .catPCol{background:#fff8e8;border-color:#a08060;color:#7a4e20;}
+body.lightTheme .catPCol.on{border-color:#f1c40f;color:#c8960a;}
+.catItem{cursor:pointer;}
+
 </style>
 <style id="csInboxCosCss">
 /* INBOX */
@@ -1521,7 +1551,7 @@ body.lightTheme .catItemName{color:#5a3a10;}
 <div id="menuScreen" class="screen active">
   <canvas id="menuBg" width="360" height="640"></canvas>
   <canvas id="menuFx" width="360" height="640"></canvas>
-  <div id="titleBlock"><h1>CHESS STAR</h1><p>v0.11</p></div>
+  <div id="titleBlock"><h1>CHESS STAR</h1><p>v0.13</p></div>
 
   <!-- TOP ROW: Profile | Wins+Trophies bars | Settings -->
   <div id="milestoneRow">
@@ -1920,6 +1950,27 @@ body.lightTheme .catItemName{color:#5a3a10;}
   <div id="catSections"></div>
 </div>
 
+
+<!-- CATALOG PREVIEW -->
+<div id="catPreview" onclick="if(event.target===this)closeCatPreview()">
+  <div id="catPrevBox">
+    <button id="catPrevClose" type="button" onclick="closeCatPreview()">✕</button>
+    <div id="catPrevTitle"></div>
+    <canvas id="catPrevCanvas" width="300" height="300" style="display:none;"></canvas>
+    <img id="catPrevImg" alt="" style="display:none;">
+    <div id="catPrevSticker" style="display:none;"></div>
+    <div id="catPrevRow" style="display:none;">
+      <div id="catPrevPieceWrap">
+        <div id="catPrevPieceLab" data-i18n="cat.prevPiece">SELECT PIECE TO PREVIEW</div>
+        <select id="catPrevPiece" onchange="catPrevRender()"></select>
+      </div>
+      <div id="catPrevColors">
+        <button class="catPCol on" data-c="w" onclick="setCatPrevColor('w')"><span class="sw"></span>WHITE</button>
+        <button class="catPCol" data-c="b" onclick="setCatPrevColor('b')"><span class="sw"></span>BLACK</button>
+      </div>
+    </div>
+  </div>
+</div>
 <!-- SKIN DETAIL (opened when a skin card is tapped in Piece's Skins or Catalog) -->
 <div id="skinDetailScreen" class="screen">
   <canvas id="sdFx"></canvas>
@@ -2200,7 +2251,7 @@ body.lightTheme .catItemName{color:#5a3a10;}
         <h3>GAME DETAILS</h3>
         <div id="versionRow">
           <div class="setRow"><span>Name</span><span style="color:#f1c40f;font-weight:bold;letter-spacing:2px;">CHESS STAR</span></div>
-          <div class="setRow"><span>Version</span><span id="versionLabel" style="color:#4caf50;font-weight:bold;letter-spacing:2px;">v0.11</span></div>
+          <div class="setRow"><span>Version</span><span id="versionLabel" style="color:#4caf50;font-weight:bold;letter-spacing:2px;">v0.13</span></div>
           <div class="setRow"><span>Server</span><span style="color:#42a5f5;letter-spacing:1px;">Socket.io</span></div>
         </div>
       </div>
@@ -2269,7 +2320,7 @@ body.lightTheme .catItemName{color:#5a3a10;}
 <div id="acctModal">
   <div id="acctModalInner">
     <div id="acctTitle">CHESS STAR</div>
-    <div id="acctSub">v0.11 — Sign in or create your account</div>
+    <div id="acctSub">v0.13 — Sign in or create your account</div>
     <div class="acctTabRow">
       <div class="acctTab on" data-acct="create" onclick="acctSwitch('create')">CREATE</div>
       <div class="acctTab" data-acct="login" onclick="acctSwitch('login')">LOGIN</div>
@@ -2371,8 +2422,8 @@ body.lightTheme .catItemName{color:#5a3a10;}
     <h2 data-i18n="version.title">UPDATE REQUIRED</h2>
     <p data-i18n="version.body">A newer version of Chess Star is available. Please refresh the page to continue playing.</p>
     <div id="vgVersions">
-      <div><span data-i18n="version.you">You have</span>: <b id="vgYourVer">v0.04</b></div>
-      <div><span data-i18n="version.latest">Latest</span>: <b id="vgLatestVer" style="color:#4caf50;">v0.09</b></div>
+      <div><span data-i18n="version.you">You have</span>: <b id="vgYourVer">v0.13</b></div>
+      <div><span data-i18n="version.latest">Latest</span>: <b id="vgLatestVer" style="color:#4caf50;">v0.13</b></div>
     </div>
     <button id="vgRefresh" onclick="(function(){var lv=document.getElementById('vgLatestVer');if(lv)localStorage.setItem('chessstar_vg_ack',lv.textContent);location.replace(location.pathname+'?_u='+Date.now());})()">↻ <span data-i18n="version.refresh">REFRESH NOW</span></button>
   </div>
@@ -3630,34 +3681,7 @@ function setCatFilter(cat){
   renderCatalog();
 }
 
-function renderCatalog(){
-  const grid = document.getElementById('catGrid');
-  grid.innerHTML = '';
-  const pieces = ['P','R','N','B','Q','K'];
-  // Order: by piece, then category (Classic first, then Enchanted Wood)
-  const skinsOrder = SKIN_DEFS.filter(s => catFilterMode==='all' || s.cat===catFilterMode);
-  pieces.forEach(pt=>{
-    skinsOrder.forEach(sk=>{
-      const unlocked = isSkinUnlocked(sk);
-      const card = document.createElement('div');
-      card.className = 'catCard' + (unlocked ? '' : ' lockedSkin');
-      const c = document.createElement('canvas');
-      c.className = 'catCardCanvas';
-      c.width = 54; c.height = 54;
-      const nm = document.createElement('div');
-      nm.className = 'catCardName';
-      nm.textContent = sk.name + ' ' + PIECE_NAMES[pt];
-      card.appendChild(c); card.appendChild(nm);
-      card.onclick = ()=>openSkinDetail(pt, sk.id, 'catalogScreen');
-      grid.appendChild(card);
-      const x = c.getContext('2d');
-      x.save(); x.translate(27, 44);
-      const pal = getPal(true, sk.id, true);
-      drawPieceShape(x, pt, pal, false);
-      x.restore();
-    });
-  });
-}
+function renderCatalog(){ if(window.renderCatalog && window.renderCatalog!==renderCatalog) return window.renderCatalog(); }
 
 // ═══════════════════════════════════════════
 // SKIN DETAIL TAB (opened from Piece's Skins or Catalog)
@@ -8983,7 +9007,7 @@ function qocApplyPerk(perk){
   //  - Version-required gate
   //  - Profile stats refresh on Profile screen open
   // ════════════════════════════════════════════════════════════════
-  const APP_VERSION = 'v0.12';
+  const APP_VERSION = "v0.13";
   // Single source of truth: every visible version label follows APP_VERSION, so a
   // release only needs this constant (and the one in server.js) bumped.
   (function syncVersionLabels(){
@@ -8997,7 +9021,7 @@ function qocApplyPerk(perk){
   // ── i18n ──
   const I18N = {
     en: {
-      'menu.subtitle':'v0.12 — ONLINE — SELECT AN EVENT',
+      'menu.subtitle':'v0.13 — ONLINE — SELECT AN EVENT',
       'profile.title':'PROFILE','profile.wins':'WINS','profile.trophies':'TROPHIES','profile.pieces':'PIECES',
       'profile.name':'PLAYER NAME (MAX 10 CHARS)','profile.color':'NAME COLOR','profile.icon':'PROFILE ICON','profile.save':'SAVE',
       'settings.theme':'THEME','settings.dark':'DARK','settings.light':'LIGHT','settings.language':'LANGUAGE',
@@ -9025,7 +9049,7 @@ function qocApplyPerk(perk){
       'exit.walkWait':'Teammate piece is waiting to respawn.','exit.walkSuggested':'Move suggested to teammate!','exit.walkAccepted':'🤝 Teammate accepted the suggested move!','exit.walkDeclined':'✕ Teammate declined the suggested move'
     },
     ro: {
-      'menu.subtitle':'v0.12 — ONLINE — ALEGE UN EVENIMENT',
+      'menu.subtitle':'v0.13 — ONLINE — ALEGE UN EVENIMENT',
       'profile.title':'PROFIL','profile.wins':'VICTORII','profile.trophies':'TROFEE','profile.pieces':'PIESE',
       'profile.name':'NUMELE JUCĂTORULUI (MAX 10)','profile.color':'CULOARE NUME','profile.icon':'PICTOGRAMĂ PROFIL','profile.save':'SALVEAZĂ',
       'settings.theme':'TEMĂ','settings.dark':'ÎNTUNECAT','settings.light':'LUMINOS','settings.language':'LIMBĂ',
@@ -9053,7 +9077,7 @@ function qocApplyPerk(perk){
       'exit.walkWait':'Piesa coechipierului așteaptă re-spawn.','exit.walkSuggested':'Mutare sugerată coechipierului!','exit.walkAccepted':'🤝 Coechipierul a acceptat mutarea sugerată!','exit.walkDeclined':'✕ Coechipierul a refuzat mutarea sugerată'
     },
     ru: {
-      'menu.subtitle':'v0.12 — ОНЛАЙН — ВЫБЕРИ СОБЫТИЕ',
+      'menu.subtitle':'v0.13 — ОНЛАЙН — ВЫБЕРИ СОБЫТИЕ',
       'profile.title':'ПРОФИЛЬ','profile.wins':'ПОБЕДЫ','profile.trophies':'ТРОФЕИ','profile.pieces':'ФИГУРЫ',
       'profile.name':'ИМЯ ИГРОКА (МАКС 10)','profile.color':'ЦВЕТ ИМЕНИ','profile.icon':'ИКОНКА ПРОФИЛЯ','profile.save':'СОХРАНИТЬ',
       'settings.theme':'ТЕМА','settings.dark':'ТЁМНАЯ','settings.light':'СВЕТЛАЯ','settings.language':'ЯЗЫК',
@@ -9094,6 +9118,7 @@ function qocApplyPerk(perk){
     'cos.equipped':'Equipped','cos.inUse':'In use on','cos.locked':'Locked',
     'cos.notForSale':'Not for sale','cos.equippedOn':'On {piece}',
     'cos.pickSkin':'CHOOSE SKIN','cos.pickOrnament':'CHOOSE ORNAMENT','cos.pickSticker':'CHOOSE STICKER',
+    'cat.prevPiece':'SELECT PIECE TO PREVIEW',
     'orn.santa-hat':'Santa Hat','orn.golden-aura':'Golden Aura','orn.angel-wings':'Angel Wings',
     'pfp.xmas-tree':'Christmas Tree','pfp.snowman':'Snowman','pfp.cookie':'Cookie Man',
     'pfp.archer':'Archer','pfp.trophy':'Trophy','pfp.swords':'Swords','pfp.beach':'Beach','pfp.moon':'Moon','pfp.book':'Book',
@@ -9113,6 +9138,7 @@ function qocApplyPerk(perk){
     'cos.equipped':'Echipat','cos.inUse':'Folosit pe','cos.locked':'Blocat',
     'cos.notForSale':'Nu e de vânzare','cos.equippedOn':'Pe {piece}',
     'cos.pickSkin':'ALEGE SKIN-UL','cos.pickOrnament':'ALEGE ORNAMENTUL','cos.pickSticker':'ALEGE STICKERUL',
+    'cat.prevPiece':'ALEGE PIESA PENTRU PREVIZUALIZARE',
     'orn.santa-hat':'Căciulă de Moș Crăciun','orn.golden-aura':'Aură Aurie','orn.angel-wings':'Aripi de Înger',
     'pfp.xmas-tree':'Brad de Crăciun','pfp.snowman':'Om de zăpadă','pfp.cookie':'Omuleț de turtă dulce',
     'pfp.archer':'Arcaș','pfp.trophy':'Trofeu','pfp.swords':'Săbii','pfp.beach':'Plajă','pfp.moon':'Lună','pfp.book':'Carte',
@@ -9132,6 +9158,7 @@ function qocApplyPerk(perk){
     'cos.equipped':'Надето','cos.inUse':'Используется на','cos.locked':'Заблокировано',
     'cos.notForSale':'Не продаётся','cos.equippedOn':'На {piece}',
     'cos.pickSkin':'ВЫБЕРИ СКИН','cos.pickOrnament':'ВЫБЕРИ ОРНАМЕНТ','cos.pickSticker':'ВЫБЕРИ СТИКЕР',
+    'cat.prevPiece':'ВЫБЕРИ ФИГУРУ ДЛЯ ПРОСМОТРА',
     'orn.santa-hat':'Шапка Санты','orn.golden-aura':'Золотая аура','orn.angel-wings':'Крылья ангела',
     'pfp.xmas-tree':'Новогодняя ёлка','pfp.snowman':'Снеговик','pfp.cookie':'Пряничный человечек',
     'pfp.archer':'Лучник','pfp.trophy':'Кубок','pfp.swords':'Мечи','pfp.beach':'Пляж','pfp.moon':'Луна','pfp.book':'Книга',
@@ -15502,7 +15529,7 @@ window.showComingSoon = function(feature) {
   // All catalog sections start collapsed; a click on a header opens or closes it.
   const catCollapsed={skins:true, ornaments:true, pfp:true, stickers:true};
   window.csResetCatCollapse=function(){ Object.keys(catCollapsed).forEach(k=>{ catCollapsed[k]=true; }); };
-  function catCard(picEl, name, stateText, stateCls, price){
+  function catCard(picEl, name, stateText, stateCls, price, onClick){
     const c=document.createElement('div'); c.className='catItem'+(stateCls==='locked'?' locked':'');
     const pic=document.createElement('div'); pic.className='catItemPic'; pic.appendChild(picEl);
     const nm=document.createElement('div'); nm.className='catItemName'; nm.textContent=name;
@@ -15514,6 +15541,7 @@ window.showComingSoon = function(feature) {
     if(price!=null && price!=='') priceTxt = String(price);
     else if(!owned) priceTxt = tr('cos.notForSale','Not for sale');
     if(priceTxt){ const pr=document.createElement('div'); pr.className='catItemPrice'; pr.textContent=priceTxt; c.appendChild(pr); }
+    if(onClick){ c.style.cursor='pointer'; c.onclick=onClick; }
     return c;
   }
   function catSection(key, titleKey, buildBody){
@@ -15543,7 +15571,7 @@ window.showComingSoon = function(feature) {
             drawPreview(cv, pt, sk.id, undefined, 56);
             const on=pieceSkinOf(pt)===sk.id;
             const state= want ? (on?tr('cos.equipped','Equipped'):'') : tr('cos.locked','Locked');
-            body.appendChild(catCard(cv, sk.name+' '+PIECE_NAMES[pt], state, want?'owned':'locked'));
+            body.appendChild(catCard(cv, sk.name+' '+PIECE_NAMES[pt], state, want?'owned':'locked', null, ()=>{ if(window.openSkinDetail) window.openSkinDetail(pt, sk.id, 'catalogScreen'); }));
           });
         });
       });
@@ -15556,7 +15584,7 @@ window.showComingSoon = function(feature) {
         drawPreview(cv, 'P', pieceSkinOf('P'), o.id, 56);
         const usedOn=window.csOrnamentUsedOn(o.id, null);
         const state= !o.unlocked ? tr('cos.locked','Locked') : usedOn ? tr('cos.equippedOn','On {piece}').replace('{piece}', PIECE_NAMES[usedOn]) : '';
-        body.appendChild(catCard(cv, tr('orn.'+o.id,o.id), state, o.unlocked?'owned':'locked'));
+        body.appendChild(catCard(cv, tr('orn.'+o.id,o.id), state, o.unlocked?'owned':'locked', null, ()=>openOrnPreview(o.id)));
       });
     }));
     // PFP — unlocked first, oldest added first
@@ -15568,7 +15596,7 @@ window.showComingSoon = function(feature) {
           if(unlocked!==want) return;
           const im=document.createElement('img'); im.src='/icons/pfp/'+p.id+'.webp'; im.alt=window.csPfpName?window.csPfpName(p.id):p.id; im.draggable=false;
           const on = want && window.profileIcon==='pfp:'+p.id;
-          body.appendChild(catCard(im, window.csPfpName?window.csPfpName(p.id):p.id, !want ? tr('cos.locked','Locked') : (on?tr('cos.equipped','Equipped'):''), want?'owned':'locked'));
+          body.appendChild(catCard(im, window.csPfpName?window.csPfpName(p.id):p.id, !want ? tr('cos.locked','Locked') : (on?tr('cos.equipped','Equipped'):''), want?'owned':'locked', null, ()=>openPfpPreview(p.id)));
         });
       });
     }));
@@ -15577,10 +15605,80 @@ window.showComingSoon = function(feature) {
       const list=STICKER_DEFS.slice().sort((a,b)=>((b.unlocked?1:0)-(a.unlocked?1:0)) || ((a.added||0)-(b.added||0)));
       if(!list.length){ body.innerHTML='<div class="cosEmpty"><b>'+esc(tr('cos.soon','Coming soon'))+'</b></div>'; return; }
       list.forEach(st=>{
-        body.appendChild(catCard(document.createElement('div'), st.name||st.id, st.unlocked?'':tr('cos.locked','Locked'), st.unlocked?'owned':'locked'));
+        const pic=document.createElement('div');
+        if(st.icon){ const im=document.createElement('img'); im.src=st.icon; im.style.cssText='width:56px;height:56px;object-fit:contain;border-radius:8px;'; pic.appendChild(im); }
+        else { pic.textContent=st.name||st.id; pic.style.cssText='width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#f1c40f;'; }
+        body.appendChild(catCard(pic, st.name||st.id, st.unlocked?'':tr('cos.locked','Locked'), st.unlocked?'owned':'locked', null, ()=>openStickerPreview(st)));
       });
     }));
   };
+
+  // ── catalog preview helpers ──
+  let ornPrevOrn=null, ornPrevPiece='P', ornPrevColor='w';
+  function openCatPreview(){ document.getElementById('catPreview').classList.add('show'); }
+  window.closeCatPreview=function(){ document.getElementById('catPreview').classList.remove('show'); };
+  function openOrnPreview(ornId){
+    ornPrevOrn=ornId; ornPrevPiece='P'; ornPrevColor='w';
+    const title=document.getElementById('catPrevTitle'); if(title) title.textContent=tr('orn.'+ornId,ornId).toUpperCase();
+    const cv=document.getElementById('catPrevCanvas'); if(cv) cv.style.display='block';
+    const im=document.getElementById('catPrevImg'); if(im) im.style.display='none';
+    const st=document.getElementById('catPrevSticker'); if(st) st.style.display='none';
+    const row=document.getElementById('catPrevRow'); if(row) row.style.display='flex';
+    const sel=document.getElementById('catPrevPiece');
+    if(sel){ sel.innerHTML=''; PIECE_KEYS.forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent=PIECE_NAMES[k]; sel.appendChild(o); }); sel.value='P'; }
+    document.querySelectorAll('#catPrevColors .catPCol').forEach(b=>b.classList.toggle('on', b.dataset.c==='w'));
+    catPrevRender();
+    openCatPreview();
+  }
+  window.openPfpPreview=function(id){
+    ornPrevOrn=null;
+    const title=document.getElementById('catPrevTitle'); if(title) title.textContent=(window.csPfpName?window.csPfpName(id):id).toUpperCase();
+    const cv=document.getElementById('catPrevCanvas'); if(cv) cv.style.display='none';
+    const im=document.getElementById('catPrevImg'); if(im){ im.src='/icons/pfp/'+id+'.webp'; im.style.display='block'; }
+    const st=document.getElementById('catPrevSticker'); if(st) st.style.display='none';
+    const row=document.getElementById('catPrevRow'); if(row) row.style.display='none';
+    openCatPreview();
+  }
+  function openStickerPreview(st){
+    ornPrevOrn=null;
+    const title=document.getElementById('catPrevTitle'); if(title) title.textContent=(st.name||st.id).toUpperCase();
+    const cv=document.getElementById('catPrevCanvas'); if(cv) cv.style.display='none';
+    const im=document.getElementById('catPrevImg'); if(im) im.style.display='none';
+    const s=document.getElementById('catPrevSticker'); if(s){ s.style.display='flex'; s.textContent=st.name||st.id; }
+    const row=document.getElementById('catPrevRow'); if(row) row.style.display='none';
+    openCatPreview();
+  }
+  window.catPrevRender=function(){
+    if(!ornPrevOrn) return;
+    const cv=document.getElementById('catPrevCanvas'); if(!cv) return;
+    const css=220, dpr=Math.min(window.devicePixelRatio||1,2);
+    cv.width=Math.round(css*dpr); cv.height=Math.round(css*dpr);
+    cv.style.width=css+'px'; cv.style.height=css+'px';
+    const x=cv.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0);
+    x.clearRect(0,0,css,css);
+    x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
+    const piece=ornPrevPiece;
+    const prev=pieceOrnaments[piece];
+    pieceOrnaments[piece]=ornPrevOrn;
+    try{
+      x.save(); x.translate(css/2, css*0.82);
+      const z=css/68; x.scale(z,z);
+      const skinId=(typeof pieceSkins!=='undefined' && pieceSkins[piece]) || 'classic';
+      drawPieceShape(x, piece, getPal(ornPrevColor==='w', skinId), false);
+      x.restore();
+    }catch(e){}
+    pieceOrnaments[piece]=prev;
+  }
+  window.setCatPrevColor=function(col){
+    ornPrevColor=(col==='b')?'b':'w';
+    document.querySelectorAll('#catPrevColors .catPCol').forEach(b=>b.classList.toggle('on', b.dataset.c===ornPrevColor));
+    catPrevRender();
+  }
+  // sync piece select
+  document.addEventListener('change', function(e){
+    if(e.target && e.target.id==='catPrevPiece'){ ornPrevPiece=e.target.value; catPrevRender(); }
+  });
+
 })();
 </script>
 <script>

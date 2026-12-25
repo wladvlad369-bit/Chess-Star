@@ -1,4 +1,4 @@
-# Chess Star v0.11
+# Chess Star v0.13
 
 Joc 2D de șah cu mai multe moduri (Last Piece Standing, Classic, Queens On Color, Grind The Safe), profil cu cod de 13 caractere, prieteni, replay-uri.
 
