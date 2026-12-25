@@ -71,20 +71,40 @@ function ensureTestParcels(a) {
   a.parcels = Array.isArray(a.parcels) ? a.parcels : [];
   const name = String(a.name || "").trim().toLowerCase();
   const code = String(a.code || "").replace(/^#/, "").toUpperCase();
+  let changed = false;
+  // Test parcel for the account "ww": 5 Giant Boxes in the Inbox → Package tab.
   const isWW = code === TEST_WW_CODE || name === "ww";
-  if (!isWW) return false;
-  const has = a.parcels.some((p) => p && (p.test === "ww-giant" ||
-    (p.items || []).some((i) => i && i.id === "giant-box")));
-  if (has) return false;
-  a.parcels.push({
-    id: "p_" + Date.now().toString(36),
-    from: "ChessStar",
-    test: "ww-giant",
-    createdAt: Date.now(),
-    items: [{ id: "giant-box", qty: 5, left: 5 }],
-  });
-  a.parcel_seeded = true;
-  return true;
+  if (isWW) {
+    const has = a.parcels.some((p) => p && (p.test === "ww-giant" ||
+      (p.items || []).some((i) => i && i.id === "giant-box")));
+    if (!has) {
+      a.parcels.push({
+        id: "p_" + Date.now().toString(36),
+        from: "ChessStar",
+        test: "ww-giant",
+        createdAt: Date.now(),
+        items: [{ id: "giant-box", qty: 5, left: 5 }],
+      });
+      a.parcel_seeded = true;
+      changed = true;
+    }
+  }
+  // Test parcel for the account named "OH": 3 Giant Boxes.
+  if (name === "oh") {
+    const hasOh = a.parcels.some((p) => p && p.test === "oh-giant");
+    if (!hasOh) {
+      a.parcels.push({
+        id: "p_" + Date.now().toString(36),
+        from: "ChessStar",
+        test: "oh-giant",
+        createdAt: Date.now(),
+        items: [{ id: "giant-box", qty: 3, left: 3 }],
+      });
+      a.parcel_seeded = true;
+      changed = true;
+    }
+  }
+  return changed;
 }
 
 // Public ids are derived from the login code with a salt: they identify an account
