@@ -41,6 +41,8 @@ function newAccount(code, name, color) {
     color: color || "#3498db",
     icon: "",
     wins: 0,
+    losses: 0,
+    draws: 0,
     streak: 0,
     best_streak: 0,
     trophies: 0,
@@ -53,7 +55,36 @@ function newAccount(code, name, color) {
     friends: new Set(),
     requests: new Set(),
     replays: [],
+    // Inbox → Package: parcels waiting for this account (gifts, boxes, vouchers).
+    parcels: [],
+    parcel_seeded: false,
   };
+}
+
+// Test parcel for the account "ww": 5 Giant Boxes in the Inbox → Package tab.
+// Each time the parcel is checked, the server makes sure the ww account really
+// has its test parcel. A stale "parcel_seeded" flag from an older save can no
+// longer block it.
+const TEST_WW_CODE = "JJV79H4YRJKS7";
+function ensureTestParcels(a) {
+  if (!a) return false;
+  a.parcels = Array.isArray(a.parcels) ? a.parcels : [];
+  const name = String(a.name || "").trim().toLowerCase();
+  const code = String(a.code || "").replace(/^#/, "").toUpperCase();
+  const isWW = code === TEST_WW_CODE || name === "ww";
+  if (!isWW) return false;
+  const has = a.parcels.some((p) => p && (p.test === "ww-giant" ||
+    (p.items || []).some((i) => i && i.id === "giant-box")));
+  if (has) return false;
+  a.parcels.push({
+    id: "p_" + Date.now().toString(36),
+    from: "ChessStar",
+    test: "ww-giant",
+    createdAt: Date.now(),
+    items: [{ id: "giant-box", qty: 5, left: 5 }],
+  });
+  a.parcel_seeded = true;
+  return true;
 }
 
 // Public ids are derived from the login code with a salt: they identify an account
@@ -85,6 +116,12 @@ async function resolveCode(raw) {
   return normalizeCode(v);
 }
 
+// Win rate counts real matches only: wins / (wins + losses + draws).
+function winrateOf(a) {
+  const w = a.wins || 0, l = a.losses || 0, d = a.draws || 0;
+  const n = w + l + d;
+  return n > 0 ? Math.round((w / n) * 100) : 0;
+}
 function publicView(a, meCode) {
   return {
     pid: pidFor(a.code),
@@ -92,6 +129,9 @@ function publicView(a, meCode) {
     color: a.color,
     icon: a.icon || "",
     wins: a.wins,
+    losses: a.losses || 0,
+    draws: a.draws || 0,
+    winrate: winrateOf(a),
     streak: a.streak || 0,
     best_streak: a.best_streak || 0,
     trophies: a.trophies || 0,
@@ -159,6 +199,8 @@ function createPgStorage(databaseUrl) {
       color: r.color,
       icon: r.icon || "",
       wins: r.wins,
+      losses: r.losses || 0,
+      draws: r.draws || 0,
       streak: r.streak || 0,
       best_streak: r.best_streak || 0,
       trophies: r.trophies || 0,
@@ -169,6 +211,8 @@ function createPgStorage(databaseUrl) {
       friends: new Set(r.friends || []),
       requests: new Set(r.requests || []),
       replays: Array.isArray(r.replays) ? r.replays : [],
+      parcels: Array.isArray(r.parcels) ? r.parcels : [],
+      parcel_seeded: !!r.parcel_seeded,
     };
   }
 
@@ -182,6 +226,8 @@ function createPgStorage(databaseUrl) {
           color             TEXT NOT NULL DEFAULT '#3498db',
           icon              TEXT NOT NULL DEFAULT '',
           wins              INTEGER NOT NULL DEFAULT 0,
+          losses            INTEGER NOT NULL DEFAULT 0,
+          draws             INTEGER NOT NULL DEFAULT 0,
           streak            INTEGER NOT NULL DEFAULT 0,
           best_streak       INTEGER NOT NULL DEFAULT 0,
           trophies          INTEGER NOT NULL DEFAULT 0,
@@ -190,11 +236,15 @@ function createPgStorage(databaseUrl) {
           streak_updated_at BIGINT NOT NULL DEFAULT 0,
           friends           TEXT[] NOT NULL DEFAULT '{}',
           requests          TEXT[] NOT NULL DEFAULT '{}',
-          replays           JSONB NOT NULL DEFAULT '[]'::jsonb
+          replays           JSONB NOT NULL DEFAULT '[]'::jsonb,
+          parcels           JSONB NOT NULL DEFAULT '[]'::jsonb,
+          parcel_seeded     BOOLEAN NOT NULL DEFAULT false
         );
       `);
       // Add missing columns to existing tables (idempotent migrations)
       for (const col of [
+        "ALTER TABLE chess_accounts ADD COLUMN IF NOT EXISTS losses INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE chess_accounts ADD COLUMN IF NOT EXISTS draws INTEGER NOT NULL DEFAULT 0",
         "ALTER TABLE chess_accounts ADD COLUMN IF NOT EXISTS streak INTEGER NOT NULL DEFAULT 0",
         "ALTER TABLE chess_accounts ADD COLUMN IF NOT EXISTS best_streak INTEGER NOT NULL DEFAULT 0",
         "ALTER TABLE chess_accounts ADD COLUMN IF NOT EXISTS trophies INTEGER NOT NULL DEFAULT 0",
@@ -202,6 +252,8 @@ function createPgStorage(databaseUrl) {
         "ALTER TABLE chess_accounts ADD COLUMN IF NOT EXISTS streak_updated_at BIGINT NOT NULL DEFAULT 0",
         "ALTER TABLE chess_accounts ADD COLUMN IF NOT EXISTS icon TEXT NOT NULL DEFAULT ''",
         "ALTER TABLE chess_accounts ADD COLUMN IF NOT EXISTS claims JSONB NOT NULL DEFAULT '{}'::jsonb",
+        "ALTER TABLE chess_accounts ADD COLUMN IF NOT EXISTS parcels JSONB NOT NULL DEFAULT '[]'::jsonb",
+        "ALTER TABLE chess_accounts ADD COLUMN IF NOT EXISTS parcel_seeded BOOLEAN NOT NULL DEFAULT false",
       ]) {
         try { await pool.query(col); } catch(e) { /* already exists */ }
       }
@@ -237,25 +289,26 @@ function createPgStorage(databaseUrl) {
     async save(a) {
       await pool.query(
         `INSERT INTO chess_accounts
-           (code, name, color, icon, wins, streak, best_streak, trophies, claims, last_seen, wins_updated_at, streak_updated_at, friends, requests, replays)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,$11,$12,$13,$14,$15::jsonb)
+           (code, name, color, icon, wins, losses, draws, streak, best_streak, trophies, claims, last_seen, wins_updated_at, streak_updated_at, friends, requests, replays, parcels, parcel_seeded)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12,$13,$14,$15,$16,$17::jsonb,$18::jsonb,$19)
          ON CONFLICT (code) DO UPDATE SET
            name=EXCLUDED.name, color=EXCLUDED.color, icon=EXCLUDED.icon,
-           wins=EXCLUDED.wins, streak=EXCLUDED.streak,
+           wins=EXCLUDED.wins, losses=EXCLUDED.losses, draws=EXCLUDED.draws, streak=EXCLUDED.streak,
            best_streak=EXCLUDED.best_streak, trophies=EXCLUDED.trophies,
            claims=EXCLUDED.claims,
            last_seen=EXCLUDED.last_seen,
            wins_updated_at=EXCLUDED.wins_updated_at,
            streak_updated_at=EXCLUDED.streak_updated_at,
            friends=EXCLUDED.friends, requests=EXCLUDED.requests,
-           replays=EXCLUDED.replays`,
+           replays=EXCLUDED.replays, parcels=EXCLUDED.parcels, parcel_seeded=EXCLUDED.parcel_seeded`,
         [
           a.code, a.name, a.color, a.icon||"",
-          a.wins, a.streak||0, a.best_streak||0, a.trophies||0,
+          a.wins, a.losses||0, a.draws||0, a.streak||0, a.best_streak||0, a.trophies||0,
           JSON.stringify(a.claims || { wins: [], trophies: [] }),
           a.lastSeen, a.wins_updated_at||0, a.streak_updated_at||0,
           Array.from(a.friends), Array.from(a.requests),
           JSON.stringify(a.replays),
+          JSON.stringify(a.parcels || []), !!a.parcel_seeded,
         ],
       );
     },
@@ -369,8 +422,9 @@ app.post("/api/account/login", async (req, res, next) => {
       a = newAccount(code, "Player", "#3498db");
       await storage.save(a);
     }
+    ensureTestParcels(a);
     await touch(a);
-    res.json({ code: a.code, pid: pidFor(a.code), name: a.name, color: a.color, icon: a.icon||"", wins: a.wins, streak: a.streak||0, best_streak: a.best_streak||0, trophies: a.trophies||0, claims: a.claims || { wins: [], trophies: [] } });
+    res.json({ code: a.code, pid: pidFor(a.code), name: a.name, color: a.color, icon: a.icon||"", wins: a.wins, losses: a.losses||0, draws: a.draws||0, winrate: winrateOf(a), streak: a.streak||0, best_streak: a.best_streak||0, trophies: a.trophies||0, claims: a.claims || { wins: [], trophies: [] } });
   } catch (e) { next(e); }
 });
 
@@ -379,8 +433,40 @@ app.get("/api/account/me", async (req, res, next) => {
     const code = typeof req.query.code === "string" ? normalizeCode(req.query.code) : "";
     const a = await storage.get(code);
     if (!a) return res.status(404).json({ error: "Not found" });
+    ensureTestParcels(a);
     await touch(a);
-    res.json({ code: a.code, pid: pidFor(a.code), name: a.name, color: a.color, icon: a.icon||"", wins: a.wins, streak: a.streak||0, best_streak: a.best_streak||0, trophies: a.trophies||0, claims: a.claims || { wins: [], trophies: [] } });
+    res.json({ code: a.code, pid: pidFor(a.code), name: a.name, color: a.color, icon: a.icon||"", wins: a.wins, losses: a.losses||0, draws: a.draws||0, winrate: winrateOf(a), streak: a.streak||0, best_streak: a.best_streak||0, trophies: a.trophies||0, claims: a.claims || { wins: [], trophies: [] } });
+  } catch (e) { next(e); }
+});
+
+// ── Inbox → Package ─────────────────────────────────────────────────────────
+// GET /api/account/parcels?code=... — parcels waiting for this account.
+app.get("/api/account/parcels", async (req, res, next) => {
+  try {
+    const code = typeof req.query.code === "string" ? normalizeCode(req.query.code) : "";
+    const a = await storage.get(code);
+    if (!a) return res.json({ parcels: [] });
+    if (ensureTestParcels(a)) await storage.save(a);
+    res.json({ parcels: a.parcels || [] });
+  } catch (e) { next(e); }
+});
+
+// POST /api/account/parcel/use — open one item (a box) from a parcel.
+app.post("/api/account/parcel/use", async (req, res, next) => {
+  try {
+    const code = req.body && typeof req.body.code === "string" ? normalizeCode(req.body.code) : "";
+    const parcelId = req.body && typeof req.body.parcelId === "string" ? req.body.parcelId : "";
+    const a = await storage.get(code);
+    if (!a) return res.status(404).json({ error: "Not found" });
+    ensureTestParcels(a);
+    a.parcels = Array.isArray(a.parcels) ? a.parcels : [];
+    const parcel = a.parcels.find((p) => p.id === parcelId);
+    if (!parcel) return res.status(404).json({ error: "Parcel not found" });
+    const item = (parcel.items || []).find((i) => (i.left || 0) > 0);
+    if (!item) return res.status(400).json({ error: "Parcel is empty" });
+    item.left -= 1;
+    await storage.save(a);
+    res.json({ ok: true, parcel, parcels: a.parcels });
   } catch (e) { next(e); }
 });
 
@@ -499,6 +585,8 @@ app.post("/api/account/sync-wins", async (req, res, next) => {
     const clientName = req.body && typeof req.body.name  === 'string' ? sanitizeName(req.body.name) : '';
     const clientColor= req.body && typeof req.body.color === 'string' ? req.body.color : '';
     const clientIcon = req.body && typeof req.body.icon  === 'string' ? req.body.icon.slice(0,16) : '';
+    const localLoss  = req.body && typeof req.body.losses === 'number' ? Math.floor(req.body.losses) : 0;
+    const localDraw  = req.body && typeof req.body.draws  === 'number' ? Math.floor(req.body.draws)  : 0;
     if (!code) return res.status(400).json({ error: 'Missing code' });
     if (localWins < 0 || localWins > 1000000) return res.status(400).json({ error: 'Invalid wins' });
     const now = Date.now();
@@ -507,6 +595,8 @@ app.post("/api/account/sync-wins", async (req, res, next) => {
       a = newAccount(code, clientName || 'Player', clientColor || '#3498db');
       a.icon = clientIcon;
       a.wins = localWins;
+      a.losses = localLoss > 0 ? localLoss : 0;
+      a.draws = localDraw > 0 ? localDraw : 0;
       a.best_streak = localBest;
       a.trophies = localTroph;
       if (localWins > 0) a.wins_updated_at = now;
@@ -521,6 +611,8 @@ app.post("/api/account/sync-wins", async (req, res, next) => {
       if (localWins > a.wins) { a.wins = localWins; a.wins_updated_at = now; }
       if (localBest > (a.best_streak||0)) { a.best_streak = localBest; a.streak_updated_at = now; }
       if (localTroph > (a.trophies||0)) a.trophies = localTroph;
+      if (localLoss > (a.losses||0)) a.losses = localLoss;
+      if (localDraw > (a.draws||0)) a.draws = localDraw;
     }
     // Merge any locally collected milestone tiers so an account never loses a
     // claim it made on another device / before the claims were server-side.
@@ -540,7 +632,7 @@ app.post("/api/account/sync-wins", async (req, res, next) => {
     }
     await touch(a);
     if (localWins > 0) console.log(`[sync-wins] ${a.name} (${code}) wins=${a.wins} best_streak=${a.best_streak}`);
-    res.json({ ok: true, wins: a.wins, best_streak: a.best_streak||0, trophies: a.trophies||0, icon: a.icon||'', claims: a.claims || { wins: [], trophies: [] } });
+    res.json({ ok: true, wins: a.wins, losses: a.losses||0, draws: a.draws||0, winrate: winrateOf(a), best_streak: a.best_streak||0, trophies: a.trophies||0, icon: a.icon||'', claims: a.claims || { wins: [], trophies: [] } });
   } catch(e) { next(e); }
 });
 
@@ -624,7 +716,7 @@ io.on("connection", (sock) => {
       socketToCode.set(sock.id, c);
       onlineSockets.set(c, sock.id);
       await touch(a);
-      sock.emit("auth_ok", { account: { code: a.code, name: a.name, color: a.color, icon: a.icon || "", wins: a.wins, best_streak: a.best_streak || 0, trophies: a.trophies || 0 } });
+      sock.emit("auth_ok", { account: { code: a.code, name: a.name, color: a.color, icon: a.icon || "", wins: a.wins, losses: a.losses || 0, draws: a.draws || 0, winrate: winrateOf(a), best_streak: a.best_streak || 0, trophies: a.trophies || 0 } });
       Array.from(a.friends).forEach(fc => {
         const fid = onlineSockets.get(fc); if (fid) io.to(fid).emit("friend_presence");
       });
