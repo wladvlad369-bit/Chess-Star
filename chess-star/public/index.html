@@ -4632,7 +4632,9 @@ function lpsDraw(){
       const tw=Math.max(measured+10,24);
       lpsX.fillStyle='rgba(0,0,0,.42)';
       lpsX.beginPath();lpsX.roundRect(pcx-tw/2,pcy-LTL/2-15,tw,13,3);lpsX.fill();
-      lpsX.fillStyle=p.player===0?profile.color:'#ddd';
+      const lpsNameCol=p.player===0?(profile.color||'#f1c40f'):'#fff';
+      lpsX.shadowColor=lpsNameCol; lpsX.shadowBlur=4; lpsX.shadowOffsetX=0; lpsX.shadowOffsetY=0;
+      lpsX.fillStyle=lpsNameCol;
       lpsX.fillText(short,pcx,pcy-LTL/2-9);
       lpsX.restore();
     }
@@ -5746,7 +5748,9 @@ function gtsDrawLong(){
         const tw = Math.max(measured+10,24);
         gtsX.fillStyle='rgba(0,0,0,.78)';
         gtsX.beginPath(); gtsX.roundRect(px-tw/2, py-GTL*0.68-6, tw, 13, 3); gtsX.fill();
-        gtsX.fillStyle = (p.c===myCol && (p.slot===0||typeof p.slot!=='number')) ? (profile.color||'#f1c40f') : '#ddd';
+        const gtsNameCol = (p.c===myCol && (p.slot===0||typeof p.slot!=='number')) ? (profile.color||'#f1c40f') : '#fff';
+        gtsX.shadowColor=gtsNameCol; gtsX.shadowBlur=4; gtsX.shadowOffsetX=0; gtsX.shadowOffsetY=0;
+        gtsX.fillStyle = gtsNameCol;
         gtsX.fillText(short, px, py-GTL*0.68);
         gtsX.restore();
       }
@@ -14881,7 +14885,9 @@ window.showComingSoon = function(feature) {
     const lx=ppx*cell+cell/2, ly=Math.max(6,ppy*cell-5);
     x.fillStyle='rgba(0,0,0,.42)';
     x.beginPath(); x.roundRect(lx-tw/2,ly-6,tw,12,3); x.fill();
-    x.fillStyle=(typeof profile!=='undefined'&&profile&&profile.color)?profile.color:'#fff';
+    const trNameCol=(typeof profile!=='undefined'&&profile&&profile.color)?profile.color:'#fff';
+    x.shadowColor=trNameCol; x.shadowBlur=4; x.shadowOffsetX=0; x.shadowOffsetY=0;
+    x.fillStyle=trNameCol;
     x.fillText(short,lx,ly+0.5);
     x.restore();
     // capture spark
@@ -15297,7 +15303,7 @@ window.showComingSoon = function(feature) {
   // ── ornament drawing (piece space: x centred, bottom +8, top -34.5) ──
   // [total width, how far the brim bottom sits below the top of the head, head centre x]
   // Every piece sprite fills the same 34×43 box (top at y=-35, centred on x=0).
-  const HAT={P:[25,5,0], R:[31,4,0], N:[21,4,0.8], B:[16,3.5,0], Q:[29,4.5,0], K:[22,4,0.2]};
+  const HAT={P:[25,5,0], R:[31,4,0], N:[21,4,0.8], B:[16,7,0], Q:[33,6.5,0], K:[22,8,0.2]};
   // In santa-hat.png the white brim is centred at 61.7% of the width and its bottom edge is at 98.5% of the height.
   const HAT_BRIM_CX=0.617, HAT_BRIM_BOTTOM=0.985, PIECE_TOP=-35;
   const WING={P:[50,-16,0], R:[54,-17,0], N:[56,-17,1.5], B:[48,-16,0], Q:[54,-17,-0.5], K:[54,-17,0]};
