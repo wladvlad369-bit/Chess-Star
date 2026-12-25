@@ -2587,7 +2587,12 @@ function goTo(id) {
   if (id==='piecesMenuScreen') renderPiecesMenu();
   if (id==='skinsScreen') renderSkins();
   if (id==='pieceDetailScreen') renderPieceDetail();
-  if (id==='catalogScreen'){ if (window.csResetCatCollapse) window.csResetCatCollapse(); renderCatalog(); }
+  if (id==='catalogScreen'){
+    const restored = window.csRestoreSkinCatSnap ? window.csRestoreSkinCatSnap() : false;
+    if(!restored && window.csResetCatCollapse) window.csResetCatCollapse();
+    renderCatalog();
+  }
+  if (id!=='skinDetailScreen' && id!=='catalogScreen' && window.csClearSkinCatSnap) window.csClearSkinCatSnap();
   if (id==='skinDetailScreen' && window.renderSkinDetail) window.renderSkinDetail();
   if (window._ornAnimKick) window._ornAnimKick();
   // background FX: stars on unlocked items, locks on locked ones
@@ -3696,6 +3701,7 @@ function openSkinDetail(piece, skinId, origin){
   const unlocked=!sk || isSkinUnlocked(sk);
   skinDetailPiece=piece; skinDetailSkin=skinId; skinDetailColor='w';
   skinDetailOrigin=origin||'skinsScreen';
+  if((origin||'skinsScreen')==='catalogScreen' && window.csTakeSkinCatSnap) window.csTakeSkinCatSnap();
   // A locked skin opens the same menu, but it is not equipped on the piece.
   if(unlocked && pieceSkins[piece]!==skinId){ pieceSkins[piece]=skinId; savePersistedSkins(); renderPiecesMenu(); }
   goTo('skinDetailScreen');
@@ -15634,6 +15640,10 @@ window.showComingSoon = function(feature) {
   // ── catalog preview helpers ──
   let ornPrevOrn=null, ornPrevPiece='P', ornPrevColor='w';
   let _catCollapsedSnap=null;
+  let _skinCatSnap=null;
+  window.csTakeSkinCatSnap=function(){ _skinCatSnap={}; Object.keys(catCollapsed).forEach(k=>{ _skinCatSnap[k]=catCollapsed[k]; }); };
+  window.csRestoreSkinCatSnap=function(){ if(_skinCatSnap){ Object.keys(_skinCatSnap).forEach(k=>{ catCollapsed[k]=_skinCatSnap[k]; }); _skinCatSnap=null; return true; } return false; };
+  window.csClearSkinCatSnap=function(){ _skinCatSnap=null; };
   function openCatPreview(){ _catCollapsedSnap={}; Object.keys(catCollapsed).forEach(k=>{ _catCollapsedSnap[k]=catCollapsed[k]; }); document.getElementById('catPreview').classList.add('show'); }
   window.closeCatPreview=function(){ document.getElementById('catPreview').classList.remove('show'); if(_catCollapsedSnap){ Object.keys(_catCollapsedSnap).forEach(k=>{ catCollapsed[k]=_catCollapsedSnap[k]; }); _catCollapsedSnap=null; if(window.renderCatalog) window.renderCatalog(); } };
   function openOrnPreview(ornId){
