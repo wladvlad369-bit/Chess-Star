@@ -859,6 +859,17 @@ body.lightTheme .boxRwCount small{color:#7a4e20;}
 body.lightTheme #ranksTable{color:#3a2306;}
 body.lightTheme #ranksTable th{color:#7a4e20;border-bottom-color:#a08060;}
 body.lightTheme #ranksTable td{border-bottom-color:rgba(122,78,32,.15);}
+.dropTable{width:100%;border-collapse:collapse;font-size:8.5px;color:#c8a060;table-layout:auto;margin-bottom:8px;}
+.dropTable th{font-size:7.5px;letter-spacing:.5px;color:#f1c40f;text-align:left;padding:4px 2px;border-bottom:1px solid rgba(241,196,15,.3);font-weight:bold;white-space:nowrap;}
+.dropTable td{padding:3px 2px;border-bottom:1px solid rgba(241,196,15,.1);white-space:nowrap;}
+.dropTable tr:last-child td{border-bottom:none;}
+.dropTable td:nth-child(1){width:20px;}
+.dropTable td:nth-child(3),.dropTable td:nth-child(4),.dropTable td:nth-child(5),
+.dropTable th:nth-child(3),.dropTable th:nth-child(4),.dropTable th:nth-child(5){text-align:right;}
+.dropIco{width:16px;height:16px;vertical-align:middle;}
+body.lightTheme .dropTable{color:#3a2306;}
+body.lightTheme .dropTable th{color:#7a4e20;border-bottom-color:#a08060;}
+body.lightTheme .dropTable td{border-bottom-color:rgba(122,78,32,.15);}
 .themeToggle{display:flex;gap:8px;}
 .themeToggle button{flex:1;padding:8px;background:#1a0800;border:2px solid #5d4037;color:#f1c40f;border-radius:6px;cursor:pointer;font-weight:bold;font-size:11px;letter-spacing:1px;}
 .themeToggle button.on{background:#f1c40f;color:#000;border-color:#f1c40f;}
@@ -2133,6 +2144,7 @@ body.lightTheme .catItemName{color:#5a3a10;}
     <div class="dTab" onclick="drawerGo('mailbox')"><span class="dIco">✉</span><span data-i18n="drawer.inbox">Inbox</span></div>
     <div class="dTab" onclick="drawerGo('replays')"><span class="dIco">▶</span><span>Replays</span></div>
     <div class="dTab" onclick="drawerGo('connection')"><span class="dIco">≡</span><span>Connection</span></div>
+    <div class="dTab" onclick="drawerGo('drops')"><span class="dIco">🎲</span><span data-i18n="drop.title">Drop Chances</span></div>
     <div class="dTab" onclick="drawerGo('details')"><span class="dIco">ℹ</span><span>Game Details</span></div>
   </div>
 </div>
@@ -2266,6 +2278,10 @@ body.lightTheme .catItemName{color:#5a3a10;}
         <table id="ranksTable"></table>
       </div>
   </div>
+</div>
+<div id="dropChancesScreen" class="screen">
+  <div class="topBar"><button class="backBtn" onclick="goTo('menuScreen')">←</button><span class="topTitle" data-i18n="drop.title">DROP CHANCES</span></div>
+  <div class="fsBody" id="dropChancesBody"></div>
 </div>
 <div id="matchHud"></div>
 
@@ -9119,6 +9135,7 @@ function qocApplyPerk(perk){
   };
   // Inbox / Package / Cosmetics / Catalog strings
   Object.assign(I18N.en, {
+    'drawer.drop':'Drop Chances','drop.title':'DROP CHANCES',
     'drawer.inbox':'Inbox','inbox.title':'INBOX','inbox.package':'Package','inbox.chats':'Chats',
     'inbox.soon':'Coming soon','inbox.emptyPkg':'Here will come your packages',
     'inbox.parcel':'PARCEL','inbox.from':'From','inbox.open':'OPEN','inbox.left':'left','inbox.opened':'OPENED',
@@ -9139,6 +9156,7 @@ function qocApplyPerk(perk){
     'pfp.queen-w':'White Queen','pfp.queen-b':'Black Queen','pfp.king-w':'White King','pfp.king-b':'Black King'
   });
   Object.assign(I18N.ro, {
+    'drawer.drop':'Șanse Drop','drop.title':'ȘANSE DROP',
     'drawer.inbox':'Inbox','inbox.title':'INBOX','inbox.package':'Colete','inbox.chats':'Chat-uri',
     'inbox.soon':'În curând','inbox.emptyPkg':'Aici vor veni coletele tale',
     'inbox.parcel':'COLET','inbox.from':'De la','inbox.open':'DESCHIDE','inbox.left':'rămase','inbox.opened':'DESCHIS',
@@ -9159,6 +9177,7 @@ function qocApplyPerk(perk){
     'pfp.queen-w':'Regină Albă','pfp.queen-b':'Regină Neagră','pfp.king-w':'Rege Alb','pfp.king-b':'Rege Negru'
   });
   Object.assign(I18N.ru, {
+    'drawer.drop':'Шансы дропов','drop.title':'ШАНСЫ ДРОПОВ',
     'drawer.inbox':'Входящие','inbox.title':'ВХОДЯЩИЕ','inbox.package':'Посылки','inbox.chats':'Чаты',
     'inbox.soon':'Скоро','inbox.emptyPkg':'Здесь появятся твои посылки',
     'inbox.parcel':'ПОСЫЛКА','inbox.from':'От','inbox.open':'ОТКРЫТЬ','inbox.left':'осталось','inbox.opened':'ОТКРЫТО',
@@ -9201,6 +9220,7 @@ function qocApplyPerk(perk){
     applyI18n();
     if(window.renderEvLegend) window.renderEvLegend();
     if(window.renderRanksTable) window.renderRanksTable();
+    if(window.renderDropChances) window.renderDropChances();
     if(window.renderEventState) window.renderEventState();
     if(window.refreshPdLabels) window.refreshPdLabels();
     if(window.csInboxRefresh) window.csInboxRefresh();
@@ -12758,7 +12778,7 @@ window.showComingSoon = function(feature) {
     'profileScreen','settingsScreen','piecesMenuScreen','eventsScreen',
     'selectScreen','skinsScreen','catalogScreen','pieceDetailScreen',
     'replaysScreen','leaderboardScreen','friendsScreen',
-    'accountScreen','mailboxScreen','connectionScreen','detailsScreen','itemsScreen',
+    'accountScreen','mailboxScreen','connectionScreen','dropChancesScreen','detailsScreen','itemsScreen',
     'trainScreen'
   ]);
   const GAME_SCREENS = new Set(['lpsScreen','classicScreen','gtsScreen','qocScreen']);
@@ -13654,7 +13674,7 @@ window.showComingSoon = function(feature) {
   const scrim  = document.getElementById('drawerScrim');
   const fx     = document.getElementById('drawerToggleFx');
   const SCREENS = { settings:'settingsScreen', account:'accountScreen', mailbox:'mailboxScreen',
-                    replays:'replaysScreen', connection:'connectionScreen', details:'detailsScreen' };
+                    replays:'replaysScreen', connection:'connectionScreen', drops:'dropChancesScreen', details:'detailsScreen' };
   let open = false, fxTimer = null;
 
   // #drawerBtn sits in a lower stacking layer than the drawer, so a twin is laid
@@ -13712,6 +13732,7 @@ window.showComingSoon = function(feature) {
       if(id==='accountScreen' && window.maRefresh) window.maRefresh();
       if(id==='settingsScreen' && window.csNotifStatusRefresh) window.csNotifStatusRefresh();
       if(id==='connectionScreen' && window.csHudSync) window.csHudSync();
+      if(id==='dropChancesScreen' && window.renderDropChances) window.renderDropChances();
     }catch(e){}
     return out;
   };
@@ -13979,6 +14000,35 @@ window.showComingSoon = function(feature) {
     return out;
   }
   window.csRollBox = rollBox;
+  // Expose drop tables for the Drop Chances screen.
+  window.CS_BOX_DROPS = BOX_DROPS;
+  window.CS_BIG_DROPS = BIG_DROPS;
+  window.CS_GIANT_DROPS = GIANT_DROPS;
+  // Future cosmetic boxes (not active yet) — rates from docs/box-drop-rates.md.
+  const MAKEUP_POUCH = {
+    name:{en:'Makeup Pouch',ro:'Pungă de Machiaj',ru:'Косметичка'},
+    count:[2,2],
+    drops:[
+      {id:'pfp',     chance:40,   min:1, max:1},
+      {id:'sticker', chance:38,   min:1, max:1},
+      {id:'marble',  chance:22,   min:5, max:9}
+    ],
+    bonus:{id:'emerald', chance:10, min:3, max:5}
+  };
+  const COSMETIC_BAG = {
+    name:{en:'Cosmetic Bag',ro:'Geantă Cosmetică',ru:'Косметичка'},
+    count:[5,5],
+    drops:[
+      {id:'pfp',      chance:35.5, min:1,  max:1},
+      {id:'sticker',  chance:30.5, min:1,  max:1},
+      {id:'marble',   chance:20,   min:10, max:16},
+      {id:'ornament', chance:10,   min:1,  max:1},
+      {id:'skin',     chance:4,    min:1,  max:1}
+    ],
+    bonus:{id:'emerald', chance:15, min:4, max:8}
+  };
+  window.CS_MAKEUP_POUCH = MAKEUP_POUCH;
+  window.CS_COSMETIC_BAG = COSMETIC_BAG;
 
   const STAGE_FRAMES = 6;   // frames per flap opening (s<stage>_1 .. s<stage>_6)
   const FRAME_MS = 72;      // ~0.43 s per flap
@@ -14410,6 +14460,80 @@ window.showComingSoon = function(feature) {
       onTap();
     });
   }
+
+  // ── Drop Chances screen renderer ───────────────────────────────
+  function dcItemName(id, lang){
+    const info = (window.INFO_CONTENT && ((window.INFO_CONTENT[lang] && window.INFO_CONTENT[lang][id]) || (window.INFO_CONTENT.en && window.INFO_CONTENT.en[id])));
+    if(info && info.t) return info.t;
+    const cosMap = { pfp:'cos.pfp', sticker:'cos.sticker', ornament:'cos.ornament', skin:'cos.skin' };
+    if(cosMap[id]) return (window.tr ? window.tr(cosMap[id], id.toUpperCase()) : id.toUpperCase());
+    return (ITEM_NAMES && ITEM_NAMES[id]) ? ITEM_NAMES[id] : id;
+  }
+  function dcBoxName(b, lang){ return (b && b.name && (b.name[lang] || b.name.en)) || ''; }
+  function dcTableForBox(b, lang, T){
+    let html = '<h4 style="margin:8px 0 2px;font-size:10px;color:#f1c40f;letter-spacing:1px;">'+dcBoxName(b,lang)+'</h4>';
+    html += '<div style="font-size:8.5px;color:#a08060;margin-bottom:4px;">'+T.picks+': '+b.count[0]+'–'+b.count[1]+'</div>';
+    html += '<table class="dropTable"><tr><th></th><th>'+T.drop+'</th><th>'+T.chance+'</th><th>'+T.pieces+'</th></tr>';
+    (b.drops||[]).forEach(d=>{
+      html += '<tr><td><img class="dropIco" src="/icons/items/'+d.id+'.webp" alt=""></td>'
+            + '<td>'+dcItemName(d.id,lang)+'</td>'
+            + '<td>'+d.chance+'%</td>'
+            + '<td>'+d.min+'–'+d.max+'</td></tr>';
+    });
+    if(b.bonus){
+      const bn = b.bonus;
+      html += '<tr><td><img class="dropIco" src="/icons/items/'+bn.id+'.webp" alt=""></td>'
+            + '<td>'+dcItemName(bn.id,lang)+' *</td>'
+            + '<td>'+bn.chance+'%</td>'
+            + '<td>'+bn.min+'–'+bn.max+'</td></tr>';
+    }
+    html += '</table>';
+    return html;
+  }
+  window.renderDropChances = function(){
+    const body = document.getElementById('dropChancesBody');
+    if(!body) return;
+    const lang = window.currentLang || 'en';
+    const T = ({
+      en:{boxes:'BOXES', cosmetics:'COSMETICS', future:'COMING SOON', drop:'Drop', chance:'Chance', pieces:'Pieces', picks:'Picks', source:'Source', note:'* bonus roll'},
+      ro:{boxes:'CUTII', cosmetics:'COSMETICE', future:'ÎN CURÂND', drop:'Drop', chance:'Șansă', pieces:'Bucăți', picks:'Alegeri', source:'Sursă', note:'* rolă bonus'},
+      ru:{boxes:'ЯЩИКИ', cosmetics:'КОСМЕТИКА', future:'СКОРО', drop:'Дроп', chance:'Шанс', pieces:'Шт.', picks:'Выборы', source:'Источник', note:'* бонусный бросок'}
+    })[lang] || {boxes:'BOXES', cosmetics:'COSMETICS', future:'COMING SOON', drop:'Drop', chance:'Chance', pieces:'Pieces', picks:'Picks', source:'Source', note:'* bonus roll'};
+    let html = '';
+    // Section 1: Boxes (Box -> Giant Box)
+    html += '<div class="setSection"><h3>'+T.boxes+'</h3>';
+    html += dcTableForBox(window.CS_BOXES.box, lang, T);
+    html += dcTableForBox(window.CS_BOXES.big, lang, T);
+    html += dcTableForBox(window.CS_BOXES.giant, lang, T);
+    html += '</div>';
+    // Section 2: Cosmetics (cosmetic items + their sources)
+    html += '<div class="setSection"><h3>'+T.cosmetics+'</h3>';
+    const cosRows = [
+      {id:'pfp',      src:window.CS_BOXES.big,    chance:10,   min:1, max:1},
+      {id:'pfp',      src:window.CS_BOXES.giant,  chance:9.5,  min:1, max:1},
+      {id:'sticker',  src:window.CS_BOXES.giant,  chance:9.25, min:1, max:1},
+      {id:'ornament', src:window.CS_COSMETIC_BAG, chance:10,   min:1, max:1},
+      {id:'skin',     src:window.CS_COSMETIC_BAG, chance:4,    min:1, max:1}
+    ];
+    html += '<table class="dropTable"><tr><th></th><th>'+T.drop+'</th><th>'+T.source+'</th><th>'+T.chance+'</th><th>'+T.pieces+'</th></tr>';
+    cosRows.forEach(r=>{
+      html += '<tr><td><img class="dropIco" src="/icons/items/'+r.id+'.webp" alt=""></td>'
+            + '<td>'+dcItemName(r.id,lang)+'</td>'
+            + '<td>'+dcBoxName(r.src,lang)+'</td>'
+            + '<td>'+r.chance+'%</td>'
+            + '<td>'+r.min+'–'+r.max+'</td></tr>';
+    });
+    html += '</table>';
+    html += '<div style="font-size:8.5px;color:#a08060;margin-top:4px;">'+T.note+'</div>';
+    html += '</div>';
+    // Section 3: Future (Makeup Pouch, Cosmetic Bag)
+    html += '<div class="setSection"><h3>'+T.future+'</h3>';
+    html += dcTableForBox(window.CS_MAKEUP_POUCH, lang, T);
+    html += dcTableForBox(window.CS_COSMETIC_BAG, lang, T);
+    html += '</div>';
+    body.innerHTML = html;
+  };
+  try{ window.renderDropChances(); }catch(e){}
 })();
 </script>
 <script>
