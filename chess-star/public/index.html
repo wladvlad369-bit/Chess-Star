@@ -867,9 +867,11 @@ body.lightTheme #ranksTable td{border-bottom-color:rgba(122,78,32,.15);}
 .dropTable td:nth-child(3),.dropTable td:nth-child(4),.dropTable td:nth-child(5),
 .dropTable th:nth-child(3),.dropTable th:nth-child(4),.dropTable th:nth-child(5){text-align:right;}
 .dropIco{width:16px;height:16px;vertical-align:middle;}
+.dropSep{border-top:1px solid rgba(241,196,15,.25);margin:8px 0;}
 body.lightTheme .dropTable{color:#3a2306;}
 body.lightTheme .dropTable th{color:#7a4e20;border-bottom-color:#a08060;}
 body.lightTheme .dropTable td{border-bottom-color:rgba(122,78,32,.15);}
+body.lightTheme .dropSep{border-top-color:rgba(122,78,32,.3);}
 .themeToggle{display:flex;gap:8px;}
 .themeToggle button{flex:1;padding:8px;background:#1a0800;border:2px solid #5d4037;color:#f1c40f;border-radius:6px;cursor:pointer;font-weight:bold;font-size:11px;letter-spacing:1px;}
 .themeToggle button.on{background:#f1c40f;color:#000;border-color:#f1c40f;}
@@ -14503,7 +14505,9 @@ window.showComingSoon = function(feature) {
     // Section 1: Boxes (Box -> Giant Box)
     html += '<div class="setSection"><h3>'+T.boxes+'</h3>';
     html += dcTableForBox(window.CS_BOXES.box, lang, T);
+    html += '<div class="dropSep"></div>';
     html += dcTableForBox(window.CS_BOXES.big, lang, T);
+    html += '<div class="dropSep"></div>';
     html += dcTableForBox(window.CS_BOXES.giant, lang, T);
     html += '</div>';
     // Section 2: Cosmetics (cosmetic items + their sources)
@@ -14529,6 +14533,7 @@ window.showComingSoon = function(feature) {
     // Section 3: Future (Makeup Pouch, Cosmetic Bag)
     html += '<div class="setSection"><h3>'+T.future+'</h3>';
     html += dcTableForBox(window.CS_MAKEUP_POUCH, lang, T);
+    html += '<div class="dropSep"></div>';
     html += dcTableForBox(window.CS_COSMETIC_BAG, lang, T);
     html += '</div>';
     body.innerHTML = html;
