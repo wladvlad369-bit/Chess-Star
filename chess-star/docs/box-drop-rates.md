@@ -75,4 +75,15 @@ Transcribed from the handwritten "Drop rate chances" table.
 - All other tiers give the simple **Box**.
 - The full drop tables for Box, Big Box and Giant Box live in `BOX_DROPS`, `BIG_DROPS` and `GIANT_DROPS` in `public/index.html`.
 - **Giant Box** is active as a box type (`csOpenBox('giant', kind, norm)`). It is 35% bigger than Big Box (scale 1.485 = 1.1 * 1.35) and uses 5 firework shots. No reward tier gives it yet.
-- **Makeup Pouch** (`makeup-pouch`) and **Cosmetic Bag** (`cosmetic-bag`) are active box types too; their opening frames are in `public/icons/box/makeup-pouch/` and `public/icons/box/cosmetic-bag/` (made by `tools/gen_cosmetic_box_art.py`). The test account named `oh` or `ohio` gets 3 Makeup Pouches and 3 Cosmetic Bags as parcels.
+- **Makeup Pouch** (`makeup-pouch`) and **Cosmetic Bag** (`cosmetic-bag`) are active box types too. Their closed/open frames (`box-closed.webp` = the pouch/bag icon, `box-open.webp` = top unfolded / zipped open) are made by `tools/gen_cosmetic_box_icons.py`. One tap opens them: the icon splits open, bright light with rays comes out, then the drop menu appears. The test account named `oh` or `ohio` gets 3 Makeup Pouches and 3 Cosmetic Bags as parcels.
+- The emerald bonus is rolled **once per box** (whole pouch = 10%, whole bag = 15%), not per pick.
+
+## Cosmetic drops and fallbacks (`csResolveDrops` in `public/index.html`)
+
+- A cosmetic drop only gives a still-locked item: PFP, sticker, ornament or skin.
+- When every item of that kind is already unlocked, the drop becomes marbles instead:
+  **PFP = 10**, **sticker = 15**, **ornament = 35**, **skin = 100**.
+- **Skin** drops give the Wyrdwood skin for one piece type (Main is always unlocked and never drops):
+  first for the unlocked piece types, and only when all of those already have it, for the locked piece types.
+  Unlocked skins are stored per piece in `localStorage` (`chessstar_unlocked_skins`, e.g. `"P:wood"`).
+- Sticker drops show the sticker's own art and its catalog name in the reward menu.
