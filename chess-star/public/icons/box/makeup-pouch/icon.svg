@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="mpBody" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#ffb3cf"/>
+      <stop offset="0.55" stop-color="#ff7fae"/>
+      <stop offset="1" stop-color="#d14b7e"/>
+    </linearGradient>
+    <linearGradient id="mpZip" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffe9a8"/>
+      <stop offset="1" stop-color="#f1c40f"/>
+    </linearGradient>
+    <linearGradient id="mpStar" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff6c9"/>
+      <stop offset="1" stop-color="#f1c40f"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="64" cy="112" rx="42" ry="7" fill="#000" opacity="0.18"/>
+  <path d="M24 106 L24 62 Q24 18 64 18 Q104 18 104 62 L104 106 Q104 112 98 112 L30 112 Q24 112 24 106 Z"
+        fill="url(#mpBody)" stroke="#3a1626" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M32 62 Q32 26 64 26 Q96 26 96 62" fill="#fff" opacity="0.16"/>
+  <path d="M30 66 Q64 80 98 66" fill="none" stroke="#3a1626" stroke-width="5" stroke-linecap="round" opacity="0.35"/>
+  <path d="M32 61 Q64 74 96 61" fill="none" stroke="url(#mpZip)" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M70 66 L74 76" stroke="#3a1626" stroke-width="4" stroke-linecap="round"/>
+  <rect x="70" y="74" width="9" height="12" rx="3.5" fill="url(#mpZip)" stroke="#3a1626" stroke-width="3"/>
+  <g transform="translate(64 92)">
+    <path d="M0 -14 Q3 -3 14 0 Q3 3 0 14 Q-3 3 -14 0 Q-3 -3 0 -14 Z"
+          fill="url(#mpStar)" stroke="#3a1626" stroke-width="3.4" stroke-linejoin="round"/>
+  </g>
+</svg>

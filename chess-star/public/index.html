@@ -1419,6 +1419,79 @@ body.lightTheme .catPCol{background:#fff8e8;border-color:#a08060;color:#7a4e20;}
 body.lightTheme .catPCol.on{border-color:#f1c40f;color:#c8960a;}
 .catItem{cursor:pointer;}
 
+/* ── STICKERS ── */
+.stk-art{width:100%;height:100%;display:flex;align-items:center;justify-content:center;}
+.stk-art svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));}
+.stk-art *{transform-box:fill-box;transform-origin:center;}
+.stk-mini{width:26px;height:26px;}
+.stk-large{width:180px;height:180px;}
+.cosStickerArt{width:54px;height:54px;flex:0 0 54px;}
+.catStickerArt{width:56px;height:56px;display:flex;align-items:center;justify-content:center;}
+#catPrevSticker .stk-large{width:168px;height:168px;}
+.stk-art .s1face{animation:s1face 1s ease-in-out infinite;}
+.stk-art .s1hand{animation:s1hand 1s ease-in-out infinite;}
+.stk-art .s1lines{animation:s1lines 1s ease-in-out infinite;}
+@keyframes s1face{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-2deg)}}
+@keyframes s1hand{0%,100%{transform:translate(0,0)}50%{transform:translate(5px,-2px)}}
+@keyframes s1lines{0%,100%{opacity:.35}50%{opacity:1}}
+.stk-art .s2hand{animation:s2hand 1s ease-in-out infinite;}
+.stk-art .s2drop{animation:s2drop 1s ease-in-out infinite;}
+.stk-art .s2shine{animation:s2shine 1s ease-in-out infinite;}
+@keyframes s2hand{0%,100%{transform:translateX(0)}50%{transform:translateX(-6px) rotate(-4deg)}}
+@keyframes s2drop{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(4px) scale(1.06)}}
+@keyframes s2shine{0%,100%{transform:translateY(0);opacity:.9}50%{transform:translateY(6px);opacity:.45}}
+.stk-art .s3head{animation:s3head 1s ease-in-out infinite;}
+.stk-art .s3lid{animation:s3lid 1s ease-in-out infinite;}
+@keyframes s3head{0%,100%{transform:rotate(0) translateY(0)}50%{transform:rotate(-3deg) translateY(2px)}}
+@keyframes s3lid{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.45)}}
+.stk-art .s4you{animation:s4inL 1s cubic-bezier(.2,.9,.3,1.1) forwards;}
+.stk-art .s4lose{animation:s4inR 1s cubic-bezier(.2,.9,.3,1.1) forwards;}
+.stk-art.loop .s4you{animation:s4loopL 2s ease-in-out infinite;}
+.stk-art.loop .s4lose{animation:s4loopR 2s ease-in-out infinite;}
+@keyframes s4inL{from{transform:translateX(-70px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes s4inR{from{transform:translateX(70px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes s4loopL{0%{transform:translateX(-70px);opacity:0}35%{transform:translateX(0);opacity:1}78%{transform:translateX(0);opacity:1}100%{transform:translateX(-70px);opacity:0}}
+@keyframes s4loopR{0%{transform:translateX(70px);opacity:0}35%{transform:translateX(0);opacity:1}78%{transform:translateX(0);opacity:1}100%{transform:translateX(70px);opacity:0}}
+.stk-art .s5head{animation:s5head 1s ease-in-out infinite;}
+.stk-art .s5hands{animation:s5hands 1s ease-in-out infinite;}
+@keyframes s5head{0%{transform:translateY(18px)}55%{transform:translateY(0)}100%{transform:translateY(2px)}}
+@keyframes s5hands{0%,100%{transform:translateY(1px)}50%{transform:translateY(-1px)}}
+.stk-art .s6head{animation:s6head 1s ease-in-out infinite;}
+.stk-art .s6blanket{animation:s6blanket 1s ease-in-out infinite;}
+.stk-art .s6zzz{animation:s6zzz 1s ease-in-out infinite;}
+@keyframes s6head{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes s6blanket{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.06)}}
+@keyframes s6zzz{0%,100%{transform:translateY(0);opacity:.85}50%{transform:translateY(-5px);opacity:1}}
+.stk-art.once .s1face,.stk-art.once .s1hand,.stk-art.once .s1lines,
+.stk-art.once .s2hand,.stk-art.once .s2drop,.stk-art.once .s2shine,
+.stk-art.once .s3head,.stk-art.once .s3lid,
+.stk-art.once .s5head,.stk-art.once .s5hands,
+.stk-art.once .s6head,.stk-art.once .s6blanket,.stk-art.once .s6zzz{animation-iteration-count:1;animation-fill-mode:forwards;}
+/* in-game message button + sticker bubble */
+#stkMsgWrap{position:absolute;right:14px;bottom:16px;z-index:45;display:none;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none;}
+#root[data-stk-game="1"] #stkMsgWrap{display:flex;}
+#stkMsgBtn{position:relative;width:44px;height:44px;border-radius:50%;border:2px solid #f1c40f;background:#1a0800;cursor:pointer;pointer-events:auto;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.5);user-select:none;-webkit-user-select:none;}
+#stkMsgBtn .stkIco{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;}
+#stkMsgBtn .stkIcoBase{opacity:.28;}
+#stkMsgBtn .stkIcoFill{opacity:1;clip-path:inset(100% 0 0 0);}
+#stkMsgBtn.ready .stkIcoBase{opacity:1;}
+#stkMsgBtn.ready .stkIcoFill{display:none;}
+#stkMsgBtn.cool{pointer-events:none;}
+#stkMsgPanel{display:none;pointer-events:auto;background:#1a0800;border:2px solid #f1c40f;border-radius:12px;padding:8px;box-shadow:0 6px 18px rgba(0,0,0,.6);margin-bottom:2px;max-width:250px;}
+#stkMsgPanel.open{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+#stkMsgPanel .stkPick{width:52px;height:52px;border-radius:10px;border:2px solid #5d4037;background:#fff8e7;padding:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+#stkMsgPanel .stkPick:hover{border-color:#f1c40f;}
+#stkMsgPanel .stkPick .stk-art{width:44px;height:44px;}
+#stkMsgPanel .stkEmpty{font-size:9px;color:#a08060;padding:4px 6px;letter-spacing:.5px;max-width:180px;text-align:center;}
+#csStickerLayer{position:absolute;inset:0;pointer-events:none;z-index:90;overflow:hidden;}
+.stkBubble{position:absolute;transform:translate(-50%,-100%);}
+.stkBubbleIn{transform-origin:50% 100%;transition:transform .28s ease-in,opacity .28s ease-in;}
+.stkBubbleIn.pop{animation:stkPop .2s ease-out both;}
+.stkBubble.collapse .stkBubbleIn{transform:scale(.05);opacity:0;}
+.stkBubble .stkArt{width:72px;height:72px;background:#fff8e7;border:3px solid #2b1d0e;border-radius:16px;padding:4px;box-shadow:0 5px 14px rgba(0,0,0,.45);position:relative;}
+.stkBubble .stkArt:after{content:"";position:absolute;left:50%;bottom:-10px;margin-left:-8px;border:8px solid transparent;border-top-color:#2b1d0e;border-bottom:0;}
+@keyframes stkPop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+
 </style>
 <style id="csInboxCosCss">
 /* INBOX */
@@ -14009,6 +14082,7 @@ window.showComingSoon = function(feature) {
   // Future cosmetic boxes (not active yet) — rates from docs/box-drop-rates.md.
   const MAKEUP_POUCH = {
     name:{en:'Makeup Pouch',ro:'Pungă de Machiaj',ru:'Косметичка'},
+    icon:'/icons/box/makeup-pouch/icon.svg',
     count:[2,2],
     drops:[
       {id:'pfp',     chance:40,   min:1, max:1},
@@ -14019,6 +14093,7 @@ window.showComingSoon = function(feature) {
   };
   const COSMETIC_BAG = {
     name:{en:'Cosmetic Bag',ro:'Geantă Cosmetică',ru:'Косметичка'},
+    icon:'/icons/box/cosmetic-bag/icon.svg',
     count:[5,5],
     drops:[
       {id:'pfp',      chance:35.5, min:1,  max:1},
@@ -14403,7 +14478,7 @@ window.showComingSoon = function(feature) {
         if(cand.length){ const pick=cand[Math.floor(Math.random()*cand.length)]; d.rewardType='pfp'; d.rewardId=pick.id; if(window.csUnlockPfp) window.csUnlockPfp(pick.id); }
       } else if(d.id==='sticker'){
         const pool=(window.csStickerDefs||[]);
-        const locked=pool.filter(s=>!(s.unlocked));
+        const locked=pool.filter(s=>!(window.csIsStickerUnlocked && window.csIsStickerUnlocked(s.id)));
         const cand=locked.length?locked:pool;
         if(cand.length){ const pick=cand[Math.floor(Math.random()*cand.length)]; d.rewardType='sticker'; d.rewardId=pick.id; if(window.csUnlockSticker) window.csUnlockSticker(pick.id); }
       } else if(d.id==='ornament'){
@@ -14473,7 +14548,7 @@ window.showComingSoon = function(feature) {
   }
   function dcBoxName(b, lang){ return (b && b.name && (b.name[lang] || b.name.en)) || ''; }
   function dcTableForBox(b, lang, T){
-    let html = '<h4 style="margin:8px 0 2px;font-size:10px;color:#f1c40f;letter-spacing:1px;">'+dcBoxName(b,lang)+'</h4>';
+    let html = '<h4 style="margin:8px 0 2px;font-size:10px;color:#f1c40f;letter-spacing:1px;">'+(b.icon?'<img src="'+b.icon+'" alt="" style="width:16px;height:16px;vertical-align:-3px;margin-right:5px;object-fit:contain;">':'')+dcBoxName(b,lang)+'</h4>';
     html += '<div style="font-size:8.5px;color:#a08060;margin-bottom:4px;">'+T.picks+': '+b.count[0]+'–'+b.count[1]+'</div>';
     html += '<table class="dropTable"><tr><th></th><th>'+T.drop+'</th><th>'+T.chance+'</th><th>'+T.pieces+'</th></tr>';
     (b.drops||[]).forEach(d=>{
@@ -15453,7 +15528,80 @@ window.showComingSoon = function(feature) {
     {id:'golden-aura', added:2, unlocked:false, price:null, icon:null},
     {id:'angel-wings', added:3, unlocked:false, price:null, icon:ORN_ART_BASE+'angel-wings.png'},
   ];
-  const STICKER_DEFS=[]; // no stickers in the game yet
+  // ── animated sticker art (inline SVG, animated with CSS) ──
+  const STK_Y='#FFD93B', STK_INK='#2b1d0e';
+  const STK_FRAME=(inner,bg)=>'<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">'
+    +'<rect x="4" y="4" width="112" height="112" rx="22" fill="'+(bg||'#fff8e7')+'" stroke="'+STK_INK+'" stroke-width="4"/>'
+    +inner+'</svg>';
+  const STICKER_ART={
+    s1: STK_FRAME(
+      '<g class="s1face"><circle cx="48" cy="62" r="29" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<path d="M35 58 q7 -10 14 0" fill="none" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/>'
+      +'<path d="M51 58 q7 -10 14 0" fill="none" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/>'
+      +'<path d="M36 72 q12 16 24 0 q-12 6 -24 0 z" fill="'+STK_INK+'"/></g>'
+      +'<g class="s1hand"><path d="M78 84 q-10 -2 -12 -10 q-2 -8 6 -8 q6 0 8 6 l3 8 z" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4" stroke-linejoin="round"/>'
+      +'<rect x="82" y="54" width="11" height="30" rx="5.5" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<rect x="93" y="66" width="9" height="16" rx="4.5" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/></g>'
+      +'<g class="s1lines" stroke="'+STK_INK+'" stroke-width="3" stroke-linecap="round" fill="none"><path d="M105 60 l8 -4"/><path d="M107 72 l8 0"/><path d="M104 84 l8 4"/></g>'
+      , '#fff4d6'),
+    s2: STK_FRAME(
+      '<circle cx="54" cy="68" r="28" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<path d="M40 64 q6 6 12 0" fill="none" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/>'
+      +'<path d="M56 64 q6 6 12 0" fill="none" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/>'
+      +'<path d="M46 82 q8 5 16 0" fill="none" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/>'
+      +'<g class="s2hand"><path d="M78 30 q10 -8 18 0 q6 6 -2 12 l-8 4 q-8 2 -10 -6 z" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4" stroke-linejoin="round"/></g>'
+      +'<g class="s2drop"><path d="M92 34 q11 15 0 22 q-11 -7 0 -22 z" fill="#3fa9f5" stroke="#1c6fb0" stroke-width="3" stroke-linejoin="round"/>'
+      +'<ellipse class="s2shine" cx="89" cy="43" rx="2" ry="4.5" fill="#ffffff"/></g>'
+      , '#eaf6ff'),
+    s3: STK_FRAME(
+      '<g class="s3head"><circle cx="60" cy="60" r="30" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<path d="M40 54 h14" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/>'
+      +'<path d="M66 54 h14" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/>'
+      +'<path class="s3lid" d="M40 54 q7 8 14 0" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="3"/>'
+      +'<path class="s3lid" d="M66 54 q7 8 14 0" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="3"/>'
+      +'<path d="M44 67 q6 5 12 0" fill="none" stroke="#e8894a" stroke-width="4" stroke-linecap="round"/>'
+      +'<path d="M64 67 q6 5 12 0" fill="none" stroke="#e8894a" stroke-width="4" stroke-linecap="round"/>'
+      +'<path d="M50 83 q10 -7 20 0" fill="none" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/></g>'
+      , '#fff7e0'),
+    s4: STK_FRAME(
+      '<g class="s4you"><g stroke="'+STK_INK+'" stroke-width="3" stroke-linecap="round"><path d="M8 34 h12"/><path d="M4 44 h14"/><path d="M10 54 h10"/></g>'
+      +'<rect x="26" y="26" width="64" height="30" rx="8" fill="#F5C518" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<text x="58" y="47" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-weight="900" font-size="19" fill="#111">You</text></g>'
+      +'<g class="s4lose"><g stroke="'+STK_INK+'" stroke-width="3" stroke-linecap="round"><path d="M112 74 h-12"/><path d="M116 84 h-14"/><path d="M110 94 h-10"/></g>'
+      +'<rect x="30" y="66" width="64" height="30" rx="8" fill="#E53935" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<text x="62" y="87" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-weight="900" font-size="19" fill="#111">Lose</text></g>'
+      , '#fff3e0'),
+    s5: STK_FRAME(
+      '<g class="s5head"><circle cx="60" cy="58" r="22" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<path d="M51 55 q4 -5 8 0" fill="none" stroke="'+STK_INK+'" stroke-width="3" stroke-linecap="round"/>'
+      +'<path d="M61 55 q4 -5 8 0" fill="none" stroke="'+STK_INK+'" stroke-width="3" stroke-linecap="round"/>'
+      +'<path d="M53 65 q7 5 14 0" fill="none" stroke="'+STK_INK+'" stroke-width="3" stroke-linecap="round"/></g>'
+      +'<rect x="12" y="80" width="96" height="24" rx="7" fill="#8B5A2B" stroke="#4a2c12" stroke-width="4"/>'
+      +'<g class="s5hands"><ellipse cx="40" cy="79" rx="9" ry="5.5" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="3"/>'
+      +'<ellipse cx="80" cy="79" rx="9" ry="5.5" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="3"/></g>'
+      , '#fff3e0'),
+    s6: STK_FRAME(
+      '<rect x="10" y="76" width="100" height="28" rx="8" fill="#f5f5f5" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<ellipse cx="40" cy="82" rx="26" ry="11" fill="#ffffff" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<g class="s6head"><circle cx="44" cy="68" r="20" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<path d="M36 66 q4 4 8 0" fill="none" stroke="'+STK_INK+'" stroke-width="3" stroke-linecap="round"/>'
+      +'<path d="M44 66 q4 4 8 0" fill="none" stroke="'+STK_INK+'" stroke-width="3" stroke-linecap="round"/>'
+      +'<path d="M40 75 q4 3 8 0" fill="none" stroke="'+STK_INK+'" stroke-width="3" stroke-linecap="round"/></g>'
+      +'<rect class="s6blanket" x="52" y="70" width="58" height="26" rx="10" fill="#1e3a8a" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<g class="s6zzz"><text x="84" y="46" font-family="Verdana,Arial,sans-serif" font-weight="900" font-size="17" fill="#1e3a8a">z</text>'
+      +'<text x="95" y="34" font-family="Verdana,Arial,sans-serif" font-weight="900" font-size="14" fill="#1e3a8a">z</text>'
+      +'<text x="104" y="24" font-family="Verdana,Arial,sans-serif" font-weight="900" font-size="11" fill="#1e3a8a">z</text></g>'
+      , '#eef2ff')
+  };
+  window.csStickerSVG=function(id){ return STICKER_ART[id]||''; };
+  const STICKER_DEFS=[
+    {id:'s1', added:1, name:'Laugh', unlocked:false},
+    {id:'s2', added:2, name:'Phew', unlocked:false},
+    {id:'s3', added:3, name:'Tired', unlocked:false},
+    {id:'s4', added:4, name:'You Lose', unlocked:false},
+    {id:'s5', added:5, name:'Peek', unlocked:false},
+    {id:'s6', added:6, name:'Sleep', unlocked:false}
+  ];
   window.csOrnamentDefs=ORNAMENT_DEFS;
   try { window.csUnlockedOrnaments = new Set(JSON.parse(localStorage.getItem('chessstar_unlocked_ornaments')||'[]')); }
   catch(e){ window.csUnlockedOrnaments = new Set(); }
@@ -15486,9 +15634,21 @@ window.showComingSoon = function(feature) {
     if(window.csOrnamentUsedOn(ornId, piece)) return false; // already on another piece
     pieceOrnaments[piece]=ornId; saveOrnaments(); if(window._ornAnimKick) window._ornAnimKick(); return true;
   };
+  let stickerSlots=[];
+  try{ const arr=JSON.parse(localStorage.getItem('chessstar_sticker_slots')||'[]'); if(Array.isArray(arr)) stickerSlots=arr.filter(id=>STICKER_DEFS.some(s=>s.id===id)).slice(0,3); }catch(e){}
+  function saveStickerSlots(){ try{ localStorage.setItem('chessstar_sticker_slots', JSON.stringify(stickerSlots)); }catch(e){} }
+  window.csStickerSelected=function(){ return stickerSlots.filter(id=>window.csIsStickerUnlocked(id)); };
+  window.csStickerToggle=function(id){
+    if(!window.csIsStickerUnlocked(id)) return false;
+    const i=stickerSlots.indexOf(id);
+    if(i>=0) stickerSlots.splice(i,1);
+    else { if(stickerSlots.length>=3) stickerSlots.shift(); stickerSlots.push(id); }
+    saveStickerSlots(); return true;
+  };
   window.csStickerSlots=function(){
-    const unlocked=STICKER_DEFS.filter(s=>s.unlocked);
-    return [0,1,2].map(i=> unlocked.length ? (unlocked[i]||null) : 'none');
+    const unlocked=STICKER_DEFS.filter(s=>window.csIsStickerUnlocked(s.id));
+    if(!unlocked.length) return ['none','none','none'];
+    return [0,1,2].map(i=> (stickerSlots[i] && unlocked.some(s=>s.id===stickerSlots[i])) ? stickerSlots[i] : null);
   };
 
   // ── ornament drawing (piece space: x centred, bottom +8, top -34.5) ──
@@ -15606,11 +15766,11 @@ window.showComingSoon = function(feature) {
     const stWrap=document.getElementById('sdStkSlots');
     if(stWrap){
       const slots=window.csStickerSlots(piece);
-      const anyUnlocked=STICKER_DEFS.some(s=>s.unlocked);
+      const anyUnlocked=STICKER_DEFS.some(s=>window.csIsStickerUnlocked(s.id));
       stWrap.innerHTML = slots.map(id=>{
         if(id==='none') return '<div class="sdStickerSlot">'+esc(tr('cos.none','None'))+'</div>';
         if(!id) return '<div class="sdStickerSlot">'+esc(anyUnlocked?tr('cos.notSelected','Not selected'):tr('cos.none','None'))+'</div>';
-        return '<div class="sdStickerSlot on">'+esc(id)+'</div>';
+        return '<div class="sdStickerSlot on"><div class="stk-art loop stk-mini">'+window.csStickerSVG(id)+'</div></div>';
       }).join('');
     }
   }
@@ -15697,14 +15857,17 @@ window.showComingSoon = function(feature) {
     } else if(cosList==='sticker'){
       if(title) title.textContent=tr('cos.pickSticker','CHOOSE STICKER');
       body.classList.add('cosListV');
-      const unlocked=STICKER_DEFS.filter(s=>s.unlocked);
+      const unlocked=STICKER_DEFS.filter(s=>window.csIsStickerUnlocked(s.id));
       if(!unlocked.length){
         body.innerHTML='<div class="cosEmpty"><b>'+esc(tr('cos.soon','Coming soon'))+'</b></div>';
       } else {
         unlocked.forEach(st=>{
-          const item=document.createElement('button'); item.type='button'; item.className='cosItem';
-          item.innerHTML='<div class="cosItemName">'+esc(st.name||st.id)+'</div>';
-          item.onclick=()=>window.csCosBack();
+          const on=stickerSlots.includes(st.id);
+          const item=document.createElement('button'); item.type='button'; item.className='cosItem'+(on?' on':'');
+          const art=document.createElement('div'); art.className='cosStickerArt stk-art loop'; art.innerHTML=window.csStickerSVG(st.id); item.appendChild(art);
+          const nm=document.createElement('div'); nm.className='cosItemName'; nm.textContent=st.name||st.id; item.appendChild(nm);
+          const sub=document.createElement('div'); sub.className='cosItemSub'+(on?' on':''); sub.textContent = on ? tr('cos.equipped','Equipped') : tr('cos.tapSelect','Tap to select'); item.appendChild(sub);
+          item.onclick=()=>{ window.csStickerToggle(st.id); renderCosList(); renderCosSlots(); };
           body.appendChild(item);
         });
       }
@@ -15805,15 +15968,14 @@ window.showComingSoon = function(feature) {
         });
       });
     }));
-    // Stickers — none yet
+    // Stickers
     wrap.appendChild(catSection('stickers','cos.stickers', body=>{
-      const list=STICKER_DEFS.slice().sort((a,b)=>((b.unlocked?1:0)-(a.unlocked?1:0)) || ((a.added||0)-(b.added||0)));
+      const list=STICKER_DEFS.slice().sort((a,b)=>((window.csIsStickerUnlocked(b.id)?1:0)-(window.csIsStickerUnlocked(a.id)?1:0)) || ((a.added||0)-(b.added||0)));
       if(!list.length){ body.innerHTML='<div class="cosEmpty"><b>'+esc(tr('cos.soon','Coming soon'))+'</b></div>'; return; }
       list.forEach(st=>{
-        const pic=document.createElement('div');
-        if(st.icon){ const im=document.createElement('img'); im.src=st.icon; im.style.cssText='width:56px;height:56px;object-fit:contain;border-radius:8px;'; pic.appendChild(im); }
-        else { pic.textContent=st.name||st.id; pic.style.cssText='width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#f1c40f;'; }
-        body.appendChild(catCard(pic, st.name||st.id, st.unlocked?'':tr('cos.locked','Locked'), st.unlocked?'owned':'locked', null, ()=>openStickerPreview(st)));
+        const unlocked=window.csIsStickerUnlocked(st.id);
+        const pic=document.createElement('div'); pic.className='catStickerArt stk-art loop'; pic.innerHTML=window.csStickerSVG(st.id);
+        body.appendChild(catCard(pic, st.name||st.id, unlocked?'':tr('cos.locked','Locked'), unlocked?'owned':'locked', null, ()=>openStickerPreview(st)));
       });
     }));
   };
@@ -15854,10 +16016,11 @@ window.showComingSoon = function(feature) {
   }
   function openStickerPreview(st){
     ornPrevOrn=null;
-    const title=document.getElementById('catPrevTitle'); if(title) title.textContent=(st.name||st.id).toUpperCase();
+    const unlocked=window.csIsStickerUnlocked(st.id);
+    const title=document.getElementById('catPrevTitle'); if(title) title.textContent=(st.name||st.id).toUpperCase()+(unlocked?'':'  🔒');
     const cv=document.getElementById('catPrevCanvas'); if(cv) cv.style.display='none';
     const im=document.getElementById('catPrevImg'); if(im) im.style.display='none';
-    const s=document.getElementById('catPrevSticker'); if(s){ s.style.display='flex'; s.textContent=st.name||st.id; }
+    const s=document.getElementById('catPrevSticker'); if(s){ s.style.display='flex'; s.innerHTML='<div class="stk-art loop stk-large">'+window.csStickerSVG(st.id)+'</div>'; }
     const row=document.getElementById('catPrevRow'); if(row) row.style.display='none';
     openCatPreview();
   }
@@ -16045,6 +16208,157 @@ window.showComingSoon = function(feature) {
   setTimeout(inboxPoll, 700);
   setInterval(inboxPoll, 15000);
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') inboxPoll(); });
+})();
+</script>
+<script>
+// ══════════════════════════════════════════════════════════════════
+// IN-GAME STICKERS — message button, picker, playback + cooldown
+// ══════════════════════════════════════════════════════════════════
+(function(){
+  'use strict';
+  const root=document.getElementById('root'); if(!root) return;
+  const GAME_SCREENS=new Set(['classicScreen','gtsScreen','qocScreen','lpsScreen','trainScreen']);
+  const COOLDOWN=3000, PLAY_MS=1000, FREEZE_MS=500, COLLAPSE_MS=340;
+
+  // ── DOM ──
+  const wrap=document.createElement('div'); wrap.id='stkMsgWrap';
+  const panel=document.createElement('div'); panel.id='stkMsgPanel';
+  const btn=document.createElement('div'); btn.id='stkMsgBtn'; btn.className='ready';
+  btn.innerHTML='<span class="stkIco stkIcoBase">🗨️</span><span class="stkIco stkIcoFill">🗨️</span>';
+  wrap.appendChild(panel); wrap.appendChild(btn); root.appendChild(wrap);
+  const layer=document.createElement('div'); layer.id='csStickerLayer'; root.appendChild(layer);
+  const fill=btn.querySelector('.stkIcoFill');
+
+  const activeScr=()=>{ const a=document.querySelector('.screen.active'); return (a && GAME_SCREENS.has(a.id)) ? a : null; };
+  function refreshShow(){
+    const on=!!activeScr();
+    if(on) root.setAttribute('data-stk-game','1'); else root.removeAttribute('data-stk-game');
+    if(!on) closePanel();
+  }
+  const mo=new MutationObserver(refreshShow);
+  mo.observe(root,{subtree:true,attributes:true,attributeFilter:['class']});
+  setTimeout(refreshShow,0);
+
+  // ── picker ──
+  function closePanel(){ panel.classList.remove('open'); }
+  function pickableStickers(){
+    try{
+      let sel=window.csStickerSelected ? window.csStickerSelected() : [];
+      let defs=window.csStickerDefs||[];
+      if(!sel.length) sel=defs.filter(s=>window.csIsStickerUnlocked && window.csIsStickerUnlocked(s.id)).map(s=>s.id);
+      return {ids:sel, defs};
+    }catch(e){ return {ids:[],defs:[]}; }
+  }
+  function renderPanel(){
+    const {ids,defs}=pickableStickers();
+    panel.innerHTML='';
+    if(!ids.length){
+      const e=document.createElement('div'); e.className='stkEmpty'; e.textContent='No stickers yet — unlock them from boxes and select them in Cosmetics.';
+      panel.appendChild(e); return;
+    }
+    ids.forEach(id=>{
+      const st=defs.find(s=>s.id===id); if(!st) return;
+      const b=document.createElement('div'); b.className='stkPick'; b.title=st.name||id;
+      const art=document.createElement('div'); art.className='stk-art loop'; art.innerHTML=window.csStickerSVG?window.csStickerSVG(id):'';
+      b.appendChild(art);
+      b.onclick=(e)=>{ e.stopPropagation(); closePanel(); playSticker(id); };
+      panel.appendChild(b);
+    });
+  }
+  btn.addEventListener('click', function(e){
+    e.stopPropagation();
+    if(btn.classList.contains('cool')) return;
+    if(panel.classList.contains('open')){ closePanel(); return; }
+    renderPanel(); panel.classList.add('open');
+  });
+  panel.addEventListener('click', e=>e.stopPropagation());
+  root.addEventListener('click', function(e){ if(!wrap.contains(e.target)) closePanel(); });
+
+  // ── cooldown (fills from bottom to top, opaque below the line) ──
+  let coolStart=0, coolEnd=0, coolRaf=0;
+  function coolTick(){
+    const p=Math.min(1, Math.max(0,(performance.now()-coolStart)/COOLDOWN));
+    if(p>=1){
+      coolRaf=0; btn.classList.remove('cool'); btn.classList.add('ready');
+      fill.style.clipPath='inset(100% 0 0 0)'; return;
+    }
+    fill.style.clipPath='inset('+((1-p)*100).toFixed(1)+'% 0 0 0)';
+    coolRaf=requestAnimationFrame(coolTick);
+  }
+  function startCooldown(){
+    coolStart=performance.now(); coolEnd=coolStart+COOLDOWN;
+    btn.classList.remove('ready'); btn.classList.add('cool');
+    if(!coolRaf) coolRaf=requestAnimationFrame(coolTick);
+  }
+
+  // ── find a controlled piece, convert to root coordinates ──
+  const MAP={
+    classicScreen:{cv:'classicCanvas', fx:(c,r)=>(c+0.5)/8, fy:(c,r)=>r/8},
+    gtsScreen:{cv:'gtsCanvas', fx:(c,r)=>(c+0.5)/8, fy:(c,r)=>((typeof gtsFlip!=='undefined'&&gtsFlip)?(7-r):r)/8},
+    qocScreen:{cv:'qocCanvas', fx:(c,r)=>(c+0.5)/8, fy:(c,r)=>r/8},
+    lpsScreen:{cv:'lpsCanvas', fx:(c,r)=>(16+c*40+20)/352, fy:(c,r)=>(16+r*40)/352},
+    trainScreen:{cv:'trainCanvas', fx:(c,r)=>(c+0.5)/7, fy:(c,r)=>r/7}
+  };
+  function ownPieces(scrId){
+    const out=[];
+    try{
+      if(scrId==='classicScreen'){
+        for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=ccBoard[r][c]; if(p&&p.c===classicPlayerColor) out.push({r,c,sel:!!(ccSel&&ccSel.r===r&&ccSel.c===c)});}
+      } else if(scrId==='gtsScreen'){
+        if(typeof gtsLongMode!=='undefined'&&gtsLongMode) return out;
+        const my=window.gtsPlayerColor||'w';
+        for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=gtsBoard[r][c]; if(p&&p.c===my&&p.t!=='SAFE') out.push({r,c,sel:!!(gtsSel&&gtsSel.r===r&&gtsSel.c===c)});}
+      } else if(scrId==='qocScreen'){
+        const my=window.qocPlayerColor||'w';
+        for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=qocBoard[r][c]; if(p&&p.c===my) out.push({r,c,sel:!!(qocSel&&qocSel.r===r&&qocSel.c===c)});}
+      } else if(scrId==='lpsScreen'){
+        for(let y=0;y<8;y++)for(let x=0;x<8;x++){const p=lpsBoard[y][x]; if(p&&p.player===0) out.push({r:y,c:x,sel:!!(lpsSel&&lpsSel.x===x&&lpsSel.y===y)});}
+      } else if(scrId==='trainScreen'){
+        if(typeof train!=='undefined'&&train&&train.player) out.push({r:train.player.y,c:train.player.x,sel:true});
+      }
+    }catch(e){}
+    return out;
+  }
+  function canvasPointToRoot(cv,fx,fy){
+    const rr=root.getBoundingClientRect();
+    const scale=rr.width/(root.offsetWidth||360);
+    const cr=cv.getBoundingClientRect();
+    const bx=rr.left+root.clientLeft*scale, by=rr.top+root.clientTop*scale;
+    return { x:(cr.left-bx)/scale + fx*cr.width/scale, y:(cr.top-by)/scale + fy*cr.height/scale };
+  }
+  function targetPos(scrId){
+    const m=MAP[scrId]; if(!m) return null;
+    const cv=document.getElementById(m.cv); if(!cv) return null;
+    const pieces=ownPieces(scrId);
+    let chosen=pieces.find(p=>p.sel);
+    if(!chosen && pieces.length){
+      let best=1e9;
+      pieces.forEach(p=>{const d=Math.pow(p.c-3.5,2)+Math.pow(p.r-3.5,2); if(d<best){best=d;chosen=p;}});
+    }
+    const fx=chosen?m.fx(chosen.c,chosen.r):0.5;
+    const fy=chosen?m.fy(chosen.c,chosen.r):0.25;
+    let pos=canvasPointToRoot(cv,fx,fy);
+    pos.x=Math.max(46,Math.min(314,pos.x));
+    pos.y=Math.max(92,pos.y);
+    return pos;
+  }
+
+  // ── play one sticker above a controlled piece ──
+  function playSticker(id){
+    if(!id || btn.classList.contains('cool')) return;
+    const scr=activeScr(); if(!scr) return;
+    const pos=targetPos(scr.id); if(!pos) return;
+    startCooldown();
+    const b=document.createElement('div'); b.className='stkBubble';
+    b.style.left=pos.x+'px'; b.style.top=pos.y+'px';
+    const svg=window.csStickerSVG?window.csStickerSVG(id):'';
+    b.innerHTML='<div class="stkBubbleIn pop"><div class="stkArt"><div class="stk-art once">'+svg+'</div></div></div>';
+    layer.appendChild(b);
+    setTimeout(()=>{ const inn=b.querySelector('.stkBubbleIn'); if(inn) inn.classList.remove('pop'); }, 240);
+    // animation plays once (~1s) and holds its last frame, then freezes 0.5s, then collapses back to the piece
+    setTimeout(()=>{ b.classList.add('collapse'); }, PLAY_MS+FREEZE_MS);
+    setTimeout(()=>{ b.remove(); }, PLAY_MS+FREEZE_MS+COLLAPSE_MS+60);
+  }
 })();
 </script>
 </body>
