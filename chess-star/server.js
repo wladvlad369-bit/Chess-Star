@@ -89,16 +89,28 @@ function ensureTestParcels(a) {
       changed = true;
     }
   }
-  // Test parcel for the account named "OH": 3 Giant Boxes.
-  if (name === "oh") {
-    const hasOh = a.parcels.some((p) => p && p.test === "oh-giant");
-    if (!hasOh) {
+  // Test parcels for the account named "OH" / "ohio": 3 Makeup Pouches and 3 Cosmetic Bags.
+  if (name === "oh" || name === "ohio") {
+    const hasM = a.parcels.some((p) => p && p.test === "oh-makeup");
+    if (!hasM) {
       a.parcels.push({
-        id: "p_" + Date.now().toString(36),
+        id: "p_" + Date.now().toString(36) + "m",
         from: "ChessStar",
-        test: "oh-giant",
+        test: "oh-makeup",
         createdAt: Date.now(),
-        items: [{ id: "giant-box", qty: 3, left: 3 }],
+        items: [{ id: "makeup-pouch", qty: 3, left: 3 }],
+      });
+      a.parcel_seeded = true;
+      changed = true;
+    }
+    const hasC = a.parcels.some((p) => p && p.test === "oh-cosmetic");
+    if (!hasC) {
+      a.parcels.push({
+        id: "p_" + Date.now().toString(36) + "c",
+        from: "ChessStar",
+        test: "oh-cosmetic",
+        createdAt: Date.now(),
+        items: [{ id: "cosmetic-bag", qty: 3, left: 3 }],
       });
       a.parcel_seeded = true;
       changed = true;

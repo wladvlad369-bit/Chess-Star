@@ -75,4 +75,4 @@ Transcribed from the handwritten "Drop rate chances" table.
 - All other tiers give the simple **Box**.
 - The full drop tables for Box, Big Box and Giant Box live in `BOX_DROPS`, `BIG_DROPS` and `GIANT_DROPS` in `public/index.html`.
 - **Giant Box** is active as a box type (`csOpenBox('giant', kind, norm)`). It is 35% bigger than Big Box (scale 1.485 = 1.1 * 1.35) and uses 5 firework shots. No reward tier gives it yet.
-- Makeup Pouch and Cosmetic Bag are not active in the game yet.
+- **Makeup Pouch** (`makeup-pouch`) and **Cosmetic Bag** (`cosmetic-bag`) are active box types too; their opening frames are in `public/icons/box/makeup-pouch/` and `public/icons/box/cosmetic-bag/` (made by `tools/gen_cosmetic_box_art.py`). The test account named `oh` or `ohio` gets 3 Makeup Pouches and 3 Cosmetic Bags as parcels.

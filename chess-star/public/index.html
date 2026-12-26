@@ -448,6 +448,8 @@ body.lightTheme .msClaimBtn.done{border-color:#a8a8a8;background:#e0e0e0;color:#
 .boxWrap{position:absolute;left:-10px;top:128px;width:380px;height:330px;transform-origin:50% 74%;--bs:.8;transform:scale(var(--bs));}
 #boxOverlay[data-box="big"] .boxWrap{--bs:1.1;}
 #boxOverlay[data-box="giant"] .boxWrap{--bs:1.485;}
+#boxOverlay[data-box="makeup-pouch"] .boxWrap{--bs:1.0;}
+#boxOverlay[data-box="cosmetic-bag"] .boxWrap{--bs:1.1;}
 .boxImg{position:absolute;left:0;top:0;width:380px;height:330px;object-fit:contain;display:block;pointer-events:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55));}
 .boxGlow{position:absolute;left:71px;top:28px;width:220px;height:220px;object-fit:contain;pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .35s ease,transform .35s ease;mix-blend-mode:screen;will-change:opacity,transform;}
 .boxGlow.dim{opacity:.42;transform:scale(.72);}
@@ -6046,14 +6048,39 @@ function refreshSaveCode(){
   const box = document.getElementById('saveCodeBox');
   if(box) box.textContent = buildSaveCode();
 }
+// Copy text to the clipboard for real. Tries the async Clipboard API first and
+// falls back to execCommand when the API is missing or blocked. Resolves true
+// only when the browser confirms the copy.
+function csCopyText(text){
+  const t = String(text == null ? '' : text);
+  const fallback = () => {
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = t;
+      ta.setAttribute('readonly','');
+      ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0';
+      ta.style.width = '1px'; ta.style.height = '1px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select(); ta.setSelectionRange(0, t.length);
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch(e){ return false; }
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(t).then(()=>true, ()=>fallback());
+  }
+  return Promise.resolve(fallback());
+}
+window.csCopyText = csCopyText;
 function copySaveCode(){
   const code = buildSaveCode();
   refreshSaveCode();
-  try {
-    if(navigator.clipboard) navigator.clipboard.writeText(code);
-  } catch(e){}
   const box = document.getElementById('saveCodeBox');
-  if(box){ const orig=box.textContent; box.textContent='COPIED!'; setTimeout(()=>{box.textContent=orig;},900); }
+  csCopyText(code).then(ok=>{
+    if(box){ const orig=box.textContent; box.textContent=ok?'COPIED!':'COPY FAILED'; setTimeout(()=>{box.textContent=orig;},900); }
+    if(!ok && typeof showToast==='function') showToast('Cannot copy — copy the code by hand');
+  });
 }
 
 function pasteFromClipboard(inputId){
@@ -7152,8 +7179,9 @@ function qocApplyPerk(perk){
   window.copySaveCode = function(){
     const c = myCode || '';
     if(!c){ showToast('No account — create one first'); return; }
-    navigator.clipboard?.writeText('#'+c);
-    showToast('Code copied');
+    csCopyText('#'+c).then(ok=>{
+      showToast(ok ? 'Code copied' : 'Cannot copy — copy the code by hand');
+    });
   };
   window.loadSaveCode = async function(){
     const inp = $('codeImportBox');
@@ -14106,6 +14134,30 @@ window.showComingSoon = function(feature) {
   };
   window.CS_MAKEUP_POUCH = MAKEUP_POUCH;
   window.CS_COSMETIC_BAG = COSMETIC_BAG;
+  // Makeup Pouch and Cosmetic Bag are real, openable box types (used by the test
+  // parcels on the "ohio" account). Their opening frames live in their icon folders.
+  window.CS_BOXES['makeup-pouch'] = {
+    name: MAKEUP_POUCH.name,
+    img: '/icons/box/makeup-pouch/box-closed.webp',
+    icon: MAKEUP_POUCH.icon,
+    frames: '/icons/box/makeup-pouch/',
+    count: MAKEUP_POUCH.count,
+    drops: MAKEUP_POUCH.drops,
+    shots: 2,
+    scale: 1.0,
+    bonus: MAKEUP_POUCH.bonus
+  };
+  window.CS_BOXES['cosmetic-bag'] = {
+    name: COSMETIC_BAG.name,
+    img: '/icons/box/cosmetic-bag/box-closed.webp',
+    icon: COSMETIC_BAG.icon,
+    frames: '/icons/box/cosmetic-bag/',
+    count: COSMETIC_BAG.count,
+    drops: COSMETIC_BAG.drops,
+    shots: 3,
+    scale: 1.1,
+    bonus: COSMETIC_BAG.bonus
+  };
 
   const STAGE_FRAMES = 6;   // frames per flap opening (s<stage>_1 .. s<stage>_6)
   const FRAME_MS = 72;      // ~0.43 s per flap
@@ -14584,6 +14636,10 @@ window.showComingSoon = function(feature) {
     html += dcTableForBox(window.CS_BOXES.big, lang, T);
     html += '<div class="dropSep"></div>';
     html += dcTableForBox(window.CS_BOXES.giant, lang, T);
+    html += '<div class="dropSep"></div>';
+    html += dcTableForBox(window.CS_BOXES['makeup-pouch'], lang, T);
+    html += '<div class="dropSep"></div>';
+    html += dcTableForBox(window.CS_BOXES['cosmetic-bag'], lang, T);
     html += '</div>';
     // Section 2: Cosmetics (cosmetic items + their sources)
     html += '<div class="setSection"><h3>'+T.cosmetics+'</h3>';
@@ -14604,12 +14660,6 @@ window.showComingSoon = function(feature) {
     });
     html += '</table>';
     html += '<div style="font-size:8.5px;color:#a08060;margin-top:4px;">'+T.note+'</div>';
-    html += '</div>';
-    // Section 3: Future (Makeup Pouch, Cosmetic Bag)
-    html += '<div class="setSection"><h3>'+T.future+'</h3>';
-    html += dcTableForBox(window.CS_MAKEUP_POUCH, lang, T);
-    html += '<div class="dropSep"></div>';
-    html += dcTableForBox(window.CS_COSMETIC_BAG, lang, T);
     html += '</div>';
     body.innerHTML = html;
   };
@@ -16071,9 +16121,12 @@ window.showComingSoon = function(feature) {
   function acctCode(){
     try{ return localStorage.getItem('chessstar_acct_code') || window.myCode || ''; }catch(e){ return window.myCode||''; }
   }
-  function giantName(){
-    const b=window.CS_BOXES && window.CS_BOXES.giant, l=window.currentLang||'en';
-    return (b&&b.name&&(b.name[l]||b.name.en))||'Giant Box';
+  function parcelBoxId(id){
+    return id==='giant-box' ? 'giant' : (id==='big-box' ? 'big' : (id==='makeup-pouch' ? 'makeup-pouch' : (id==='cosmetic-bag' ? 'cosmetic-bag' : 'box')));
+  }
+  function parcelBoxInfo(id){
+    const b=window.CS_BOXES && window.CS_BOXES[parcelBoxId(id)], l=window.currentLang||'en';
+    return {name:(b&&b.name&&(b.name[l]||b.name.en))||'Box', icon:(b&&b.icon)||'/icons/box/giant/icon.webp'};
   }
   // A parcel signature changes only when a new parcel arrives (not when a box is opened).
   function inboxSig(list){
@@ -16146,21 +16199,23 @@ window.showComingSoon = function(feature) {
     markSeen(); // the inbox was opened: the alert badge goes away
     if(!parcels.length) return;
     parcels.forEach(p=>{
-      const items=p.items||[];
-      const left=items.reduce((n,i)=>n+(i.left||0),0);
-      const total=items.reduce((n,i)=>n+(i.qty||0),0);
+      const items=(p.items||[]).filter(i=>(i.qty||0)>0);
+      items.forEach((item,idx)=>{
+      const left=item.left||0, total=item.qty||0;
+      const info=parcelBoxInfo(item.id);
       const card=document.createElement('div'); card.className='parcelCard';
       card.innerHTML =
         '<div class="parcelHead"><b>'+esc(tr('inbox.parcel','PARCEL'))+'</b><span>'+esc(tr('inbox.from','From'))+': '+esc(p.from||'ChessStar')+'</span></div>'
         +'<div class="parcelRow">'
-        +  '<div class="parcelImg"><img src="/icons/box/giant/icon.webp" alt=""></div>'
-        +  '<div class="parcelInfo"><div class="parcelName">'+esc(giantName())+' ×'+total+'</div>'
+        +  '<div class="parcelImg"><img src="'+esc(info.icon)+'" alt=""></div>'
+        +  '<div class="parcelInfo"><div class="parcelName">'+esc(info.name)+' ×'+total+'</div>'
         +    '<div class="parcelQty">'+left+' '+esc(tr('inbox.left','left'))+'</div></div>'
         +  (left>0 ? '<button class="parcelBtn" type="button">'+esc(tr('inbox.open','OPEN'))+'</button>' : '<div class="parcelDone">✓ '+esc(tr('inbox.opened','OPENED'))+'</div>')
         +'</div>';
       const btn=card.querySelector('.parcelBtn');
       if(btn) btn.onclick=()=>openParcelItem(code, p, btn);
       body.appendChild(card);
+      });
     });
   }
   function openParcelItem(code, parcel, btn){
@@ -16173,7 +16228,7 @@ window.showComingSoon = function(feature) {
         parcels=Array.isArray(j.parcels)?j.parcels:parcels;
         try{ render(); }catch(e){}
         if(window.csOpenBox){
-          const boxId = item.id==='giant-box' ? 'giant' : (item.id==='big-box' ? 'big' : 'box');
+          const boxId = parcelBoxId(item.id);
           window.csOpenBox(boxId);
         }
       })
