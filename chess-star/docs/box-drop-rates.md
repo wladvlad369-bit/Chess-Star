@@ -75,8 +75,10 @@ Transcribed from the handwritten "Drop rate chances" table.
 - All other tiers give the simple **Box**.
 - The full drop tables for Box, Big Box and Giant Box live in `BOX_DROPS`, `BIG_DROPS` and `GIANT_DROPS` in `public/index.html`.
 - **Giant Box** is active as a box type (`csOpenBox('giant', kind, norm)`). It is 35% bigger than Big Box (scale 1.485 = 1.1 * 1.35) and uses 5 firework shots. No reward tier gives it yet.
-- **Makeup Pouch** (`makeup-pouch`) and **Cosmetic Bag** (`cosmetic-bag`) are active box types too. Their closed/open frames (`box-closed.webp` = the pouch/bag icon, `box-open.webp` = top unfolded / zipped open) are made by `tools/gen_cosmetic_box_icons.py`. One tap opens them: the icon splits open, bright light with rays comes out, then the drop menu appears. The test account named `oh` or `ohio` gets 3 Makeup Pouches and 3 Cosmetic Bags as parcels.
+- **Makeup Pouch** (`makeup-pouch`) and **Cosmetic Bag** (`cosmetic-bag`) are active box types too. Their closed/open frames (`box-closed.webp` = the pouch/bag icon, `box-open.webp` = top unfolded / zipped open) are made by `tools/gen_cosmetic_box_icons.py`. One tap opens them: the icon splits open, bright light with rays comes out, then the drop menu appears. The test account named `oh` or `ohio` gets 5 Makeup Pouches, 5 Cosmetic Bags and a **New pieces** parcel (Rook + Knight) as packages. Opened packages stay in the Package tab as history (`OPENED` / `CLAIMED`) — they are never removed. Claiming **New pieces** unlocks the piece types on that account (`unlocked_pieces` on the server, mirrored in `localStorage` as `chessstar_unlocked_pieces_<code>`).
 - The emerald bonus is rolled **once per box** (whole pouch = 10%, whole bag = 15%), not per pick.
+- **1v1 events** (Classic, GTS, Queens On Color and future ones) have no piece-type picker: you control every piece. Instead a readiness gate shows how many required pieces are unlocked (`?/total`); Play is enabled when all required pieces are unlocked. Play for Fun writes that all pieces are unlocked for the match and is always playable.
+- In **GTS** the safe is drawn lower on its square (same drop as the pieces), so its HP bar stays inside the safe's own square and pieces from the row above never hide it.
 
 ## Cosmetic drops and fallbacks (`csResolveDrops` in `public/index.html`)
 

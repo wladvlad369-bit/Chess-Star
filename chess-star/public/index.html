@@ -567,6 +567,32 @@ body.lightTheme .boxRwCount small{color:#7a4e20;}
 #ppGo{background:#1a3a05;color:#4caf50;border-color:#4caf50;}
 #ppGo:disabled{opacity:.4;cursor:not-allowed;}
 #ppGo:not(:disabled):hover{background:#4caf50;color:#000;}
+/* 1v1 readiness gate: no piece picking, just how many required pieces are unlocked */
+#pvp1Modal{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;justify-content:center;align-items:center;z-index:240;padding:14px;}
+#pvp1Modal.show{display:flex;}
+#pvp1Inner{background:#1a0800;border:3px solid #f1c40f;border-radius:14px;padding:16px 14px;max-width:340px;width:100%;}
+#pvp1Inner h2{color:#f1c40f;text-align:center;font-size:15px;letter-spacing:3px;margin-bottom:6px;}
+#pvp1Sub{color:#a08060;font-size:10px;text-align:center;letter-spacing:1px;margin-bottom:8px;}
+#pvp1Count{color:#f1c40f;text-align:center;font-size:12px;margin-bottom:10px;font-weight:bold;letter-spacing:1px;}
+#pvp1Grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;}
+#pvp1Grid .ppCard{cursor:default;}
+#pvp1Grid .ppCard.ok{border-color:#4caf50;background:#0f2404;opacity:1;filter:none;}
+#pvp1Grid .ppCard.funAvail{border-color:#8bc34a;background:#0f1e04;opacity:.9;filter:none;}
+#pvp1Grid .ppCard.locked{opacity:.45;filter:grayscale(.6);}
+#pvp1Grid .ppCard .ppNeed{font-size:8px;color:#e74c3c;letter-spacing:.3px;margin-top:3px;font-weight:bold;line-height:1.15;}
+#pvp1Grid .ppCard.funAvail .ppNeed{color:#8bc34a;}
+#pvp1Fun{display:none;text-align:center;font-size:10px;color:#8bc34a;font-weight:bold;letter-spacing:.5px;margin:0 0 10px;line-height:1.4;}
+#pvp1Fun.show{display:block;}
+#pvp1Btns{display:flex;gap:8px;}
+#pvp1Btns button{flex:1;padding:10px;border-radius:6px;font-weight:bold;letter-spacing:2px;cursor:pointer;font-size:11px;border:2px solid;}
+#pvp1Cancel{background:#1a0800;color:#a08060;border-color:#5d4037;}
+#pvp1Go{background:#1a3a05;color:#4caf50;border-color:#4caf50;}
+#pvp1Go:disabled{opacity:.4;cursor:not-allowed;}
+#pvp1Go:not(:disabled):hover{background:#4caf50;color:#000;}
+/* Packages: New pieces claim + kept history */
+.parcelPieceImg{gap:6px;}
+.parcelPieceGlyph{width:34px;height:34px;border-radius:8px;background:#2a1404;border:2px solid #f1c40f;color:#f1c40f;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;}
+.parcelPieceGlyph.got{opacity:.45;filter:grayscale(.6);border-color:#5d4037;}
 /* v0.08 — team lobby */
 #teamLobbyModal{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:300;}
 #teamLobbyModal.show{display:flex;}
@@ -836,7 +862,7 @@ body.lightTheme .boxRwCount small{color:#7a4e20;}
 .teamLabel{width:100%;padding:3px 10px;font-size:10px;font-weight:bold;background:rgba(10,5,0,.7);text-align:center;letter-spacing:1px;flex-shrink:0;}
 #classicCanvas{display:block;background:#f0d9b5;border:4px solid #3e2723;}
 #classicMsg{font-size:12px;color:#f1c40f;padding:5px 10px;text-align:center;background:rgba(10,5,0,.8);width:100%;flex-shrink:0;letter-spacing:1px;min-height:26px;}
-#classicEndOverlay{display:none;position:absolute;inset:0;background:rgba(0,0,0,.88);z-index:50;justify-content:center;align-items:center;}
+#classicEndOverlay{display:none;position:absolute;inset:0;background:rgba(0,0,0,.88);z-index:70;justify-content:center;align-items:center;}
 #classicEndOverlay.show{display:flex;}
 
 /* GTS */
@@ -849,7 +875,7 @@ body.lightTheme .boxRwCount small{color:#7a4e20;}
 .gtsHpSeg{flex:1;height:11px;border-radius:3px;border:1px solid #000;transition:background .3s;}
 #gtsCanvas{display:block;background:#2d1b0d;border:4px solid #3e2723;max-width:100%;height:auto;}
 #gtsMsg{font-size:11px;color:#f1c40f;padding:5px 10px;text-align:center;background:rgba(10,5,0,.8);width:100%;flex-shrink:0;min-height:24px;}
-#gtsEndOverlay{display:none;position:absolute;inset:0;background:rgba(0,0,0,.88);z-index:50;justify-content:center;align-items:center;}
+#gtsEndOverlay{display:none;position:absolute;inset:0;background:rgba(0,0,0,.88);z-index:70;justify-content:center;align-items:center;}
 #gtsEndOverlay.show{display:flex;}
 
 /* SETTINGS DRAWER */
@@ -1089,7 +1115,7 @@ body.lightTheme .evLong{color:#7a4e20;}
 #qocInfo{font-size:11px;font-weight:bold;color:#f1c40f;letter-spacing:1px;}
 #qocCanvas{display:block;background:#2d1b0d;border:4px solid #3e2723;}
 #qocMsg{font-size:11px;color:#f1c40f;padding:5px 10px;text-align:center;background:rgba(10,5,0,.8);width:100%;flex-shrink:0;min-height:24px;}
-#qocEndOverlay{display:none;position:absolute;inset:0;background:rgba(0,0,0,.88);z-index:50;justify-content:center;align-items:center;}
+#qocEndOverlay{display:none;position:absolute;inset:0;background:rgba(0,0,0,.88);z-index:70;justify-content:center;align-items:center;}
 #qocEndOverlay.show{display:flex;}
 #qocWheelOverlay{position:absolute;inset:0;background:rgba(0,0,0,.92);z-index:55;display:none;flex-direction:column;align-items:center;justify-content:center;padding:14px;}
 #qocWheelOverlay.show{display:flex;}
@@ -2567,6 +2593,21 @@ body.lightTheme .catItemName{color:#5a3a10;}
     <div id="prePickBtns">
       <button id="ppCancel" onclick="closePrePick()">✕ CANCEL</button>
       <button id="ppGo" onclick="confirmPrePick()" disabled>▶ START</button>
+    </div>
+  </div>
+</div>
+
+<!-- 1v1 readiness gate: shows required pieces unlocked (?/total) instead of a piece picker -->
+<div id="pvp1Modal" onclick="if(event.target.id==='pvp1Modal')window.closePvp1Gate()">
+  <div id="pvp1Inner">
+    <h2 data-i18n="pvp1.title">1v1 MATCH</h2>
+    <div id="pvp1Sub" data-i18n="pvp1.sub">You control your whole army in 1v1.</div>
+    <div id="pvp1Count">0 / 6 unlocked</div>
+    <div id="pvp1Grid"></div>
+    <div id="pvp1Fun"></div>
+    <div id="pvp1Btns">
+      <button id="pvp1Cancel" onclick="window.closePvp1Gate()" data-i18n="pvp1.cancel">✕ CANCEL</button>
+      <button id="pvp1Go" onclick="window.confirmPvp1Gate()">▶ PLAY</button>
     </div>
   </div>
 </div>
@@ -5234,8 +5275,23 @@ ccC.addEventListener('click',e=>{
 // ═══════════════════════════════════════════
 // GRIND THE SAFE (FIX 4: two safes, separate HP, no friendly fire, knockback adjacent, half-HP shield)
 // ═══════════════════════════════════════════
-function gtsGoMenu(){gtsRunning=false;document.getElementById('gtsEndOverlay').classList.remove('show');goTo('menuScreen');}
-function gtsReplay(){document.getElementById('gtsEndOverlay').classList.remove('show');initGTS();}
+function gtsGoMenu(){
+  gtsRunning=false; gtsGameOver=true;
+  document.getElementById('gtsEndOverlay').classList.remove('show');
+  const _ev=document.getElementById('gtsEvOverlay'); if(_ev){ _ev.classList.add('hidden'); _ev.style.opacity=''; _ev.style.transition=''; }
+  const _xm=document.getElementById('csExitModal'); if(_xm) _xm.classList.remove('show');
+  const _cf=document.getElementById('v08Confirm'); if(_cf) _cf.classList.remove('show');
+  window._csExitGame=null;
+  goTo('menuScreen');
+}
+function gtsReplay(){
+  document.getElementById('gtsEndOverlay').classList.remove('show');
+  const _ev=document.getElementById('gtsEvOverlay'); if(_ev){ _ev.classList.add('hidden'); _ev.style.opacity=''; _ev.style.transition=''; }
+  const _xm=document.getElementById('csExitModal'); if(_xm) _xm.classList.remove('show');
+  const _cf=document.getElementById('v08Confirm'); if(_cf) _cf.classList.remove('show');
+  window._csExitGame=null;
+  initGTS();
+}
 
 const gtsC=document.getElementById('gtsCanvas');
 const gtsX=gtsC.getContext('2d');
@@ -5848,18 +5904,21 @@ function gtsDrawLong(){
       const safePal=p.c==='w'
         ? {fill:'#f4f4f4',dark:'#8a8a8a',light:'#ffffff',shine:'#ffffff'}
         : {fill:'#2b2b2b',dark:'#000000',light:'#555555',shine:'#9a9a9a'};
+      // Lower the safe on its square (same drop as the pieces) so its HP bar sits
+      // inside the safe's own square and is never hidden by pieces in the row above.
+      gtsX.save();
+      gtsX.translate(0, GTL*0.30);
       drawPieceShape(gtsX,'SAFE',safePal,true);
-      // HP bar ABOVE the safe (the player's name under it no longer covers it).
-      // Falls back below only when there is no room above (safe at the top edge).
       const segW=8,segH=4,gap=2,totalW=4*segW+3*gap;
       const hpThis=p.c==='w'?gtsHpW:gtsHpB;
-      const hpSy=(py-GTL/2-10)>=0 ? -GTL/2-10 : GTL/2-6;
+      const hpSy=-GTL/2-4; // in dropped coords: just above the safe, inside its square
       for(let i=0;i<4;i++){
         const sx=-totalW/2+i*(segW+gap), sy=hpSy;
         gtsX.fillStyle = i<hpThis ? '#4caf50' : '#222';
         gtsX.beginPath();gtsX.roundRect(sx,sy,segW,segH,1.2);gtsX.fill();
         gtsX.strokeStyle='#000';gtsX.lineWidth=.8;gtsX.stroke();
       }
+      gtsX.restore();
     } else {
       // 2v2: active piece shield bubble (2 turns) with the turns left as a number
       if(p.shield>0){
@@ -5969,17 +6028,21 @@ function gtsDrawStd(){
       const safePal = p.c==='w'
         ? {fill:'#f4f4f4',dark:'#8a8a8a',light:'#ffffff',shine:'#ffffff'}
         : {fill:'#2b2b2b',dark:'#000000',light:'#555555',shine:'#9a9a9a'};
+      // Lower the safe on its square (same drop as the pieces) so its HP bar sits
+      // inside the safe's own square and is never hidden by pieces in the row above.
+      gtsX.save();
+      gtsX.translate(0, GTL*0.30);
       drawPieceShape(gtsX,'SAFE',safePal,true);
-      // HP bar ABOVE the safe; below only for the top-edge safe (no room above).
       const segW=8,segH=4,gap=2,totalW=4*segW+3*gap;
       const hpThis = p.c==='w' ? gtsHpW : gtsHpB;
-      const hpSy=(py-GTL/2-10)>=0 ? -GTL/2-10 : GTL/2-6;
+      const hpSy = -GTL/2-4; // in dropped coords: just above the safe, inside its square
       for(let i=0;i<4;i++){
         const sx=-totalW/2+i*(segW+gap), sy=hpSy;
         gtsX.fillStyle = i<hpThis ? '#4caf50' : '#222';
         gtsX.beginPath();gtsX.roundRect(sx,sy,segW,segH,1.2);gtsX.fill();
         gtsX.strokeStyle='#000';gtsX.lineWidth=.8;gtsX.stroke();
       }
+      gtsX.restore();
     } else {
       // Keep the full silhouette inside the first and last ranks.
       gtsX.translate(0, GTL*0.32);
@@ -9285,6 +9348,10 @@ function qocApplyPerk(perk){
     'drawer.inbox':'Inbox','inbox.title':'INBOX','inbox.package':'Package','inbox.chats':'Chats',
     'inbox.soon':'Coming soon','inbox.emptyPkg':'Here will come your packages',
     'inbox.parcel':'PARCEL','inbox.from':'From','inbox.open':'OPEN','inbox.left':'left','inbox.opened':'OPENED',
+    'inbox.newPieces':'NEW PIECES','inbox.claim':'CLAIM','inbox.claimed':'CLAIMED','inbox.readyClaim':'ready to claim','inbox.piecesUnlocked':'New pieces unlocked!',
+    'pvp1.title':'1v1 MATCH','pvp1.sub':'You control your whole army in 1v1.','pvp1.unlocked':'unlocked',
+    'pvp1.funAll':'Play for Fun: all pieces are unlocked for this match.','pvp1.funAccess':'FUN ACCESS',
+    'pvp1.play':'PLAY','pvp1.locked':'LOCKED','pvp1.need':'Needs {n} wins','pvp1.cancel':'✕ CANCEL',
     'inbox.loading':'Loading…','inbox.noAcct':'Sign in to see your packages.',
     'cos.title':'COSMETICS','cos.catalog':'CATALOG','cos.skin':'SKIN','cos.ornament':'ORNAMENT',
     'cos.skins':'Skins','cos.ornaments':'Ornaments',
@@ -9306,6 +9373,10 @@ function qocApplyPerk(perk){
     'drawer.inbox':'Inbox','inbox.title':'INBOX','inbox.package':'Colete','inbox.chats':'Chat-uri',
     'inbox.soon':'În curând','inbox.emptyPkg':'Aici vor veni coletele tale',
     'inbox.parcel':'COLET','inbox.from':'De la','inbox.open':'DESCHIDE','inbox.left':'rămase','inbox.opened':'DESCHIS',
+    'inbox.newPieces':'PIESE NOI','inbox.claim':'REVENDICĂ','inbox.claimed':'REVENDICAT','inbox.readyClaim':'gata de revendicat','inbox.piecesUnlocked':'Piese noi deblocate!',
+    'pvp1.title':'MECI 1v1','pvp1.sub':'În 1v1 controlezi toată armata ta.','pvp1.unlocked':'deblocate',
+    'pvp1.funAll':'Play for Fun: toate piesele sunt deblocate pentru acest meci.','pvp1.funAccess':'ACCES FUN',
+    'pvp1.play':'JOACĂ','pvp1.locked':'BLOCAT','pvp1.need':'Nevoie de {n} victorii','pvp1.cancel':'✕ ANULEAZĂ',
     'inbox.loading':'Se încarcă…','inbox.noAcct':'Conectează-te ca să vezi coletele.',
     'cos.title':'COSMETICE','cos.catalog':'CATALOG','cos.skin':'SKIN','cos.ornament':'ORNAMENT',
     'cos.skins':'Skin-uri','cos.ornaments':'Ornamente',
@@ -9327,6 +9398,10 @@ function qocApplyPerk(perk){
     'drawer.inbox':'Входящие','inbox.title':'ВХОДЯЩИЕ','inbox.package':'Посылки','inbox.chats':'Чаты',
     'inbox.soon':'Скоро','inbox.emptyPkg':'Здесь появятся твои посылки',
     'inbox.parcel':'ПОСЫЛКА','inbox.from':'От','inbox.open':'ОТКРЫТЬ','inbox.left':'осталось','inbox.opened':'ОТКРЫТО',
+    'inbox.newPieces':'НОВЫЕ ФИГУРЫ','inbox.claim':'ЗАБРАТЬ','inbox.claimed':'ЗАБРАНО','inbox.readyClaim':'готово к получению','inbox.piecesUnlocked':'Новые фигуры открыты!',
+    'pvp1.title':'МАТЧ 1v1','pvp1.sub':'В 1v1 ты управляешь всей своей армией.','pvp1.unlocked':'открыто',
+    'pvp1.funAll':'Play for Fun: все фигуры открыты для этого матча.','pvp1.funAccess':'FUN ДОСТУП',
+    'pvp1.play':'ИГРАТЬ','pvp1.locked':'ЗАКРЫТО','pvp1.need':'Нужно побед: {n}','pvp1.cancel':'✕ ОТМЕНА',
     'inbox.loading':'Загрузка…','inbox.noAcct':'Войди, чтобы увидеть посылки.',
     'cos.title':'КОСМЕТИКА','cos.catalog':'КАТАЛОГ','cos.skin':'СКИН','cos.ornament':'ОРНАМЕНТ',
     'cos.skins':'Скины','cos.ornaments':'Орнаменты',
@@ -9560,11 +9635,29 @@ function qocApplyPerk(perk){
   // Queen requires 100W and is chained with King (King must be unlocked first at 50W)
   const PIECE_UNLOCK_WINS = { P:0, R:5, N:10, B:15, K:50, Q:100 };
   window.PIECE_UNLOCK_WINS = PIECE_UNLOCK_WINS;
+  // Pieces unlocked by a package ("New pieces") are stored per account, on top of
+  // the win thresholds. Server data is mirrored into localStorage for offline use.
+  window.csExtraUnlockedPieces = window.csExtraUnlockedPieces || new Set();
+  window.csLoadExtraUnlockedPieces = function(code){
+    try{ const a=JSON.parse(localStorage.getItem('chessstar_unlocked_pieces_'+code)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; }
+  };
+  window.csSetExtraUnlockedPieces = function(code, list){
+    const arr = (Array.isArray(list)?list:[]).filter(t=>['P','R','N','B','Q','K'].includes(t));
+    if(code){ try{ localStorage.setItem('chessstar_unlocked_pieces_'+code, JSON.stringify(arr)); }catch(e){} }
+    const active = (localStorage.getItem('chessstar_acct_code')||window.myCode||'').toUpperCase();
+    if(!code || !active || code.toUpperCase()===active){
+      window.csExtraUnlockedPieces = new Set(arr);
+      try{ window.refreshPieceLocks && window.refreshPieceLocks(); }catch(e){}
+      try{ window.refreshProfileStats && window.refreshProfileStats(); }catch(e){}
+      try{ window.renderSkins && window.renderSkins(); }catch(e){}
+    }
+  };
   window.getUnlockedPieces = function(){
-    const wins = window.totalWins || 0;
-    return Object.keys(PIECE_UNLOCK_WINS).filter(k => wins >= PIECE_UNLOCK_WINS[k]);
+    return Object.keys(PIECE_UNLOCK_WINS).filter(k => window.isPieceUnlocked(k));
   };
   window.isPieceUnlocked = function(t){
+    if(t!=='P' && t!=='R' && t!=='N' && t!=='B' && t!=='Q' && t!=='K') return false;
+    if(window.csExtraUnlockedPieces && window.csExtraUnlockedPieces.has(t)) return true;
     const wins = window.totalWins || 0;
     if(t==='Q') return wins >= 100; // Queen needs 100W AND King must be unlocked
     return wins >= (PIECE_UNLOCK_WINS[t] || 0);
@@ -9575,7 +9668,7 @@ function qocApplyPerk(perk){
     Object.keys(PIECE_UNLOCK_WINS).forEach(t=>{
       const card = document.querySelector('.pieceCard.p-'+t);
       if(!card) return;
-      const unlocked = wins >= PIECE_UNLOCK_WINS[t];
+      const unlocked = !!(window.isPieceUnlocked && window.isPieceUnlocked(t));
       card.classList.toggle('unlocked', unlocked);
       if(unlocked) count++;
       const badge = card.querySelector('.lockBadge');
@@ -10356,7 +10449,7 @@ function qocApplyPerk(perk){
     const wins = window.totalWins || 0;
     document.querySelectorAll('.ppCard').forEach(card=>{
       const pt = card.getAttribute('data-pc');
-      const reallyUnlocked = wins >= (PIECE_UNLOCK_WINS[pt]||0);
+      const reallyUnlocked = !!(window.isPieceUnlocked && window.isPieceUnlocked(pt));
       const unlocked = prePickAllowLocked || reallyUnlocked;
       card.classList.toggle('locked', !unlocked);
       card.classList.remove('on');
@@ -10409,6 +10502,56 @@ function qocApplyPerk(perk){
     if(cb) cb(prePickSel.slice());
     prePickSel = [];
   };
+  // ── 1v1 READINESS GATE ──────────────────────────────────────────────
+  // In 1v1 you control every piece, so there is no piece-type picker. The gate
+  // only shows how many required pieces you have unlocked (?/total).
+  let pvp1After = null;
+  const PVP1_REQUIRED = { classic:['P','R','N','B','Q','K'], gts:['P','R','N','B','Q'], qoc:['P'], lps:['P','R','N','B','Q','K'] };
+  const PVP1_GLYPH = { P:'♟', R:'♜', N:'♞', B:'♝', Q:'♛', K:'♚' };
+  window.csRequiredPiecesFor = function(ev){ return (PVP1_REQUIRED[ev] || ['P','R','N','B','Q','K']).slice(); };
+  window.openPvp1Gate = function(ev, isFun, onPlay){
+    const req = window.csRequiredPiecesFor(ev);
+    const NAMES = { P:'Pawn', R:'Rook', N:'Knight', B:'Bishop', Q:'Queen', K:'King' };
+    const trk = (k, fb) => (typeof window.tr==='function') ? window.tr(k, fb) : fb;
+    pvp1After = onPlay;
+    const unlockedReq = req.filter(t => window.isPieceUnlocked && window.isPieceUnlocked(t)).length;
+    const allReq = unlockedReq === req.length;
+    document.getElementById('pvp1Count').textContent = unlockedReq + ' / ' + req.length + ' ' + trk('pvp1.unlocked','unlocked');
+    const grid = document.getElementById('pvp1Grid');
+    grid.innerHTML = '';
+    const WIN_NEED = window.PIECE_UNLOCK_WINS || {};
+    req.forEach(t=>{
+      const ok = !!(window.isPieceUnlocked && window.isPieceUnlocked(t));
+      const card = document.createElement('div');
+      card.className = 'ppCard ' + (ok ? 'ok' : (isFun ? 'funAvail' : 'locked'));
+      const nm = ok ? '' : (isFun ? '<div class="ppNeed">'+trk('pvp1.funAccess','FUN ACCESS')+'</div>'
+        : '<div class="ppNeed">'+trk('pvp1.need','Needs {n} wins').replace('{n}', String(WIN_NEED[t]||0))+'</div>');
+      card.innerHTML = '<div class="ppIco">'+(PVP1_GLYPH[t]||'?')+'</div><div class="ppNm">'+NAMES[t].toUpperCase()+'</div>'
+        + '<div class="lockBadge'+(ok?' open':'')+'"><img class="lockIco" src="img/'+(ok?'pd-lock-open.png':'pd-lock-closed.png')+'" alt=""></div>' + nm;
+      grid.appendChild(card);
+    });
+    const funEl = document.getElementById('pvp1Fun');
+    if(isFun){
+      funEl.textContent = trk('pvp1.funAll','Play for Fun: all pieces are unlocked for this match.');
+      funEl.classList.add('show');
+    } else { funEl.textContent = ''; funEl.classList.remove('show'); }
+    const go = document.getElementById('pvp1Go');
+    const canPlay = isFun || allReq;
+    go.disabled = !canPlay;
+    go.textContent = '▶ ' + (canPlay ? trk('pvp1.play','PLAY') : trk('pvp1.locked','LOCKED'));
+    document.getElementById('pvp1Modal').classList.add('show');
+  };
+  window.closePvp1Gate = function(){
+    document.getElementById('pvp1Modal').classList.remove('show');
+    pvp1After = null;
+  };
+  window.confirmPvp1Gate = function(){
+    const cb = pvp1After;
+    document.getElementById('pvp1Modal').classList.remove('show');
+    pvp1After = null;
+    if(cb) cb();
+  };
+
   // Wrap startSelectedEvent — in 2v2 show the picker first.
   // v0.06 — also sets per-event ownership state (CC/GTS picked types + pawn files; QOC slot partition).
   const _origStart = window.startSelectedEvent;
@@ -10417,17 +10560,6 @@ function qocApplyPerk(perk){
       const mode = window.currentMode || '1v1';
 
       const _sim = !!window.simEvent; // Play for Fun = simulation match
-
-      // ── Piece requirement gate (1v1 only, skipped in Play for Fun) ─────
-      if(mode === '1v1' && !_sim){
-        const REQUIRED = { classic:['P','R','N','B','Q','K'], gts:['P','R','N','B','Q'], qoc:['P'], lps:[] };
-        const NAMES    = { P:'Pawn', R:'Rook', N:'Knight', B:'Bishop', Q:'Queen', K:'King' };
-        const missing  = (REQUIRED[currentEvent]||[]).filter(t=>!window.isPieceUnlocked(t));
-        if(missing.length){
-          showToast('🔒 Unlock '+missing.map(t=>NAMES[t]).join(', ')+' to play '+currentEvent.toUpperCase());
-          return;
-        }
-      }
 
       // Reset all ownership state — anything set below applies only to this match
       window.ccPickedTypes = null;
@@ -10447,31 +10579,15 @@ function qocApplyPerk(perk){
           }
           return window.showMatchmaking ? window.showMatchmaking('LAST PIECE STANDING', _origStart, 6) : _origStart();
         }
-        // Play for Fun (1v1): also show the piece picker (locked pieces = "FUN ACCESS").
-        if(_sim && (currentEvent === 'classic' || currentEvent === 'gts')){
-          window.openPrePick('1v1', (picks)=>{
-            const typesArr = (picks || []).slice(0,1);
-            window.csSetFunPowers(typesArr);
-            if(currentEvent === 'gts'){
-              // 1v1 Play for Fun GTS: the picked type only sets the fun power level.
-              // You still control your whole army (like a normal 1v1), so do not
-              // restrict ownership to the picked type (that made an AI play for you).
-              window.gtsPickedTypes = null;
-              window.gtsPickedFiles = null;
-              window.gtsLongMode = false;
-            } else {
-              window.ccPickedTypes = new Set(typesArr);
-              window.ccPickedFiles = window.derivePawnFiles(typesArr);
-            }
-            window.teamPicks = picks;
-            const _evLabelsFun = {classic:'CLASSIC CHESS',gts:'GRIND THE SAFE',qoc:'QUEENS ON COLOR',lps:'LAST PIECE STANDING'};
-            window.showMatchmaking ? window.showMatchmaking(_evLabelsFun[currentEvent]||currentEvent, _origStart) : _origStart();
-          }, {allowLocked:true});
-          return;
-        }
-        if(_sim) window.csSetFunPowers(); // 1v1 fun match uses all pieces: unlocked = current power, locked = minimum
+        // 1v1 (all events, current and future): no piece-type picker — you control
+        // every piece. Show the readiness gate (?/required unlocked); Play for Fun
+        // writes that all pieces are unlocked for the match and is always playable.
         const _evLabels = {classic:'CLASSIC CHESS',gts:'GRIND THE SAFE',qoc:'QUEENS ON COLOR',lps:'LAST PIECE STANDING'};
-        return window.showMatchmaking ? window.showMatchmaking(_evLabels[currentEvent]||currentEvent, _origStart) : _origStart();
+        return window.openPvp1Gate(currentEvent, _sim, ()=>{
+          if(_sim) window.csSetFunPowers(); // unlocked = current power, locked = minimum
+          window.teamPicks = null;
+          window.showMatchmaking ? window.showMatchmaking(_evLabels[currentEvent]||currentEvent, _origStart) : _origStart();
+        });
       }
 
       if(currentEvent === 'qoc'){
@@ -12022,6 +12138,13 @@ window.refreshFriends=async function(){
       localStorage.setItem(LEGACY_KEYS.losses, String(next.losses));
       localStorage.setItem(LEGACY_KEYS.draws, String(next.draws));
     }catch(e){}
+
+    // Package-unlocked pieces for this account ("New pieces" claims).
+    try{
+      const extraList = Array.isArray(data.unlocked_pieces) ? data.unlocked_pieces : (code ? window.csLoadExtraUnlockedPieces(code) : []);
+      if(code) localStorage.setItem('chessstar_unlocked_pieces_'+code, JSON.stringify(extraList));
+      window.csExtraUnlockedPieces = new Set(extraList);
+    }catch(e){ window.csExtraUnlockedPieces = new Set(); }
 
     if(profile){
       if(typeof data.name==='string' && data.name){
@@ -15211,6 +15334,11 @@ window.showComingSoon = function(feature) {
   };
 
   // ── TRAINING TABLE (7×7, no turns, 8 statues) ────────────────────
+  // Expose the player's training piece to the in-game sticker module (ownPieces).
+  window.csGetTrainPieces = function(){
+    if(!train || !train.player) return [];
+    return [{x:train.player.x, y:train.player.y, t:train.piece||'P'}];
+  };
   let train=null, trainRaf=0;
   const TRAIN_SIZE=322, TRAIN_N=7;
   // a4 a6 c4 c6 e4 e6 g4 g6 — files a..g, ranks 1..7 counted from the bottom
@@ -15600,9 +15728,19 @@ window.showComingSoon = function(feature) {
     const msgTxt = tr('exit.resignedMsg','YOU RESIGNED ☠');
     const subTxt = team ? tr('exit.teamResignedSub','Your team resigned the match.') : tr('exit.soloResignedSub','You resigned the match.');
     clearBots();
+    // Close every blocking overlay so the end screen (Play Again / Main Menu) is always tappable.
+    try{
+      ['gtsEvOverlay','classicEvOverlay','qocEvOverlay'].forEach(function(id){
+        const o=el(id); if(o){ o.classList.add('hidden'); o.style.opacity=''; o.style.transition=''; }
+      });
+      const xm=el('csExitModal'); if(xm) xm.classList.remove('show');
+      const cf=el('v08Confirm'); if(cf) cf.classList.remove('show');
+    }catch(e){}
+    window._csExitGame=null;
     try{
       if(g==='gts'){
         gtsGameOver=true; gtsRunning=false; gtsRespawnToken++; clearTimeout(gtsRespawnTimer);
+        gtsRespawnWaiting=false; gtsSel=null; gtsValMoves=[];
         if(el('gtsWinMsg')) el('gtsWinMsg').textContent=msgTxt;
         if(el('gtsEndSub')) el('gtsEndSub').textContent=subTxt;
         if(el('gtsStatKills')) el('gtsStatKills').textContent=window.gtsPlayerKills||0;
@@ -16393,8 +16531,30 @@ window.showComingSoon = function(feature) {
     body.innerHTML='<div class="inboxHint">📦 '+esc(tr('inbox.emptyPkg','Here will come your packages'))+'</div>';
     markSeen(); // the inbox was opened: the alert badge goes away
     if(!parcels.length) return;
+    // Opened parcels stay in the list as history (OPENED / CLAIMED) — never removed.
     parcels.forEach(p=>{
       const items=(p.items||[]).filter(i=>(i.qty||0)>0);
+      if(!items.length) return;
+      const isPieces = p.kind==='pieces' || items.some(i=>String(i.id||'').startsWith('piece-'));
+      if(isPieces){
+        const GLYPH={P:'♟',R:'♜',N:'♞',B:'♝',Q:'♛',K:'♚'};
+        const typeOf=i=>String(i.id||'').replace(/^piece-/,'').toUpperCase();
+        const names=items.map(i=>{const t=typeOf(i); return (typeof PIECE_NAMES!=='undefined'&&PIECE_NAMES[t])||t;});
+        const left=items.reduce((n,i)=>n+((i.left||0)>0?1:0),0);
+        const card=document.createElement('div'); card.className='parcelCard parcelPieces';
+        card.innerHTML =
+          '<div class="parcelHead"><b>'+esc(tr('inbox.newPieces','NEW PIECES'))+'</b><span>'+esc(tr('inbox.from','From'))+': '+esc(p.from||'ChessStar')+'</span></div>'
+          +'<div class="parcelRow">'
+          +  '<div class="parcelImg parcelPieceImg">'+items.map(i=>{const t=typeOf(i); return '<span class="parcelPieceGlyph'+(i.left>0?'':' got')+'">'+(GLYPH[t]||'?')+'</span>';}).join('')+'</div>'
+          +  '<div class="parcelInfo"><div class="parcelName">'+esc(names.join(' + '))+'</div>'
+          +    '<div class="parcelQty">'+(left>0?esc(tr('inbox.readyClaim','ready to claim')):'✓ '+esc(tr('inbox.claimed','CLAIMED')))+'</div></div>'
+          +  (left>0 ? '<button class="parcelBtn" type="button">'+esc(tr('inbox.claim','CLAIM'))+'</button>' : '')
+          +'</div>';
+        const btn=card.querySelector('.parcelBtn');
+        if(btn) btn.onclick=()=>claimParcelPieces(code, p, btn);
+        body.appendChild(card);
+        return;
+      }
       items.forEach((item,idx)=>{
       const left=item.left||0, total=item.qty||0;
       const info=parcelBoxInfo(item.id);
@@ -16412,6 +16572,19 @@ window.showComingSoon = function(feature) {
       body.appendChild(card);
       });
     });
+  }
+  function claimParcelPieces(code, parcel, btn){
+    btn.disabled=true;
+    fetch('/api/account/parcel/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code, parcelId:parcel.id})})
+      .then(r=>r.json())
+      .then(j=>{
+        if(!j||!j.ok) throw new Error('fail');
+        parcels=Array.isArray(j.parcels)?j.parcels:parcels;
+        if(window.csSetExtraUnlockedPieces) window.csSetExtraUnlockedPieces(code, j.unlocked_pieces||[]);
+        try{ render(); }catch(e){}
+        try{ window.showToast && window.showToast('🔓 ' + tr('inbox.piecesUnlocked','New pieces unlocked!')); }catch(e){}
+      })
+      .catch(()=>{ btn.disabled=false; });
   }
   function openParcelItem(code, parcel, btn){
     const item=(parcel.items||[]).find(i=>(i.left||0)>0); if(!item) return;
@@ -16513,7 +16686,8 @@ window.showComingSoon = function(feature) {
       } else if(scrId==='lpsScreen'){
         for(let y=0;y<8;y++)for(let x=0;x<8;x++){const p=lpsBoard[y][x]; if(p&&p.player===0) out.push({r:y,c:x,t:p.type});}
       } else if(scrId==='trainScreen'){
-        if(typeof train!=='undefined'&&train&&train.player) out.push({r:train.player.y,c:train.player.x,t:train.piece||'P'});
+        // The Training Table state lives inside its own script scope: read it through the getter.
+        if(window.csGetTrainPieces) window.csGetTrainPieces().forEach(o=>out.push({r:o.y,c:o.x,t:o.t}));
       }
     }catch(e){}
     return out;

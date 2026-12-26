@@ -58,6 +58,8 @@ function newAccount(code, name, color) {
     // Inbox → Package: parcels waiting for this account (gifts, boxes, vouchers).
     parcels: [],
     parcel_seeded: false,
+    // Piece types unlocked by a package ("New pieces"), beyond the win thresholds.
+    unlocked_pieces: [],
   };
 }
 
@@ -69,6 +71,7 @@ const TEST_WW_CODE = "JJV79H4YRJKS7";
 function ensureTestParcels(a) {
   if (!a) return false;
   a.parcels = Array.isArray(a.parcels) ? a.parcels : [];
+  a.unlocked_pieces = Array.isArray(a.unlocked_pieces) ? a.unlocked_pieces : [];
   const name = String(a.name || "").trim().toLowerCase();
   const code = String(a.code || "").replace(/^#/, "").toUpperCase();
   let changed = false;
@@ -89,31 +92,63 @@ function ensureTestParcels(a) {
       changed = true;
     }
   }
-  // Test parcels for the account named "OH" / "ohio": 3 Makeup Pouches and 3 Cosmetic Bags.
+  // Test parcels for the account named "OH" / "ohio": 5 Makeup Pouches, 5 Cosmetic Bags
+  // and a "New pieces" package with the Rook and the Knight to claim.
   if (name === "oh" || name === "ohio") {
-    const hasM = a.parcels.some((p) => p && p.test === "oh-makeup");
-    if (!hasM) {
-      a.parcels.push({
-        id: "p_" + Date.now().toString(36) + "m",
-        from: "ChessStar",
-        test: "oh-makeup",
-        createdAt: Date.now(),
-        items: [{ id: "makeup-pouch", qty: 3, left: 3 }],
-      });
-      a.parcel_seeded = true;
-      changed = true;
-    }
-    const hasC = a.parcels.some((p) => p && p.test === "oh-cosmetic");
-    if (!hasC) {
-      a.parcels.push({
-        id: "p_" + Date.now().toString(36) + "c",
-        from: "ChessStar",
-        test: "oh-cosmetic",
-        createdAt: Date.now(),
-        items: [{ id: "cosmetic-bag", qty: 3, left: 3 }],
-      });
-      a.parcel_seeded = true;
-      changed = true;
+    const ensureBoxParcel = (test, id, suffix) => {
+      let p = a.parcels.find((x) => x && x.test === test);
+      if (!p) {
+        // Fresh seed: 5 boxes. Opened parcels stay in Package as history.
+        a.parcels.push({
+          id: "p_" + Date.now().toString(36) + suffix,
+          from: "ChessStar",
+          test,
+          v: 2,
+          createdAt: Date.now(),
+          items: [{ id, qty: 5, left: 5 }],
+        });
+        a.parcel_seeded = true;
+        changed = true;
+        return;
+      }
+      p.items = Array.isArray(p.items) ? p.items : [];
+      const it = p.items.find((i) => i && i.id === id);
+      if (!it) {
+        p.items.push({ id, qty: 5, left: 5 });
+        p.v = 2;
+        changed = true;
+      } else if (!p.v && (it.qty || 0) <= 3) {
+        // One-time upgrade of the old 3-box test parcel: add 5 more boxes.
+        it.qty = (it.qty || 0) + 5;
+        it.left = (it.left || 0) + 5;
+        p.v = 2;
+        changed = true;
+      } else if (!p.v) {
+        p.v = 2;
+      }
+    };
+    ensureBoxParcel("oh-makeup", "makeup-pouch", "m");
+    ensureBoxParcel("oh-cosmetic", "cosmetic-bag", "c");
+    // "New pieces" parcel: Rook and Knight stay in Package as history after CLAIM.
+    const hasPieces = a.parcels.some((p) => p && p.test === "oh-pieces");
+    if (!hasPieces) {
+      const un = new Set(a.unlocked_pieces);
+      const items = [];
+      if (!un.has("R")) items.push({ id: "piece-R", qty: 1, left: 1 });
+      if (!un.has("N")) items.push({ id: "piece-N", qty: 1, left: 1 });
+      if (items.length) {
+        a.parcels.push({
+          id: "p_" + Date.now().toString(36) + "p",
+          from: "ChessStar",
+          test: "oh-pieces",
+          kind: "pieces",
+          title: "New pieces",
+          createdAt: Date.now(),
+          items,
+        });
+        a.parcel_seeded = true;
+        changed = true;
+      }
     }
   }
   return changed;
@@ -245,6 +280,7 @@ function createPgStorage(databaseUrl) {
       replays: Array.isArray(r.replays) ? r.replays : [],
       parcels: Array.isArray(r.parcels) ? r.parcels : [],
       parcel_seeded: !!r.parcel_seeded,
+      unlocked_pieces: Array.isArray(r.unlocked_pieces) ? r.unlocked_pieces : [],
     };
   }
 
@@ -270,7 +306,8 @@ function createPgStorage(databaseUrl) {
           requests          TEXT[] NOT NULL DEFAULT '{}',
           replays           JSONB NOT NULL DEFAULT '[]'::jsonb,
           parcels           JSONB NOT NULL DEFAULT '[]'::jsonb,
-          parcel_seeded     BOOLEAN NOT NULL DEFAULT false
+          parcel_seeded     BOOLEAN NOT NULL DEFAULT false,
+          unlocked_pieces   JSONB NOT NULL DEFAULT '[]'::jsonb
         );
       `);
       // Add missing columns to existing tables (idempotent migrations)
@@ -286,6 +323,7 @@ function createPgStorage(databaseUrl) {
         "ALTER TABLE chess_accounts ADD COLUMN IF NOT EXISTS claims JSONB NOT NULL DEFAULT '{}'::jsonb",
         "ALTER TABLE chess_accounts ADD COLUMN IF NOT EXISTS parcels JSONB NOT NULL DEFAULT '[]'::jsonb",
         "ALTER TABLE chess_accounts ADD COLUMN IF NOT EXISTS parcel_seeded BOOLEAN NOT NULL DEFAULT false",
+        "ALTER TABLE chess_accounts ADD COLUMN IF NOT EXISTS unlocked_pieces JSONB NOT NULL DEFAULT '[]'::jsonb",
       ]) {
         try { await pool.query(col); } catch(e) { /* already exists */ }
       }
@@ -321,8 +359,8 @@ function createPgStorage(databaseUrl) {
     async save(a) {
       await pool.query(
         `INSERT INTO chess_accounts
-           (code, name, color, icon, wins, losses, draws, streak, best_streak, trophies, claims, last_seen, wins_updated_at, streak_updated_at, friends, requests, replays, parcels, parcel_seeded)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12,$13,$14,$15,$16,$17::jsonb,$18::jsonb,$19)
+           (code, name, color, icon, wins, losses, draws, streak, best_streak, trophies, claims, last_seen, wins_updated_at, streak_updated_at, friends, requests, replays, parcels, parcel_seeded, unlocked_pieces)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12,$13,$14,$15,$16,$17::jsonb,$18::jsonb,$19,$20::jsonb)
          ON CONFLICT (code) DO UPDATE SET
            name=EXCLUDED.name, color=EXCLUDED.color, icon=EXCLUDED.icon,
            wins=EXCLUDED.wins, losses=EXCLUDED.losses, draws=EXCLUDED.draws, streak=EXCLUDED.streak,
@@ -332,7 +370,8 @@ function createPgStorage(databaseUrl) {
            wins_updated_at=EXCLUDED.wins_updated_at,
            streak_updated_at=EXCLUDED.streak_updated_at,
            friends=EXCLUDED.friends, requests=EXCLUDED.requests,
-           replays=EXCLUDED.replays, parcels=EXCLUDED.parcels, parcel_seeded=EXCLUDED.parcel_seeded`,
+           replays=EXCLUDED.replays, parcels=EXCLUDED.parcels, parcel_seeded=EXCLUDED.parcel_seeded,
+           unlocked_pieces=EXCLUDED.unlocked_pieces`,
         [
           a.code, a.name, a.color, a.icon||"",
           a.wins, a.losses||0, a.draws||0, a.streak||0, a.best_streak||0, a.trophies||0,
@@ -341,6 +380,7 @@ function createPgStorage(databaseUrl) {
           Array.from(a.friends), Array.from(a.requests),
           JSON.stringify(a.replays),
           JSON.stringify(a.parcels || []), !!a.parcel_seeded,
+          JSON.stringify(a.unlocked_pieces || []),
         ],
       );
     },
@@ -456,7 +496,7 @@ app.post("/api/account/login", async (req, res, next) => {
     }
     ensureTestParcels(a);
     await touch(a);
-    res.json({ code: a.code, pid: pidFor(a.code), name: a.name, color: a.color, icon: a.icon||"", wins: a.wins, losses: a.losses||0, draws: a.draws||0, winrate: winrateOf(a), streak: a.streak||0, best_streak: a.best_streak||0, trophies: a.trophies||0, claims: a.claims || { wins: [], trophies: [] } });
+    res.json({ code: a.code, pid: pidFor(a.code), name: a.name, color: a.color, icon: a.icon||"", wins: a.wins, losses: a.losses||0, draws: a.draws||0, winrate: winrateOf(a), streak: a.streak||0, best_streak: a.best_streak||0, trophies: a.trophies||0, claims: a.claims || { wins: [], trophies: [] }, unlocked_pieces: a.unlocked_pieces || [] });
   } catch (e) { next(e); }
 });
 
@@ -467,7 +507,7 @@ app.get("/api/account/me", async (req, res, next) => {
     if (!a) return res.status(404).json({ error: "Not found" });
     ensureTestParcels(a);
     await touch(a);
-    res.json({ code: a.code, pid: pidFor(a.code), name: a.name, color: a.color, icon: a.icon||"", wins: a.wins, losses: a.losses||0, draws: a.draws||0, winrate: winrateOf(a), streak: a.streak||0, best_streak: a.best_streak||0, trophies: a.trophies||0, claims: a.claims || { wins: [], trophies: [] } });
+    res.json({ code: a.code, pid: pidFor(a.code), name: a.name, color: a.color, icon: a.icon||"", wins: a.wins, losses: a.losses||0, draws: a.draws||0, winrate: winrateOf(a), streak: a.streak||0, best_streak: a.best_streak||0, trophies: a.trophies||0, claims: a.claims || { wins: [], trophies: [] }, unlocked_pieces: a.unlocked_pieces || [] });
   } catch (e) { next(e); }
 });
 
@@ -499,6 +539,38 @@ app.post("/api/account/parcel/use", async (req, res, next) => {
     item.left -= 1;
     await storage.save(a);
     res.json({ ok: true, parcel, parcels: a.parcels });
+  } catch (e) { next(e); }
+});
+
+// POST /api/account/parcel/claim — claim a "New pieces" package: unlocks the
+// pieces it contains and keeps the parcel in Package as history (items left=0).
+app.post("/api/account/parcel/claim", async (req, res, next) => {
+  try {
+    const code = req.body && typeof req.body.code === "string" ? normalizeCode(req.body.code) : "";
+    const parcelId = req.body && typeof req.body.parcelId === "string" ? req.body.parcelId : "";
+    const a = await storage.get(code);
+    if (!a) return res.status(404).json({ error: "Not found" });
+    ensureTestParcels(a);
+    a.parcels = Array.isArray(a.parcels) ? a.parcels : [];
+    a.unlocked_pieces = Array.isArray(a.unlocked_pieces) ? a.unlocked_pieces : [];
+    const parcel = a.parcels.find((p) => p.id === parcelId);
+    if (!parcel) return res.status(404).json({ error: "Parcel not found" });
+    let changed = false;
+    const claimed = [];
+    (parcel.items || []).forEach((it) => {
+      if (!it || (it.left || 0) <= 0) return;
+      const m = /^piece-([PRNBQK])$/.exec(String(it.id || ""));
+      if (!m) return;
+      const t = m[1];
+      if (!a.unlocked_pieces.includes(t)) a.unlocked_pieces.push(t);
+      claimed.push(t);
+      it.left -= 1;
+      changed = true;
+    });
+    if (!changed) return res.status(400).json({ error: "Nothing to claim" });
+    parcel.claimedAt = Date.now();
+    await storage.save(a);
+    res.json({ ok: true, claimed, unlocked_pieces: a.unlocked_pieces, parcels: a.parcels });
   } catch (e) { next(e); }
 });
 
@@ -748,7 +820,7 @@ io.on("connection", (sock) => {
       socketToCode.set(sock.id, c);
       onlineSockets.set(c, sock.id);
       await touch(a);
-      sock.emit("auth_ok", { account: { code: a.code, name: a.name, color: a.color, icon: a.icon || "", wins: a.wins, losses: a.losses || 0, draws: a.draws || 0, winrate: winrateOf(a), best_streak: a.best_streak || 0, trophies: a.trophies || 0 } });
+      sock.emit("auth_ok", { account: { code: a.code, name: a.name, color: a.color, icon: a.icon || "", wins: a.wins, losses: a.losses || 0, draws: a.draws || 0, winrate: winrateOf(a), best_streak: a.best_streak || 0, trophies: a.trophies || 0, unlocked_pieces: a.unlocked_pieces || [] } });
       Array.from(a.friends).forEach(fc => {
         const fid = onlineSockets.get(fc); if (fid) io.to(fid).emit("friend_presence");
       });
