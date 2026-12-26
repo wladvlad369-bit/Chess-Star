@@ -1423,68 +1423,76 @@ body.lightTheme .catPCol.on{border-color:#f1c40f;color:#c8960a;}
 
 /* ── STICKERS ── */
 .stk-art{width:100%;height:100%;display:flex;align-items:center;justify-content:center;}
-.stk-art svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));}
+.stk-art > svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));}
 .stk-art *{transform-box:fill-box;transform-origin:center;}
 .stk-mini{width:26px;height:26px;}
 .stk-large{width:180px;height:180px;}
 .cosStickerArt{width:54px;height:54px;flex:0 0 54px;}
 .catStickerArt{width:56px;height:56px;display:flex;align-items:center;justify-content:center;}
 #catPrevSticker .stk-large{width:168px;height:168px;}
-.stk-art .s1face{animation:s1face 1s ease-in-out infinite;}
-.stk-art .s1hand{animation:s1hand 1s ease-in-out infinite;}
-.stk-art .s1lines{animation:s1lines 1s ease-in-out infinite;}
-@keyframes s1face{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-2deg)}}
-@keyframes s1hand{0%,100%{transform:translate(0,0)}50%{transform:translate(5px,-2px)}}
-@keyframes s1lines{0%,100%{opacity:.35}50%{opacity:1}}
-.stk-art .s2hand{animation:s2hand 1s ease-in-out infinite;}
-.stk-art .s2drop{animation:s2drop 1s ease-in-out infinite;}
-.stk-art .s2shine{animation:s2shine 1s ease-in-out infinite;}
-@keyframes s2hand{0%,100%{transform:translateX(0)}50%{transform:translateX(-6px) rotate(-4deg)}}
-@keyframes s2drop{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(4px) scale(1.06)}}
-@keyframes s2shine{0%,100%{transform:translateY(0);opacity:.9}50%{transform:translateY(6px);opacity:.45}}
-.stk-art .s3head{animation:s3head 1s ease-in-out infinite;}
-.stk-art .s3lid{animation:s3lid 1s ease-in-out infinite;}
-@keyframes s3head{0%,100%{transform:rotate(0) translateY(0)}50%{transform:rotate(-3deg) translateY(2px)}}
-@keyframes s3lid{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.45)}}
-.stk-art .s4you{animation:s4inL 1s cubic-bezier(.2,.9,.3,1.1) forwards;}
-.stk-art .s4lose{animation:s4inR 1s cubic-bezier(.2,.9,.3,1.1) forwards;}
-.stk-art.loop .s4you{animation:s4loopL 2s ease-in-out infinite;}
-.stk-art.loop .s4lose{animation:s4loopR 2s ease-in-out infinite;}
-@keyframes s4inL{from{transform:translateX(-70px);opacity:0}to{transform:translateX(0);opacity:1}}
-@keyframes s4inR{from{transform:translateX(70px);opacity:0}to{transform:translateX(0);opacity:1}}
-@keyframes s4loopL{0%{transform:translateX(-70px);opacity:0}35%{transform:translateX(0);opacity:1}78%{transform:translateX(0);opacity:1}100%{transform:translateX(-70px);opacity:0}}
-@keyframes s4loopR{0%{transform:translateX(70px);opacity:0}35%{transform:translateX(0);opacity:1}78%{transform:translateX(0);opacity:1}100%{transform:translateX(70px);opacity:0}}
-.stk-art .s5head{animation:s5head 1s ease-in-out infinite;}
-.stk-art .s5hands{animation:s5hands 1s ease-in-out infinite;}
-@keyframes s5head{0%{transform:translateY(18px)}55%{transform:translateY(0)}100%{transform:translateY(2px)}}
-@keyframes s5hands{0%,100%{transform:translateY(1px)}50%{transform:translateY(-1px)}}
-.stk-art .s6head{animation:s6head 1s ease-in-out infinite;}
-.stk-art .s6blanket{animation:s6blanket 1s ease-in-out infinite;}
-.stk-art .s6zzz{animation:s6zzz 1s ease-in-out infinite;}
-@keyframes s6head{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
-@keyframes s6blanket{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.06)}}
-@keyframes s6zzz{0%,100%{transform:translateY(0);opacity:.85}50%{transform:translateY(-5px);opacity:1}}
-.stk-art.once .s1face,.stk-art.once .s1hand,.stk-art.once .s1lines,
-.stk-art.once .s2hand,.stk-art.once .s2drop,.stk-art.once .s2shine,
-.stk-art.once .s3head,.stk-art.once .s3lid,
-.stk-art.once .s5head,.stk-art.once .s5hands,
-.stk-art.once .s6head,.stk-art.once .s6blanket,.stk-art.once .s6zzz{animation-iteration-count:1;animation-fill-mode:forwards;}
-/* in-game message button + sticker bubble */
+/* Each sticker plays its motion for 1.6–1.8s, holds the last frame for 0.5s, then starts again. */
+.stk-art .s1mouth{animation:s1mouth 2.1s ease-in-out infinite;transform-origin:50% 15%;}
+.stk-art .s1noise{animation:s1noise 2.1s ease-in-out infinite;}
+@keyframes s1mouth{0%{transform:scaleY(1)}10%{transform:scaleY(.16)}18%,20%{transform:scaleY(1)}30%{transform:scaleY(.16)}38%,40%{transform:scaleY(1)}50%{transform:scaleY(.16)}58%,100%{transform:scaleY(1)}}
+@keyframes s1noise{0%{opacity:1}10%{opacity:.1}18%,20%{opacity:1}30%{opacity:.1}38%,40%{opacity:1}50%{opacity:.1}58%,100%{opacity:1}}
+.stk-art .s2drop{animation:s2drop 2.3s ease-in-out infinite;}
+.stk-art .s2hand{animation:s2hand 2.3s ease-in-out infinite;}
+.stk-art .s2mouth{animation:s2mouth 2.3s ease-in-out infinite;}
+.stk-art .s2phew{animation:s2phew 2.3s ease-in-out infinite;}
+@keyframes s2drop{0%{transform:translateY(0);opacity:1}68%{transform:translateY(48px);opacity:1}76%{transform:translateY(54px);opacity:0}78%,100%{transform:translateY(56px);opacity:0}}
+@keyframes s2hand{0%{transform:translate(0,0) rotate(0)}40%{transform:translate(-2px,7px) rotate(-6deg)}78%,100%{transform:translate(-3px,12px) rotate(-10deg)}}
+@keyframes s2mouth{0%,30%{transform:scale(1)}46%,100%{transform:scale(1.25)}}
+@keyframes s2phew{0%,26%{opacity:0;transform:translateX(-8px)}44%{opacity:1;transform:translateX(0)}78%,100%{opacity:1;transform:translateX(4px)}}
+.stk-art .s3eyeL,.stk-art .s3eyeR{animation:s3blink 2.1s ease-in-out infinite;}
+@keyframes s3blink{0%,28%{transform:scaleY(1)}40%{transform:scaleY(.08)}52%{transform:scaleY(.08)}66%,100%{transform:scaleY(1)}}
+.stk-art .s4you{animation:s4inL 2.1s cubic-bezier(.2,.8,.3,1) infinite;}
+.stk-art .s4lose{animation:s4inR 2.1s cubic-bezier(.2,.8,.3,1) infinite;}
+@keyframes s4inL{0%{transform:translateX(-126px)}54%,100%{transform:translateX(0)}}
+@keyframes s4inR{0%{transform:translateX(126px)}54%,100%{transform:translateX(0)}}
+.stk-art .s5head{animation:s5head 2.3s ease-in-out infinite;}
+.stk-art .s5handL{animation:s5handL 2.3s ease-in-out infinite;}
+.stk-art .s5handR{animation:s5handR 2.3s ease-in-out infinite;}
+@keyframes s5head{0%,54%{transform:translateY(44px)}78%,100%{transform:translateY(0)}}
+@keyframes s5handL{0%,10%{transform:translateY(16px);opacity:0}26%,78%{transform:translateY(0);opacity:1}100%{transform:translateY(0);opacity:1}}
+@keyframes s5handR{0%,30%{transform:translateY(16px);opacity:0}46%,78%{transform:translateY(0);opacity:1}100%{transform:translateY(0);opacity:1}}
+.stk-art .s6mouth{animation:s6mouth 2.3s ease-in-out infinite;}
+.stk-art .s6z1{animation:s6z1 2.3s ease-in-out infinite;}
+.stk-art .s6z2{animation:s6z2 2.3s ease-in-out infinite;}
+.stk-art .s6z3{animation:s6z3 2.3s ease-in-out infinite;}
+@keyframes s6mouth{0%{transform:scaleY(1)}12%{transform:scaleY(2.2)}26%,100%{transform:scaleY(1)}}
+@keyframes s6z1{0%,20%{opacity:0;transform:translate(0,0) scale(.7)}32%{opacity:1;transform:translate(6px,-6px) scale(.85)}50%{opacity:.85;transform:translate(38px,-42px) scale(1.12)}53%,100%{opacity:0;transform:translate(40px,-44px) scale(1.15)}}
+@keyframes s6z2{0%,26%{opacity:0;transform:translate(0,0) scale(.7)}38%{opacity:1;transform:translate(5px,-5px) scale(.85)}62%{opacity:.85;transform:translate(34px,-34px) scale(1.12)}65%,100%{opacity:0;transform:translate(36px,-36px) scale(1.15)}}
+@keyframes s6z3{0%,44%{opacity:0;transform:translate(0,0) scale(.7)}56%{opacity:1;transform:translate(5px,-4px) scale(.85)}78%,100%{opacity:.85;transform:translate(28px,-28px) scale(1.12)}}
+.stk-art.once .s1mouth,.stk-art.once .s1noise,
+.stk-art.once .s2drop,.stk-art.once .s2hand,.stk-art.once .s2mouth,.stk-art.once .s2phew,
+.stk-art.once .s3eyeL,.stk-art.once .s3eyeR,
+.stk-art.once .s4you,.stk-art.once .s4lose,
+.stk-art.once .s5head,.stk-art.once .s5handL,.stk-art.once .s5handR,
+.stk-art.once .s6mouth,.stk-art.once .s6z1,.stk-art.once .s6z2,.stk-art.once .s6z3{animation-iteration-count:1;animation-fill-mode:forwards;}
+/* in-game message button: one segment per unlocked piece type, sticker panel + bubble */
 #stkMsgWrap{position:absolute;right:14px;bottom:16px;z-index:45;display:none;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none;}
 #root[data-stk-game="1"] #stkMsgWrap{display:flex;}
-#stkMsgBtn{position:relative;width:44px;height:44px;border-radius:50%;border:2px solid #f1c40f;background:#1a0800;cursor:pointer;pointer-events:auto;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.5);user-select:none;-webkit-user-select:none;}
-#stkMsgBtn .stkIco{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;}
-#stkMsgBtn .stkIcoBase{opacity:.28;}
-#stkMsgBtn .stkIcoFill{opacity:1;clip-path:inset(100% 0 0 0);}
-#stkMsgBtn.ready .stkIcoBase{opacity:1;}
-#stkMsgBtn.ready .stkIcoFill{display:none;}
+#stkMsgBtn{position:relative;pointer-events:auto;user-select:none;-webkit-user-select:none;}
+#stkMsgBtn .stkSegs{display:flex;gap:4px;}
+#stkMsgBtn .stkFill{position:absolute;left:0;top:0;clip-path:inset(100% 0 0 0);pointer-events:none;}
+#stkMsgBtn .stkSeg{position:relative;width:36px;height:40px;border-radius:10px;border:2px solid #f1c40f;background:#1a0800;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;color:#f1c40f;box-shadow:0 3px 10px rgba(0,0,0,.5);}
+#stkMsgBtn .stkSeg.on{background:#3a1c00;box-shadow:0 0 8px rgba(241,196,15,.75);}
+#stkMsgBtn .stkSeg .stkGlyph{display:block;line-height:1;}
+#stkMsgBtn .stkSeg .stkLock{display:none;position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:#1a0800;border:1px solid #5d4037;align-items:center;justify-content:center;font-size:9px;line-height:1;}
+#stkMsgBtn .stkSeg.lock{color:#6b5a2a;border-color:#5d4037;cursor:default;}
+#stkMsgBtn .stkSeg.lock .stkLock{display:flex;}
 #stkMsgBtn.cool{pointer-events:none;}
+#stkMsgBtn.cool .stkSegs:not(.stkFill){opacity:.3;}
+#stkMsgBtn .stkSegs.stkFill .stkSeg{box-shadow:none;}
+#stkMsgBtn .stkEmptyBtn{height:40px;padding:0 12px;border-radius:10px;border:2px solid #5d4037;background:#1a0800;color:#a08060;font-size:15px;display:flex;align-items:center;letter-spacing:.5px;}
 #stkMsgPanel{display:none;pointer-events:auto;background:#1a0800;border:2px solid #f1c40f;border-radius:12px;padding:8px;box-shadow:0 6px 18px rgba(0,0,0,.6);margin-bottom:2px;max-width:250px;}
-#stkMsgPanel.open{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+#stkMsgPanel.open{display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+#stkMsgPanel .stkPanelHead{font-size:9px;color:#f1c40f;font-weight:bold;letter-spacing:1.2px;text-align:right;}
+#stkMsgPanel .stkPicks{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
 #stkMsgPanel .stkPick{width:52px;height:52px;border-radius:10px;border:2px solid #5d4037;background:#fff8e7;padding:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
 #stkMsgPanel .stkPick:hover{border-color:#f1c40f;}
 #stkMsgPanel .stkPick .stk-art{width:44px;height:44px;}
-#stkMsgPanel .stkEmpty{font-size:9px;color:#a08060;padding:4px 6px;letter-spacing:.5px;max-width:180px;text-align:center;}
+#stkMsgPanel .stkEmpty{font-size:9px;color:#a08060;padding:4px 6px;letter-spacing:.5px;max-width:180px;text-align:right;}
 #csStickerLayer{position:absolute;inset:0;pointer-events:none;z-index:90;overflow:hidden;}
 .stkBubble{position:absolute;transform:translate(-50%,-100%);}
 .stkBubbleIn{transform-origin:50% 100%;transition:transform .28s ease-in,opacity .28s ease-in;}
@@ -15579,78 +15587,118 @@ window.showComingSoon = function(feature) {
     {id:'angel-wings', added:3, unlocked:false, price:null, icon:ORN_ART_BASE+'angel-wings.png'},
   ];
   // ── animated sticker art (inline SVG, animated with CSS) ──
+  // Every sticker plays its motion (1.6–1.8s), holds the last frame for 0.5s, then starts again.
+  // "dur" is the full cycle (motion + 0.5s hold); the in-game bubble plays it once.
   const STK_Y='#FFD93B', STK_INK='#2b1d0e';
   const STK_FRAME=(inner,bg)=>'<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">'
     +'<rect x="4" y="4" width="112" height="112" rx="22" fill="'+(bg||'#fff8e7')+'" stroke="'+STK_INK+'" stroke-width="4"/>'
     +inner+'</svg>';
+  // Content that must stay inside the frame goes in a nested <svg>: it clips at the frame edge.
+  const STK_CLIP=inner=>'<svg x="4" y="4" width="112" height="112" viewBox="4 4 112 112">'+inner+'</svg>';
+  const STK_BORDER='<rect x="4" y="4" width="112" height="112" rx="22" fill="none" stroke="'+STK_INK+'" stroke-width="4"/>';
   const STICKER_ART={
-    s1: STK_FRAME(
-      '<g class="s1face"><circle cx="48" cy="62" r="29" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
-      +'<path d="M35 58 q7 -10 14 0" fill="none" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/>'
-      +'<path d="M51 58 q7 -10 14 0" fill="none" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/>'
-      +'<path d="M36 72 q12 16 24 0 q-12 6 -24 0 z" fill="'+STK_INK+'"/></g>'
-      +'<g class="s1hand"><path d="M78 84 q-10 -2 -12 -10 q-2 -8 6 -8 q6 0 8 6 l3 8 z" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4" stroke-linejoin="round"/>'
-      +'<rect x="82" y="54" width="11" height="30" rx="5.5" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
-      +'<rect x="93" y="66" width="9" height="16" rx="4.5" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/></g>'
-      +'<g class="s1lines" stroke="'+STK_INK+'" stroke-width="3" stroke-linecap="round" fill="none"><path d="M105 60 l8 -4"/><path d="M107 72 l8 0"/><path d="M104 84 l8 4"/></g>'
-      , '#fff4d6'),
-    s2: STK_FRAME(
-      '<circle cx="54" cy="68" r="28" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
-      +'<path d="M40 64 q6 6 12 0" fill="none" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/>'
-      +'<path d="M56 64 q6 6 12 0" fill="none" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/>'
-      +'<path d="M46 82 q8 5 16 0" fill="none" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/>'
-      +'<g class="s2hand"><path d="M78 30 q10 -8 18 0 q6 6 -2 12 l-8 4 q-8 2 -10 -6 z" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4" stroke-linejoin="round"/></g>'
-      +'<g class="s2drop"><path d="M92 34 q11 15 0 22 q-11 -7 0 -22 z" fill="#3fa9f5" stroke="#1c6fb0" stroke-width="3" stroke-linejoin="round"/>'
-      +'<ellipse class="s2shine" cx="89" cy="43" rx="2" ry="4.5" fill="#ffffff"/></g>'
-      , '#eaf6ff'),
-    s3: STK_FRAME(
-      '<g class="s3head"><circle cx="60" cy="60" r="30" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
-      +'<path d="M40 54 h14" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/>'
-      +'<path d="M66 54 h14" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/>'
-      +'<path class="s3lid" d="M40 54 q7 8 14 0" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="3"/>'
-      +'<path class="s3lid" d="M66 54 q7 8 14 0" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="3"/>'
-      +'<path d="M44 67 q6 5 12 0" fill="none" stroke="#e8894a" stroke-width="4" stroke-linecap="round"/>'
-      +'<path d="M64 67 q6 5 12 0" fill="none" stroke="#e8894a" stroke-width="4" stroke-linecap="round"/>'
-      +'<path d="M50 83 q10 -7 20 0" fill="none" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/></g>'
-      , '#fff7e0'),
-    s4: STK_FRAME(
-      '<g class="s4you"><g stroke="'+STK_INK+'" stroke-width="3" stroke-linecap="round"><path d="M8 34 h12"/><path d="M4 44 h14"/><path d="M10 54 h10"/></g>'
-      +'<rect x="26" y="26" width="64" height="30" rx="8" fill="#F5C518" stroke="'+STK_INK+'" stroke-width="4"/>'
-      +'<text x="58" y="47" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-weight="900" font-size="19" fill="#111">You</text></g>'
-      +'<g class="s4lose"><g stroke="'+STK_INK+'" stroke-width="3" stroke-linecap="round"><path d="M112 74 h-12"/><path d="M116 84 h-14"/><path d="M110 94 h-10"/></g>'
-      +'<rect x="30" y="66" width="64" height="30" rx="8" fill="#E53935" stroke="'+STK_INK+'" stroke-width="4"/>'
-      +'<text x="62" y="87" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-weight="900" font-size="19" fill="#111">Lose</text></g>'
-      , '#fff3e0'),
-    s5: STK_FRAME(
-      '<g class="s5head"><circle cx="60" cy="58" r="22" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
-      +'<path d="M51 55 q4 -5 8 0" fill="none" stroke="'+STK_INK+'" stroke-width="3" stroke-linecap="round"/>'
-      +'<path d="M61 55 q4 -5 8 0" fill="none" stroke="'+STK_INK+'" stroke-width="3" stroke-linecap="round"/>'
-      +'<path d="M53 65 q7 5 14 0" fill="none" stroke="'+STK_INK+'" stroke-width="3" stroke-linecap="round"/></g>'
-      +'<rect x="12" y="80" width="96" height="24" rx="7" fill="#8B5A2B" stroke="#4a2c12" stroke-width="4"/>'
-      +'<g class="s5hands"><ellipse cx="40" cy="79" rx="9" ry="5.5" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="3"/>'
-      +'<ellipse cx="80" cy="79" rx="9" ry="5.5" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="3"/></g>'
-      , '#fff3e0'),
-    s6: STK_FRAME(
-      '<rect x="10" y="76" width="100" height="28" rx="8" fill="#f5f5f5" stroke="'+STK_INK+'" stroke-width="4"/>'
-      +'<ellipse cx="40" cy="82" rx="26" ry="11" fill="#ffffff" stroke="'+STK_INK+'" stroke-width="4"/>'
-      +'<g class="s6head"><circle cx="44" cy="68" r="20" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
-      +'<path d="M36 66 q4 4 8 0" fill="none" stroke="'+STK_INK+'" stroke-width="3" stroke-linecap="round"/>'
-      +'<path d="M44 66 q4 4 8 0" fill="none" stroke="'+STK_INK+'" stroke-width="3" stroke-linecap="round"/>'
-      +'<path d="M40 75 q4 3 8 0" fill="none" stroke="'+STK_INK+'" stroke-width="3" stroke-linecap="round"/></g>'
-      +'<rect class="s6blanket" x="52" y="70" width="58" height="26" rx="10" fill="#1e3a8a" stroke="'+STK_INK+'" stroke-width="4"/>'
-      +'<g class="s6zzz"><text x="84" y="46" font-family="Verdana,Arial,sans-serif" font-weight="900" font-size="17" fill="#1e3a8a">z</text>'
-      +'<text x="95" y="34" font-family="Verdana,Arial,sans-serif" font-weight="900" font-size="14" fill="#1e3a8a">z</text>'
-      +'<text x="104" y="24" font-family="Verdana,Arial,sans-serif" font-weight="900" font-size="11" fill="#1e3a8a">z</text></g>'
-      , '#eef2ff')
+    // 1. Laugh: a hand points at the viewer, the mouth opens and closes, noise lines pop beside it
+    s1: STK_FRAME(STK_CLIP(
+      '<g class="s1face"><circle cx="52" cy="48" r="27" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<path d="M37 43 q7 -10 14 0" fill="none" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/>'
+      +'<path d="M53 43 q7 -10 14 0" fill="none" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/></g>'
+      +'<g class="s1noise" stroke="'+STK_INK+'" stroke-width="3" stroke-linecap="round" fill="none">'
+      +'<path d="M25 63 l-7 -3"/><path d="M26 70 l-8 1"/><path d="M27 77 l-7 4"/>'
+      +'<path d="M79 63 l7 -3"/><path d="M78 70 l8 1"/><path d="M77 77 l7 4"/></g>'
+      +'<g class="s1mouth"><path d="M39 59 q13 -3 26 0 q1 21 -13 21 q-14 0 -13 -21 z" fill="#5b1a1a" stroke="'+STK_INK+'" stroke-width="4" stroke-linejoin="round"/>'
+      +'<ellipse cx="52" cy="75" rx="7" ry="4" fill="#ff6b6b"/></g>'
+      +'<g class="s1hand">'
+      +'<rect x="20" y="99" width="60" height="17" rx="8.5" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<rect x="44" y="85" width="10" height="22" rx="5" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="3.5"/>'
+      +'<rect x="54" y="87" width="10" height="20" rx="5" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="3.5"/>'
+      +'<rect x="64" y="90" width="10" height="17" rx="5" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="3.5"/>'
+      +'<path d="M42 103 q12 -5 30 0 q9 3 7 8 q-3 5 -11 4 l-21 -2 q-9 -3 -5 -10 z" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4" stroke-linejoin="round"/>'
+      +'<ellipse cx="27" cy="92" rx="9" ry="12" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<ellipse cx="27" cy="88" rx="5.5" ry="7.5" fill="#FFE98A" stroke="'+STK_INK+'" stroke-width="3"/>'
+      +'</g>', '#fff4d6')+STK_BORDER, '#fff4d6'),
+    // 2. Phew: the drop on the left rolls down, the hand on the right strokes the head, "phew" comes out
+    s2: STK_FRAME(STK_CLIP(
+      '<circle cx="48" cy="66" r="26" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<circle cx="40" cy="61" r="3.2" fill="'+STK_INK+'"/><circle cx="56" cy="61" r="3.2" fill="'+STK_INK+'"/>'
+      +'<path d="M35 55 q5 -4 10 0" fill="none" stroke="'+STK_INK+'" stroke-width="2.5" stroke-linecap="round"/>'
+      +'<path d="M51 55 q5 -4 10 0" fill="none" stroke="'+STK_INK+'" stroke-width="2.5" stroke-linecap="round"/>'
+      +'<ellipse class="s2mouth" cx="48" cy="78" rx="5" ry="6" fill="#5b1a1a" stroke="'+STK_INK+'" stroke-width="3"/>'
+      +'<g class="s2drop"><path d="M16 18 q10 14 0 21 q-10 -7 0 -21 z" fill="#3fa9f5" stroke="#1c6fb0" stroke-width="3" stroke-linejoin="round"/>'
+      +'<ellipse cx="13.5" cy="29" rx="1.8" ry="4" fill="#ffffff"/></g>'
+      +'<g class="s2hand">'
+      +'<path d="M66 34 q6 -14 22 -10 q12 3 14 14 q2 10 -8 12 q-8 2 -14 -4 l-8 -2 q-8 0 -6 -10 z" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4" stroke-linejoin="round"/>'
+      +'<path d="M78 26 q2 7 5 12 M86 25 q2 7 5 12 M94 27 q1 6 4 11" fill="none" stroke="'+STK_INK+'" stroke-width="2.5" stroke-linecap="round"/>'
+      +'</g>'
+      +'<text class="s2phew" x="64" y="100" font-family="Verdana,Arial,sans-serif" font-style="italic" font-weight="900" font-size="15" fill="'+STK_INK+'">phew</text>'
+      , '#eaf6ff')+STK_BORDER, '#eaf6ff'),
+    // 3. Tired: half-closed eyes exactly over the bags, "meh" mouth, one slow blink
+    s3: STK_FRAME(STK_CLIP(
+      '<circle cx="60" cy="58" r="31" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<g class="s3eyeL"><path d="M38 57 q9 9 18 0 q-9 5 -18 0 z" fill="#ffffff" stroke="'+STK_INK+'" stroke-width="3" stroke-linejoin="round"/>'
+      +'<circle cx="47" cy="59.5" r="2.4" fill="'+STK_INK+'"/>'
+      +'<path d="M38 56 h18" fill="none" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/></g>'
+      +'<g class="s3eyeR"><path d="M64 57 q9 9 18 0 q-9 5 -18 0 z" fill="#ffffff" stroke="'+STK_INK+'" stroke-width="3" stroke-linejoin="round"/>'
+      +'<circle cx="73" cy="59.5" r="2.4" fill="'+STK_INK+'"/>'
+      +'<path d="M64 56 h18" fill="none" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/></g>'
+      +'<path d="M38 66 q9 7 18 0" fill="none" stroke="#8a6a3a" stroke-width="3" stroke-linecap="round"/>'
+      +'<path d="M42 69.5 q5 4 10 0" fill="none" stroke="#c9a25a" stroke-width="2" stroke-linecap="round"/>'
+      +'<path d="M64 66 q9 7 18 0" fill="none" stroke="#8a6a3a" stroke-width="3" stroke-linecap="round"/>'
+      +'<path d="M68 69.5 q5 4 10 0" fill="none" stroke="#c9a25a" stroke-width="2" stroke-linecap="round"/>'
+      +'<path d="M46 83 q7 -4 14 0 q7 4 14 0" fill="none" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/>'
+      , '#fff7e0')+STK_BORDER, '#fff7e0'),
+    // 4. You Lose: the frame starts empty, "You" and "Lose" slide in from the sides behind the frame
+    s4: STK_FRAME(STK_CLIP(
+      '<g class="s4you">'
+      +'<g stroke="'+STK_INK+'" stroke-width="3" stroke-linecap="round" fill="none"><path d="M22 30 h14"/><path d="M18 39 h16"/><path d="M24 48 h12"/></g>'
+      +'<rect x="46" y="24" width="62" height="30" rx="8" fill="#F5C518" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<text x="77" y="45" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-weight="900" font-size="19" fill="#111">You</text>'
+      +'</g>'
+      +'<g class="s4lose">'
+      +'<rect x="12" y="64" width="66" height="30" rx="8" fill="#E53935" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<text x="45" y="85" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-weight="900" font-size="19" fill="#111">Lose</text>'
+      +'<g stroke="'+STK_INK+'" stroke-width="3" stroke-linecap="round" fill="none"><path d="M86 72 h14"/><path d="M90 81 h16"/><path d="M86 90 h12"/></g>'
+      +'</g>', '#fff3e0')+STK_BORDER, '#fff3e0'),
+    // 5. Peek: empty table, first one hand then the other, then only the eyes of the head rise over the edge
+    s5: STK_FRAME(STK_CLIP(
+      '<g class="s5head"><circle cx="60" cy="66" r="24" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<path d="M49 69 q4 5 8 0" fill="none" stroke="'+STK_INK+'" stroke-width="3.5" stroke-linecap="round"/>'
+      +'<path d="M63 69 q4 5 8 0" fill="none" stroke="'+STK_INK+'" stroke-width="3.5" stroke-linecap="round"/></g>'
+      +'<rect x="6" y="80" width="108" height="34" fill="#a9713f" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<rect x="6" y="76" width="108" height="8" rx="4" fill="#c98a52" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<g class="s5handL">'
+      +'<rect x="18" y="70" width="7" height="18" rx="3.5" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="3"/>'
+      +'<rect x="25" y="68" width="7" height="20" rx="3.5" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="3"/>'
+      +'<rect x="32" y="70" width="7" height="18" rx="3.5" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="3"/>'
+      +'<rect x="16" y="84" width="26" height="14" rx="7" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="3"/>'
+      +'</g>'
+      +'<g class="s5handR">'
+      +'<rect x="82" y="70" width="7" height="18" rx="3.5" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="3"/>'
+      +'<rect x="89" y="68" width="7" height="20" rx="3.5" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="3"/>'
+      +'<rect x="96" y="70" width="7" height="18" rx="3.5" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="3"/>'
+      +'<rect x="80" y="84" width="26" height="14" rx="7" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="3"/>'
+      +'</g>', '#fff3e0')+STK_BORDER, '#fff3e0'),
+    // 6. Sleep: the sleeper opens the mouth a little and closes it, Z's leave one by one to the top-right; everything else stays still
+    s6: STK_FRAME(STK_CLIP(
+      '<rect x="8" y="78" width="104" height="28" rx="9" fill="#f5f5f5" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<ellipse cx="40" cy="84" rx="27" ry="12" fill="#ffffff" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<circle cx="44" cy="68" r="20" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<path d="M35 65 q5 4 9 0" fill="none" stroke="'+STK_INK+'" stroke-width="3" stroke-linecap="round"/>'
+      +'<path d="M45 65 q5 4 9 0" fill="none" stroke="'+STK_INK+'" stroke-width="3" stroke-linecap="round"/>'
+      +'<ellipse class="s6mouth" cx="44" cy="77" rx="4.5" ry="2" fill="#5b1a1a" stroke="'+STK_INK+'" stroke-width="2"/>'
+      +'<rect x="54" y="70" width="56" height="28" rx="10" fill="#1e3a8a" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<g class="s6z1"><text x="62" y="64" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-weight="900" font-size="17" fill="#1e3a8a">Z</text></g>'
+      +'<g class="s6z2"><text x="70" y="52" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-weight="900" font-size="14" fill="#1e3a8a">Z</text></g>'
+      +'<g class="s6z3"><text x="78" y="42" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-weight="900" font-size="11" fill="#1e3a8a">Z</text></g>'
+      , '#eef2ff')+STK_BORDER, '#eef2ff')
   };
   window.csStickerSVG=function(id){ return STICKER_ART[id]||''; };
   const STICKER_DEFS=[
-    {id:'s1', added:1, name:'Laugh', unlocked:false},
-    {id:'s2', added:2, name:'Phew', unlocked:false},
-    {id:'s3', added:3, name:'Tired', unlocked:false},
-    {id:'s4', added:4, name:'You Lose', unlocked:false},
-    {id:'s5', added:5, name:'Peek', unlocked:false},
-    {id:'s6', added:6, name:'Sleep', unlocked:false}
+    {id:'s1', added:1, name:'Laugh', unlocked:false, dur:2.1},
+    {id:'s2', added:2, name:'Phew', unlocked:false, dur:2.3},
+    {id:'s3', added:3, name:'Tired', unlocked:false, dur:2.1},
+    {id:'s4', added:4, name:'You Lose', unlocked:false, dur:2.1},
+    {id:'s5', added:5, name:'Peek', unlocked:false, dur:2.3},
+    {id:'s6', added:6, name:'Sleep', unlocked:false, dur:2.3}
   ];
   window.csOrnamentDefs=ORNAMENT_DEFS;
   try { window.csUnlockedOrnaments = new Set(JSON.parse(localStorage.getItem('chessstar_unlocked_ornaments')||'[]')); }
@@ -15684,21 +15732,38 @@ window.showComingSoon = function(feature) {
     if(window.csOrnamentUsedOn(ornId, piece)) return false; // already on another piece
     pieceOrnaments[piece]=ornId; saveOrnaments(); if(window._ornAnimKick) window._ornAnimKick(); return true;
   };
-  let stickerSlots=[];
-  try{ const arr=JSON.parse(localStorage.getItem('chessstar_sticker_slots')||'[]'); if(Array.isArray(arr)) stickerSlots=arr.filter(id=>STICKER_DEFS.some(s=>s.id===id)).slice(0,3); }catch(e){}
-  function saveStickerSlots(){ try{ localStorage.setItem('chessstar_sticker_slots', JSON.stringify(stickerSlots)); }catch(e){} }
-  window.csStickerSelected=function(){ return stickerSlots.filter(id=>window.csIsStickerUnlocked(id)); };
-  window.csStickerToggle=function(id){
+  // Every piece type has its own sticker slots (up to 3 stickers per piece type).
+  let stickerSlotsByPiece={P:[],R:[],N:[],B:[],Q:[],K:[]};
+  try{
+    const raw=JSON.parse(localStorage.getItem('chessstar_sticker_slots_v2')||'null');
+    if(raw && typeof raw==='object'){
+      PIECE_KEYS.forEach(k=>{ if(Array.isArray(raw[k])) stickerSlotsByPiece[k]=raw[k].filter(id=>STICKER_DEFS.some(s=>s.id===id)).slice(0,3); });
+    } else {
+      const old=JSON.parse(localStorage.getItem('chessstar_sticker_slots')||'[]');
+      const arr=Array.isArray(old)?old.filter(id=>STICKER_DEFS.some(s=>s.id===id)).slice(0,3):[];
+      PIECE_KEYS.forEach(k=>{ stickerSlotsByPiece[k]=arr.slice(); });
+    }
+  }catch(e){}
+  function saveStickerSlots(){ try{ localStorage.setItem('chessstar_sticker_slots_v2', JSON.stringify(stickerSlotsByPiece)); }catch(e){} }
+  function slotsArr(piece){
+    let p=PIECE_KEYS.includes(piece)?piece:((typeof currentDetailPiece!=='undefined'&&currentDetailPiece)||'P');
+    if(!Array.isArray(stickerSlotsByPiece[p])) stickerSlotsByPiece[p]=[];
+    return stickerSlotsByPiece[p];
+  }
+  window.csStickerSelected=function(piece){ return slotsArr(piece).filter(id=>window.csIsStickerUnlocked(id)); };
+  window.csStickerToggle=function(piece,id){
     if(!window.csIsStickerUnlocked(id)) return false;
-    const i=stickerSlots.indexOf(id);
-    if(i>=0) stickerSlots.splice(i,1);
-    else { if(stickerSlots.length>=3) stickerSlots.shift(); stickerSlots.push(id); }
+    const arr=slotsArr(piece);
+    const i=arr.indexOf(id);
+    if(i>=0) arr.splice(i,1);
+    else { if(arr.length>=3) arr.shift(); arr.push(id); }
     saveStickerSlots(); return true;
   };
-  window.csStickerSlots=function(){
+  window.csStickerSlots=function(piece){
     const unlocked=STICKER_DEFS.filter(s=>window.csIsStickerUnlocked(s.id));
     if(!unlocked.length) return ['none','none','none'];
-    return [0,1,2].map(i=> (stickerSlots[i] && unlocked.some(s=>s.id===stickerSlots[i])) ? stickerSlots[i] : null);
+    const arr=slotsArr(piece);
+    return [0,1,2].map(i=> (arr[i] && unlocked.some(s=>s.id===arr[i])) ? arr[i] : null);
   };
 
   // ── ornament drawing (piece space: x centred, bottom +8, top -34.5) ──
@@ -15912,12 +15977,12 @@ window.showComingSoon = function(feature) {
         body.innerHTML='<div class="cosEmpty"><b>'+esc(tr('cos.soon','Coming soon'))+'</b></div>';
       } else {
         unlocked.forEach(st=>{
-          const on=stickerSlots.includes(st.id);
+          const on=window.csStickerSelected(piece).includes(st.id);
           const item=document.createElement('button'); item.type='button'; item.className='cosItem'+(on?' on':'');
           const art=document.createElement('div'); art.className='cosStickerArt stk-art loop'; art.innerHTML=window.csStickerSVG(st.id); item.appendChild(art);
           const nm=document.createElement('div'); nm.className='cosItemName'; nm.textContent=st.name||st.id; item.appendChild(nm);
           const sub=document.createElement('div'); sub.className='cosItemSub'+(on?' on':''); sub.textContent = on ? tr('cos.equipped','Equipped') : tr('cos.tapSelect','Tap to select'); item.appendChild(sub);
-          item.onclick=()=>{ window.csStickerToggle(st.id); renderCosList(); renderCosSlots(); };
+          item.onclick=()=>{ window.csStickerToggle(piece, st.id); renderCosList(); renderCosSlots(); };
           body.appendChild(item);
         });
       }
@@ -16273,80 +16338,30 @@ window.showComingSoon = function(feature) {
   'use strict';
   const root=document.getElementById('root'); if(!root) return;
   const GAME_SCREENS=new Set(['classicScreen','gtsScreen','qocScreen','lpsScreen','trainScreen']);
-  const COOLDOWN=3000, PLAY_MS=1000, FREEZE_MS=500, COLLAPSE_MS=340;
+  const COOLDOWN=3000, COLLAPSE_MS=340, TYPE_ORDER=['P','R','N','B','Q','K'];
+  const GLYPH={P:'♟',R:'♜',N:'♞',B:'♝',Q:'♛',K:'♚'};
 
   // ── DOM ──
   const wrap=document.createElement('div'); wrap.id='stkMsgWrap';
   const panel=document.createElement('div'); panel.id='stkMsgPanel';
   const btn=document.createElement('div'); btn.id='stkMsgBtn'; btn.className='ready';
-  btn.innerHTML='<span class="stkIco stkIcoBase">🗨️</span><span class="stkIco stkIcoFill">🗨️</span>';
+  btn.innerHTML='<div class="stkSegs" id="stkSegsBase"></div><div class="stkSegs stkFill" id="stkSegsFill"></div>';
   wrap.appendChild(panel); wrap.appendChild(btn); root.appendChild(wrap);
   const layer=document.createElement('div'); layer.id='csStickerLayer'; root.appendChild(layer);
-  const fill=btn.querySelector('.stkIcoFill');
+  const base=btn.querySelector('#stkSegsBase'), fill=btn.querySelector('#stkSegsFill');
 
   const activeScr=()=>{ const a=document.querySelector('.screen.active'); return (a && GAME_SCREENS.has(a.id)) ? a : null; };
   function refreshShow(){
     const on=!!activeScr();
     if(on) root.setAttribute('data-stk-game','1'); else root.removeAttribute('data-stk-game');
-    if(!on) closePanel();
+    if(!on){ closePanel(); segTypes=[]; base.innerHTML=''; fill.innerHTML=''; return; }
+    renderSegs();
   }
   const mo=new MutationObserver(refreshShow);
   mo.observe(root,{subtree:true,attributes:true,attributeFilter:['class']});
   setTimeout(refreshShow,0);
 
-  // ── picker ──
-  function closePanel(){ panel.classList.remove('open'); }
-  function pickableStickers(){
-    try{
-      let sel=window.csStickerSelected ? window.csStickerSelected() : [];
-      let defs=window.csStickerDefs||[];
-      if(!sel.length) sel=defs.filter(s=>window.csIsStickerUnlocked && window.csIsStickerUnlocked(s.id)).map(s=>s.id);
-      return {ids:sel, defs};
-    }catch(e){ return {ids:[],defs:[]}; }
-  }
-  function renderPanel(){
-    const {ids,defs}=pickableStickers();
-    panel.innerHTML='';
-    if(!ids.length){
-      const e=document.createElement('div'); e.className='stkEmpty'; e.textContent='No stickers yet — unlock them from boxes and select them in Cosmetics.';
-      panel.appendChild(e); return;
-    }
-    ids.forEach(id=>{
-      const st=defs.find(s=>s.id===id); if(!st) return;
-      const b=document.createElement('div'); b.className='stkPick'; b.title=st.name||id;
-      const art=document.createElement('div'); art.className='stk-art loop'; art.innerHTML=window.csStickerSVG?window.csStickerSVG(id):'';
-      b.appendChild(art);
-      b.onclick=(e)=>{ e.stopPropagation(); closePanel(); playSticker(id); };
-      panel.appendChild(b);
-    });
-  }
-  btn.addEventListener('click', function(e){
-    e.stopPropagation();
-    if(btn.classList.contains('cool')) return;
-    if(panel.classList.contains('open')){ closePanel(); return; }
-    renderPanel(); panel.classList.add('open');
-  });
-  panel.addEventListener('click', e=>e.stopPropagation());
-  root.addEventListener('click', function(e){ if(!wrap.contains(e.target)) closePanel(); });
-
-  // ── cooldown (fills from bottom to top, opaque below the line) ──
-  let coolStart=0, coolEnd=0, coolRaf=0;
-  function coolTick(){
-    const p=Math.min(1, Math.max(0,(performance.now()-coolStart)/COOLDOWN));
-    if(p>=1){
-      coolRaf=0; btn.classList.remove('cool'); btn.classList.add('ready');
-      fill.style.clipPath='inset(100% 0 0 0)'; return;
-    }
-    fill.style.clipPath='inset('+((1-p)*100).toFixed(1)+'% 0 0 0)';
-    coolRaf=requestAnimationFrame(coolTick);
-  }
-  function startCooldown(){
-    coolStart=performance.now(); coolEnd=coolStart+COOLDOWN;
-    btn.classList.remove('ready'); btn.classList.add('cool');
-    if(!coolRaf) coolRaf=requestAnimationFrame(coolTick);
-  }
-
-  // ── find a controlled piece, convert to root coordinates ──
+  // ── pieces you control, with their type ──
   const MAP={
     classicScreen:{cv:'classicCanvas', fx:(c,r)=>(c+0.5)/8, fy:(c,r)=>r/8},
     gtsScreen:{cv:'gtsCanvas', fx:(c,r)=>(c+0.5)/8, fy:(c,r)=>((typeof gtsFlip!=='undefined'&&gtsFlip)?(7-r):r)/8},
@@ -16358,21 +16373,26 @@ window.showComingSoon = function(feature) {
     const out=[];
     try{
       if(scrId==='classicScreen'){
-        for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=ccBoard[r][c]; if(p&&p.c===classicPlayerColor) out.push({r,c,sel:!!(ccSel&&ccSel.r===r&&ccSel.c===c)});}
+        for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=ccBoard[r][c]; if(p&&p.c===classicPlayerColor) out.push({r,c,t:p.t});}
       } else if(scrId==='gtsScreen'){
         if(typeof gtsLongMode!=='undefined'&&gtsLongMode) return out;
         const my=window.gtsPlayerColor||'w';
-        for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=gtsBoard[r][c]; if(p&&p.c===my&&p.t!=='SAFE') out.push({r,c,sel:!!(gtsSel&&gtsSel.r===r&&gtsSel.c===c)});}
+        for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=gtsBoard[r][c]; if(p&&p.c===my&&p.t!=='SAFE') out.push({r,c,t:p.t});}
       } else if(scrId==='qocScreen'){
         const my=window.qocPlayerColor||'w';
-        for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=qocBoard[r][c]; if(p&&p.c===my) out.push({r,c,sel:!!(qocSel&&qocSel.r===r&&qocSel.c===c)});}
+        for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=qocBoard[r][c]; if(p&&p.c===my) out.push({r,c,t:p.t==='C'?'P':'Q'});}
       } else if(scrId==='lpsScreen'){
-        for(let y=0;y<8;y++)for(let x=0;x<8;x++){const p=lpsBoard[y][x]; if(p&&p.player===0) out.push({r:y,c:x,sel:!!(lpsSel&&lpsSel.x===x&&lpsSel.y===y)});}
+        for(let y=0;y<8;y++)for(let x=0;x<8;x++){const p=lpsBoard[y][x]; if(p&&p.player===0) out.push({r:y,c:x,t:p.type});}
       } else if(scrId==='trainScreen'){
-        if(typeof train!=='undefined'&&train&&train.player) out.push({r:train.player.y,c:train.player.x,sel:true});
+        if(typeof train!=='undefined'&&train&&train.player) out.push({r:train.player.y,c:train.player.x,t:train.piece||'P'});
       }
     }catch(e){}
     return out;
+  }
+  function unlockedTypes(){
+    let list=['P'];
+    try{ list=(window.getUnlockedPieces ? window.getUnlockedPieces() : ['P']) || ['P']; }catch(e){}
+    return TYPE_ORDER.filter(t=>list.includes(t));
   }
   function canvasPointToRoot(cv,fx,fy){
     const rr=root.getBoundingClientRect();
@@ -16381,38 +16401,133 @@ window.showComingSoon = function(feature) {
     const bx=rr.left+root.clientLeft*scale, by=rr.top+root.clientTop*scale;
     return { x:(cr.left-bx)/scale + fx*cr.width/scale, y:(cr.top-by)/scale + fy*cr.height/scale };
   }
-  function targetPos(scrId){
-    const m=MAP[scrId]; if(!m) return null;
-    const cv=document.getElementById(m.cv); if(!cv) return null;
-    const pieces=ownPieces(scrId);
-    let chosen=pieces.find(p=>p.sel);
-    if(!chosen && pieces.length){
-      let best=1e9;
-      pieces.forEach(p=>{const d=Math.pow(p.c-3.5,2)+Math.pow(p.r-3.5,2); if(d<best){best=d;chosen=p;}});
-    }
-    const fx=chosen?m.fx(chosen.c,chosen.r):0.5;
-    const fy=chosen?m.fy(chosen.c,chosen.r):0.25;
-    let pos=canvasPointToRoot(cv,fx,fy);
-    pos.x=Math.max(46,Math.min(314,pos.x));
-    pos.y=Math.max(92,pos.y);
-    return pos;
+  function positionsForType(scrId, type){
+    const m=MAP[scrId]; if(!m) return [];
+    const cv=document.getElementById(m.cv); if(!cv) return [];
+    return ownPieces(scrId).filter(p=>p.t===type).map(p=>{
+      const pos=canvasPointToRoot(cv, m.fx(p.c,p.r), m.fy(p.c,p.r));
+      pos.x=Math.max(46,Math.min(314,pos.x));
+      pos.y=Math.max(92,pos.y);
+      return pos;
+    });
   }
 
-  // ── play one sticker above a controlled piece ──
-  function playSticker(id){
+  // ── segmented button: one segment per unlocked piece type, locked when you have no such piece in the match ──
+  let segTypes=[], openType=null;
+  function segHtml(t, locked){
+    return '<div class="stkSeg'+(locked?' lock':'')+(openType===t?' on':'')+'" data-t="'+t+'" title="'+((typeof PIECE_NAMES!=='undefined'&&PIECE_NAMES[t])||t)+'">'
+      +'<span class="stkGlyph">'+(GLYPH[t]||'?')+'</span><span class="stkLock">🔒</span></div>';
+  }
+  function renderSegs(){
+    const scr=activeScr();
+    if(!scr){ segTypes=[]; base.innerHTML=''; fill.innerHTML=''; return; }
+    const unlocked=unlockedTypes();
+    segTypes=unlocked;
+    const have=new Set(ownPieces(scr.id).map(p=>p.t));
+    const html=unlocked.length ? unlocked.map(t=>segHtml(t, !have.has(t))).join('') : '<div class="stkEmptyBtn">🗨️</div>';
+    base.innerHTML=html; fill.innerHTML=html;
+  }
+  function refreshLocks(){
+    const scr=activeScr(); if(!scr) return;
+    const unlocked=unlockedTypes();
+    if(unlocked.join()!==segTypes.join()){ renderSegs(); }
+    else {
+      const have=new Set(ownPieces(scr.id).map(p=>p.t));
+      btn.querySelectorAll('.stkSeg').forEach(el=>{ el.classList.toggle('lock', !have.has(el.dataset.t)); });
+    }
+    if(openType && !ownPieces(scr.id).some(p=>p.t===openType)) closePanel();
+  }
+  setInterval(refreshLocks, 400);
+
+  // ── picker ──
+  function closePanel(){
+    panel.classList.remove('open');
+    if(openType){ openType=null; btn.querySelectorAll('.stkSeg').forEach(el=>el.classList.remove('on')); }
+  }
+  function stickerIdsFor(t){
+    const defs=window.csStickerDefs||[];
+    const unlocked=defs.filter(s=>window.csIsStickerUnlocked && window.csIsStickerUnlocked(s.id)).map(s=>s.id);
+    let sel=[];
+    try{ sel=window.csStickerSelected ? window.csStickerSelected(t) : []; }catch(e){}
+    return sel.length ? sel : unlocked;
+  }
+  function renderPanel(t){
+    const ids=stickerIdsFor(t), defs=window.csStickerDefs||[];
+    panel.innerHTML='';
+    const head=document.createElement('div'); head.className='stkPanelHead';
+    head.textContent=((typeof PIECE_NAMES!=='undefined'&&PIECE_NAMES[t])||t).toUpperCase()+' · '+ids.length;
+    panel.appendChild(head);
+    if(!ids.length){
+      const e=document.createElement('div'); e.className='stkEmpty'; e.textContent='No stickers yet — unlock them from boxes and select them in Cosmetics.';
+      panel.appendChild(e); return;
+    }
+    const picks=document.createElement('div'); picks.className='stkPicks';
+    ids.forEach(id=>{
+      const st=defs.find(s=>s.id===id); if(!st) return;
+      const b=document.createElement('div'); b.className='stkPick'; b.title=st.name||id;
+      const art=document.createElement('div'); art.className='stk-art'; art.innerHTML=window.csStickerSVG?window.csStickerSVG(id):'';
+      b.appendChild(art);
+      b.onclick=(e)=>{ e.stopPropagation(); closePanel(); playSticker(t, id); };
+      picks.appendChild(b);
+    });
+    panel.appendChild(picks);
+  }
+  function openPanel(t){
+    const scr=activeScr(); if(!scr) return;
+    if(!ownPieces(scr.id).some(p=>p.t===t)) return; // locked: you have no piece of this type in the match
+    openType=t;
+    btn.querySelectorAll('.stkSeg').forEach(el=>el.classList.toggle('on', el.dataset.t===t));
+    renderPanel(t); panel.classList.add('open');
+  }
+  btn.addEventListener('click', function(e){
+    e.stopPropagation();
+    if(btn.classList.contains('cool')) return;
+    const seg=(e.target && e.target.closest) ? e.target.closest('.stkSeg') : null;
+    if(!seg) return;
+    const t=seg.dataset.t;
+    if(seg.classList.contains('lock')) return;
+    if(openType===t && panel.classList.contains('open')){ closePanel(); return; }
+    openPanel(t);
+  });
+  panel.addEventListener('click', e=>e.stopPropagation());
+  root.addEventListener('click', function(e){ if(!wrap.contains(e.target)) closePanel(); });
+
+  // ── cooldown (fills from bottom to top, opaque below the line) ──
+  let coolStart=0, coolRaf=0;
+  function coolTick(){
+    const p=Math.min(1, Math.max(0,(performance.now()-coolStart)/COOLDOWN));
+    if(p>=1){
+      coolRaf=0; btn.classList.remove('cool'); btn.classList.add('ready');
+      fill.style.clipPath='inset(100% 0 0 0)'; return;
+    }
+    fill.style.clipPath='inset('+((1-p)*100).toFixed(1)+'% 0 0 0)';
+    coolRaf=requestAnimationFrame(coolTick);
+  }
+  function startCooldown(){
+    coolStart=performance.now();
+    btn.classList.remove('ready'); btn.classList.add('cool');
+    if(!coolRaf) coolRaf=requestAnimationFrame(coolTick);
+  }
+
+  // ── play one sticker above every piece you control of that type ──
+  function playSticker(type, id){
     if(!id || btn.classList.contains('cool')) return;
     const scr=activeScr(); if(!scr) return;
-    const pos=targetPos(scr.id); if(!pos) return;
+    const positions=positionsForType(scr.id, type);
+    if(!positions.length) return;
+    const def=(window.csStickerDefs||[]).find(s=>s.id===id);
+    const dur=Math.round(((def&&def.dur)||2.1)*1000); // includes the 0.5s hold on the last frame
     startCooldown();
-    const b=document.createElement('div'); b.className='stkBubble';
-    b.style.left=pos.x+'px'; b.style.top=pos.y+'px';
     const svg=window.csStickerSVG?window.csStickerSVG(id):'';
-    b.innerHTML='<div class="stkBubbleIn pop"><div class="stkArt"><div class="stk-art once">'+svg+'</div></div></div>';
-    layer.appendChild(b);
-    setTimeout(()=>{ const inn=b.querySelector('.stkBubbleIn'); if(inn) inn.classList.remove('pop'); }, 240);
-    // animation plays once (~1s) and holds its last frame, then freezes 0.5s, then collapses back to the piece
-    setTimeout(()=>{ b.classList.add('collapse'); }, PLAY_MS+FREEZE_MS);
-    setTimeout(()=>{ b.remove(); }, PLAY_MS+FREEZE_MS+COLLAPSE_MS+60);
+    positions.forEach(pos=>{
+      const b=document.createElement('div'); b.className='stkBubble';
+      b.style.left=pos.x+'px'; b.style.top=pos.y+'px';
+      b.innerHTML='<div class="stkBubbleIn pop"><div class="stkArt"><div class="stk-art once">'+svg+'</div></div></div>';
+      layer.appendChild(b);
+      setTimeout(()=>{ const inn=b.querySelector('.stkBubbleIn'); if(inn) inn.classList.remove('pop'); }, 240);
+      setTimeout(()=>{ b.classList.add('collapse'); }, dur+60);
+      setTimeout(()=>{ b.remove(); }, dur+COLLAPSE_MS+120);
+    });
   }
 })();
 </script>
