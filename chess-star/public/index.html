@@ -244,7 +244,7 @@ body.lightTheme .cPlayers{color:#7a4e20;}
 .pIco{font-size:22px;width:32px;text-align:center;}.pInfo{flex:1;}.pNm{font-size:12px;font-weight:bold;color:#f1c40f;}.pDs{font-size:9px;color:#a08060;margin-top:2px;}.pLk{font-size:9px;color:#555;background:#1a0a00;border:1px solid #333;padding:2px 5px;border-radius:3px;}
 
 /* PROFILE */
-#profileScreen{justify-content:flex-start;position:relative;overflow:hidden;}
+#profileScreen{justify-content:flex-start;position:absolute;inset:0;overflow:hidden;}
 #profContent{width:100%;padding:16px 14px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;}
 .fLbl{font-size:10px;color:#a08060;letter-spacing:2px;margin-bottom:5px;}
 #nameInput{background:#1a0800;border:2px solid #5d4037;border-radius:6px;padding:10px 12px;font-size:14px;font-weight:bold;font-family:'Verdana',sans-serif;outline:none;width:100%;transition:border-color .2s;color:#fff;}
@@ -1577,6 +1577,11 @@ body.lightTheme .parcelQty{color:#9a6a10;}
 .parcelBtn{background:#f1c40f;color:#1a0800;border:2px solid #b8860b;border-radius:8px;padding:10px 14px;font-size:11px;font-weight:bold;letter-spacing:2px;cursor:pointer;font-family:inherit;transition:filter .15s;white-space:nowrap;}
 .parcelBtn:hover{filter:brightness(1.1);}
 .parcelBtn:disabled{filter:grayscale(1);opacity:.55;cursor:default;}
+.parcelCard.collected .parcelImg{position:relative;filter:grayscale(1) brightness(.6);opacity:.45;height:auto;min-height:86px;flex-direction:column;align-items:center;justify-content:flex-start;}
+.parcelCard.collected .parcelImg::after{content:'✓';position:absolute;top:0;left:0;width:74px;height:74px;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;color:#2ecc71;text-shadow:0 0 6px #000,0 2px 4px rgba(0,0,0,.9);pointer-events:none;}
+.parcelCard.collected .parcelClaimed{font-size:9px;font-weight:bold;color:#2ecc71;letter-spacing:1px;margin-top:2px;text-transform:uppercase;}
+.parcelCard.collected .parcelBtn{background:#7a7a7a;color:#fff;border:2px solid #5a5a5a;}
+.parcelCard.collected .parcelBtn:hover{filter:brightness(.9);}
 .parcelDone{font-size:10px;color:#4caf50;font-weight:bold;letter-spacing:1px;text-align:right;}
 /* PFP */
 .csPfp{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;pointer-events:none;}
@@ -1585,6 +1590,24 @@ body.lightTheme .parcelQty{color:#9a6a10;}
 .iPick.pfpPick{width:100%;height:auto;aspect-ratio:1;padding:0;overflow:hidden;font-size:0;border-radius:8px;}
 .iPick.pfpPick img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block;}
 .iPick.pfpPick.locked::after{content:'🔒';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;z-index:2;text-shadow:0 2px 6px #000;background:rgba(0,0,0,.25);}
+/* parcel view modal */
+.pvOverlay{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:18px;box-sizing:border-box;}
+.pvOverlay.show{display:flex;}
+.pvBox{width:min(380px,94vw);max-height:86vh;overflow-y:auto;background:#1a0a03;border:2px solid #5d4037;border-radius:14px;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;}
+body.lightTheme .pvBox{background:#fff8e8;border-color:#c0a070;}
+.pvHead{display:flex;align-items:center;justify-content:space-between;}
+#pvTitle{font-size:13px;font-weight:bold;letter-spacing:2px;color:#f1c40f;}
+body.lightTheme #pvTitle{color:#7a4e20;}
+.pvClose{background:none;border:none;color:#f1c40f;font-size:20px;cursor:pointer;}
+.pvDrop{border:1px solid #3e1a00;border-radius:8px;padding:8px;margin-bottom:8px;background:#120700;}
+body.lightTheme .pvDrop{background:#fff;border-color:#c0a070;}
+.pvDropHead{font-size:11px;font-weight:bold;color:#f1c40f;margin-bottom:6px;letter-spacing:1px;}
+body.lightTheme .pvDropHead{color:#7a4e20;}
+.pvRow{display:flex;align-items:center;gap:8px;margin:4px 0;}
+.pvRow img{width:28px;height:28px;object-fit:contain;}
+.pvRow .pvName{flex:1;font-size:11px;color:#fff;}
+body.lightTheme .pvRow .pvName{color:#3a2306;}
+.pvRow .pvQty{font-size:11px;color:#f1c40f;font-weight:bold;}
 /* inbox alert badge: red circle with ! */
 .csBadge{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;padding:0 3px;border-radius:50%;background:#e53935;border:1.5px solid #1a0800;color:#fff;font-size:10px;font-weight:bold;line-height:1;display:none;align-items:center;justify-content:center;box-sizing:border-box;z-index:5;pointer-events:none;}
 .csBadge.show{display:flex;}
@@ -2358,6 +2381,12 @@ body.lightTheme .catItemName{color:#5a3a10;}
     <div class="inboxSeg" data-tab="chats" onclick="csInboxTab('chats')" data-i18n="inbox.chats">Chats</div>
   </div>
   <div id="inboxBody"></div>
+</div>
+<div id="parcelViewOverlay" class="pvOverlay">
+  <div class="pvBox">
+    <div class="pvHead"><span id="pvTitle">VIEW</span><button class="pvClose" onclick="closeParcelView()">✕</button></div>
+    <div id="pvBody" class="pvBody"></div>
+  </div>
 </div>
 <div id="connectionScreen" class="screen">
   <div class="topBar"><button class="backBtn" onclick="goTo('menuScreen')">←</button><span class="topTitle">CONNECTION</span></div>
@@ -7036,8 +7065,29 @@ function qocApplyPerk(perk){
   window.lpsRemoteNames = {};
 
   // v0.04 — milestone tiers (claim points). Wins are forever; trophies move ±1 in special events.
-  const WIN_TIERS    = [0,1,2,5,10,15,20,25,30,35,40,50,60,70,75,100,125,150,200,250,300,400,500,650,750,800,1000,1500,2000,3000,5000,10000,25000,50000];
-  const WIN_BAR_TIERS= [1,5,10,20,30,40,50,60,75,100,200,300,400,500,750,1000];
+  const WIN_TIERS    = [0,1,2,3,5,10,13,15,17,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120,130,140,150,160,170,180,190,200,210,220,235,250,265,280,300,325,350,375,400,420,440,460,480,500];
+  const WIN_BAR_TIERS= [1,2,3,5,10,13,15,17,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120,130,140,150,160,170,180,190,200,210,220,235,250,265,280,300,325,350,375,400,420,440,460,480,500];
+  // Reward for each Win milestone tier. Types: box/big/giant/makeup-pouch/cosmetic-bag (open that box),
+  // item (grant inventory item), pfp (unlock certain PFP), sticker (unlock certain sticker).
+  window.WIN_REWARDS = {
+    1:{type:'box',count:1}, 2:{type:'item',id:'amethyst',qty:4}, 3:{type:'pfp',id:'wins-pfp-1'},
+    5:{type:'box',count:1}, 10:{type:'big',count:1}, 13:{type:'item',id:'stellar-point',qty:3},
+    15:{type:'box',count:1}, 17:{type:'item',id:'coal',qty:3}, 20:{type:'big',count:1},
+    25:{type:'box',count:3}, 30:{type:'big',count:2}, 35:{type:'makeup-pouch',count:1},
+    40:{type:'big',count:2}, 45:{type:'sticker',count:2,random:true}, 50:{type:'giant',count:1},
+    55:{type:'box',count:3}, 60:{type:'item',id:'bronze',qty:3}, 65:{type:'pfp',id:'wins-pfp-2'},
+    70:{type:'big',count:5}, 75:{type:'item',id:'amethyst',qty:5}, 80:{type:'box',count:5},
+    85:{type:'item',id:'coal',qty:4}, 90:{type:'item',id:'silver',qty:2}, 95:{type:'big',count:3},
+    100:{type:'giant',count:1}, 110:{type:'item',id:'gold',qty:1}, 120:{type:'box',count:3},
+    130:{type:'sticker',id:'wins-sticker-1'}, 140:{type:'big',count:3}, 150:{type:'giant',count:1},
+    160:{type:'item',id:'matter',qty:1}, 170:{type:'cosmetic-bag',count:1}, 180:{type:'big',count:4},
+    190:{type:'item',id:'gold',qty:1}, 200:{type:'giant',count:2}, 210:{type:'pfp',id:'wins-pfp-3'},
+    220:{type:'box',count:8}, 235:{type:'big',count:3}, 250:{type:'item',id:'nova',qty:2},
+    265:{type:'item',id:'bronze',qty:4}, 280:{type:'box',count:10}, 300:{type:'giant',count:3},
+    325:{type:'item',id:'matter',qty:2}, 350:{type:'big',count:4}, 375:{type:'item',id:'nova',qty:3},
+    400:{type:'giant',count:3}, 420:{type:'item',id:'emerald',qty:3}, 440:{type:'item',id:'totem',qty:1},
+    460:{type:'item',id:'emerald',qty:5}, 480:{type:'item',id:'potion',qty:2}, 500:{type:'giant',count:5}
+  };
   const TROPHY_TIERS = [0,1,2,3,5,7,10,13,15,17,20,25,30,35,40,50,60,70,75,100,125,150,200,300,500,700,1000,2000,3000,5000];
   function loadClaimed(key){ try{ return new Set(JSON.parse(localStorage.getItem(key)||'[]')); }catch(e){ return new Set(); } }
   function saveClaimed(key,s){ localStorage.setItem(key, JSON.stringify(Array.from(s))); }
@@ -9347,7 +9397,7 @@ function qocApplyPerk(perk){
     'drawer.drop':'Drop Chances','drop.title':'DROP CHANCES',
     'drawer.inbox':'Inbox','inbox.title':'INBOX','inbox.package':'Package','inbox.chats':'Chats',
     'inbox.soon':'Coming soon','inbox.emptyPkg':'Here will come your packages',
-    'inbox.parcel':'PARCEL','inbox.from':'From','inbox.open':'OPEN','inbox.left':'left','inbox.opened':'OPENED',
+    'inbox.parcel':'PARCEL','inbox.from':'From','inbox.open':'OPEN','inbox.left':'left','inbox.opened':'OPENED','inbox.view':'VIEW','inbox.drop':'Drop',
     'inbox.newPieces':'NEW PIECES','inbox.claim':'CLAIM','inbox.claimed':'CLAIMED','inbox.readyClaim':'ready to claim','inbox.piecesUnlocked':'New pieces unlocked!',
     'pvp1.title':'1v1 MATCH','pvp1.sub':'You control your whole army in 1v1.','pvp1.unlocked':'unlocked',
     'pvp1.funAll':'Play for Fun: all pieces are unlocked for this match.','pvp1.funAccess':'FUN ACCESS',
@@ -9364,6 +9414,7 @@ function qocApplyPerk(perk){
     'orn.santa-hat':'Santa Hat','orn.golden-aura':'Golden Aura','orn.angel-wings':'Angel Wings',
     'pfp.xmas-tree':'Christmas Tree','pfp.snowman':'Snowman','pfp.cookie':'Cookie Man',
     'pfp.archer':'Archer','pfp.trophy':'Trophy','pfp.swords':'Swords','pfp.beach':'Beach','pfp.moon':'Moon','pfp.book':'Book',
+    'pfp.wins-pfp-1':'Bronze Medal','pfp.wins-pfp-2':'Silver Medal','pfp.wins-pfp-3':'Gold Medal',
     'pfp.pawn-w':'White Pawn','pfp.pawn-b':'Black Pawn','pfp.rook-w':'White Rook','pfp.rook-b':'Black Rook',
     'pfp.knight-w':'White Knight','pfp.knight-b':'Black Knight','pfp.bishop-w':'White Bishop','pfp.bishop-b':'Black Bishop',
     'pfp.queen-w':'White Queen','pfp.queen-b':'Black Queen','pfp.king-w':'White King','pfp.king-b':'Black King'
@@ -9372,7 +9423,7 @@ function qocApplyPerk(perk){
     'drawer.drop':'Șanse Drop','drop.title':'ȘANSE DROP',
     'drawer.inbox':'Inbox','inbox.title':'INBOX','inbox.package':'Colete','inbox.chats':'Chat-uri',
     'inbox.soon':'În curând','inbox.emptyPkg':'Aici vor veni coletele tale',
-    'inbox.parcel':'COLET','inbox.from':'De la','inbox.open':'DESCHIDE','inbox.left':'rămase','inbox.opened':'DESCHIS',
+    'inbox.parcel':'COLET','inbox.from':'De la','inbox.open':'DESCHIDE','inbox.left':'rămase','inbox.opened':'DESCHIS','inbox.view':'VEZI','inbox.drop':'Drop',
     'inbox.newPieces':'PIESE NOI','inbox.claim':'REVENDICĂ','inbox.claimed':'REVENDICAT','inbox.readyClaim':'gata de revendicat','inbox.piecesUnlocked':'Piese noi deblocate!',
     'pvp1.title':'MECI 1v1','pvp1.sub':'În 1v1 controlezi toată armata ta.','pvp1.unlocked':'deblocate',
     'pvp1.funAll':'Play for Fun: toate piesele sunt deblocate pentru acest meci.','pvp1.funAccess':'ACCES FUN',
@@ -9389,6 +9440,7 @@ function qocApplyPerk(perk){
     'orn.santa-hat':'Căciulă de Moș Crăciun','orn.golden-aura':'Aură Aurie','orn.angel-wings':'Aripi de Înger',
     'pfp.xmas-tree':'Brad de Crăciun','pfp.snowman':'Om de zăpadă','pfp.cookie':'Omuleț de turtă dulce',
     'pfp.archer':'Arcaș','pfp.trophy':'Trofeu','pfp.swords':'Săbii','pfp.beach':'Plajă','pfp.moon':'Lună','pfp.book':'Carte',
+    'pfp.wins-pfp-1':'Medalie de Bronz','pfp.wins-pfp-2':'Medalie de Argint','pfp.wins-pfp-3':'Medalie de Aur',
     'pfp.pawn-w':'Pion Alb','pfp.pawn-b':'Pion Negru','pfp.rook-w':'Turn Alb','pfp.rook-b':'Turn Negru',
     'pfp.knight-w':'Cal Alb','pfp.knight-b':'Cal Negru','pfp.bishop-w':'Nebun Alb','pfp.bishop-b':'Nebun Negru',
     'pfp.queen-w':'Regină Albă','pfp.queen-b':'Regină Neagră','pfp.king-w':'Rege Alb','pfp.king-b':'Rege Negru'
@@ -9397,7 +9449,7 @@ function qocApplyPerk(perk){
     'drawer.drop':'Шансы дропов','drop.title':'ШАНСЫ ДРОПОВ',
     'drawer.inbox':'Входящие','inbox.title':'ВХОДЯЩИЕ','inbox.package':'Посылки','inbox.chats':'Чаты',
     'inbox.soon':'Скоро','inbox.emptyPkg':'Здесь появятся твои посылки',
-    'inbox.parcel':'ПОСЫЛКА','inbox.from':'От','inbox.open':'ОТКРЫТЬ','inbox.left':'осталось','inbox.opened':'ОТКРЫТО',
+    'inbox.parcel':'ПОСЫЛКА','inbox.from':'От','inbox.open':'ОТКРЫТЬ','inbox.left':'осталось','inbox.opened':'ОТКРЫТО','inbox.view':'ПРОСМОТР','inbox.drop':'Дроп',
     'inbox.newPieces':'НОВЫЕ ФИГУРЫ','inbox.claim':'ЗАБРАТЬ','inbox.claimed':'ЗАБРАНО','inbox.readyClaim':'готово к получению','inbox.piecesUnlocked':'Новые фигуры открыты!',
     'pvp1.title':'МАТЧ 1v1','pvp1.sub':'В 1v1 ты управляешь всей своей армией.','pvp1.unlocked':'открыто',
     'pvp1.funAll':'Play for Fun: все фигуры открыты для этого матча.','pvp1.funAccess':'FUN ДОСТУП',
@@ -9414,6 +9466,7 @@ function qocApplyPerk(perk){
     'orn.santa-hat':'Шапка Санты','orn.golden-aura':'Золотая аура','orn.angel-wings':'Крылья ангела',
     'pfp.xmas-tree':'Новогодняя ёлка','pfp.snowman':'Снеговик','pfp.cookie':'Пряничный человечек',
     'pfp.archer':'Лучник','pfp.trophy':'Кубок','pfp.swords':'Мечи','pfp.beach':'Пляж','pfp.moon':'Луна','pfp.book':'Книга',
+    'pfp.wins-pfp-1':'Бронзовая медаль','pfp.wins-pfp-2':'Серебряная медаль','pfp.wins-pfp-3':'Золотая медаль',
     'pfp.pawn-w':'Белая пешка','pfp.pawn-b':'Чёрная пешка','pfp.rook-w':'Белая ладья','pfp.rook-b':'Чёрная ладья',
     'pfp.knight-w':'Белый конь','pfp.knight-b':'Чёрный конь','pfp.bishop-w':'Белый слон','pfp.bishop-b':'Чёрный слон',
     'pfp.queen-w':'Белый ферзь','pfp.queen-b':'Чёрный ферзь','pfp.king-w':'Белый король','pfp.king-b':'Чёрный король'
@@ -9486,6 +9539,10 @@ function qocApplyPerk(perk){
     {id:'queen-b',  added:19, piece:'Q', light:false},
     {id:'king-w',   added:20, piece:'K', light:true},
     {id:'king-b',   added:21, piece:'K', light:false},
+    // Wins-only PFPs: 3 tiers of increasing quality, unlockable only via Wins milestones.
+    {id:'wins-pfp-1', added:22, winsOnly:true},
+    {id:'wins-pfp-2', added:23, winsOnly:true},
+    {id:'wins-pfp-3', added:24, winsOnly:true},
   ];
   window.csPfpList = PFP_LIST;
   // Locked non-piece PFPs can be unlocked later via drops/boxes/shop.
@@ -11361,7 +11418,7 @@ window.updateMilestones = function(){
   }
   // Fix milestone bar glow — use per-account claimed keys so claimed tiers lose the pulse
   if(typeof _v08LoadClaimed === 'function'){
-    const WIN_TIERS=[0,1,2,5,10,15,20,25,30,35,40,50,60,70,75,100,125,150,200,250,300,400,500,650,750,800,1000,1500,2000,3000,5000,10000,25000,50000];
+    const WIN_TIERS=[0,1,2,3,5,10,13,15,17,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120,130,140,150,160,170,180,190,200,210,220,235,250,265,280,300,325,350,375,400,420,440,460,480,500];
     const TROPHY_TIERS=[0,1,2,3,5,7,10,13,15,17,20,25,30,35,40,50,60,70,75,100,125,150,200,300,500,700,1000,2000,3000,5000];
     const cW=_v08LoadClaimed('wins'), cT=_v08LoadClaimed('trophies');
     const hasW=WIN_TIERS.some(t=>t>0&&(window.totalWins||0)>=t&&!cW.has(t));
@@ -11581,7 +11638,7 @@ function _v08SaveClaimed(kind,s){ localStorage.setItem(_v08ClaimedKey(kind),JSON
 // Patch openMilestone to use per-account keys + renamed title "PROGRESSIVE"
 const _origOpenMS = window.openMilestone;
 window.openMilestone = function(kind){
-  const WIN_TIERS    = [0,1,2,5,10,15,20,25,30,35,40,50,60,70,75,100,125,150,200,250,300,400,500,650,750,800,1000,1500,2000,3000,5000,10000,25000,50000];
+  const WIN_TIERS    = [0,1,2,3,5,10,13,15,17,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120,130,140,150,160,170,180,190,200,210,220,235,250,265,280,300,325,350,375,400,420,440,460,480,500];
   const TROPHY_TIERS = [0,1,2,3,5,7,10,13,15,17,20,25,30,35,40,50,60,70,75,100,125,150,200,300,500,700,1000,2000,3000,5000];
   const modal=$$('milestoneModal'); if(!modal) return;
   const title=$$('msTitle'),subt=$$('msSubtitle'),list=$$('msList');
@@ -11848,7 +11905,7 @@ function _v08RefreshBadges(){
 }
 
 function _v08RefreshRewardsBadge(){
-  const WIN_TIERS=[0,1,2,5,10,15,20,25,30,35,40,50,60,70,75,100,125,150,200,250,300,400,500,650,750,800,1000,1500,2000,3000,5000,10000,25000,50000];
+  const WIN_TIERS=[0,1,2,3,5,10,13,15,17,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120,130,140,150,160,170,180,190,200,210,220,235,250,265,280,300,325,350,375,400,420,440,460,480,500];
   const TROPHY_TIERS=[0,1,2,3,5,7,10,13,15,17,20,25,30,35,40,50,60,70,75,100,125,150,200,300,500,700,1000,2000,3000,5000];
   const cW=_v08LoadClaimed('wins'), cT=_v08LoadClaimed('trophies');
   const hasW=WIN_TIERS.some(t=>t>0&&(window.totalWins||0)>=t&&!cW.has(t));
@@ -11986,7 +12043,7 @@ window.refreshFriends=async function(){
   const CODE_KEY     = 'chessstar_acct_code';
   const PROG_PREFIX  = 'chessstar_prog_';
   const LEGACY_KEYS  = { wins:'chessstar_wins', trophies:'chessstar_trophies', streak:'chessstar_streak', best:'chessstar_best_streak', losses:'chessstar_losses', draws:'chessstar_draws' };
-  const WIN_TIERS    = [0,1,2,5,10,15,20,25,30,35,40,50,60,70,75,100,125,150,200,250,300,400,500,650,750,800,1000,1500,2000,3000,5000,10000,25000,50000];
+  const WIN_TIERS    = [0,1,2,3,5,10,13,15,17,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120,130,140,150,160,170,180,190,200,210,220,235,250,265,280,300,325,350,375,400,420,440,460,480,500];
   const TROPHY_TIERS = [0,1,2,3,5,7,10,13,15,17,20,25,30,35,40,50,60,70,75,100,125,150,200,300,500,700,1000,2000,3000,5000];
 
   let appliedCode = null;  // account whose progress is currently loaded in memory
@@ -12285,9 +12342,10 @@ window.refreshFriends=async function(){
       const isOpen    = t>0 && isReached && !isClaimed;
       const isCur     = t===rewardTier;
       const isDirt    = t===0;
-      // Reward art: Big Box (orange B badge) at every 10th tier (10, 20, 30, ...), simple Box otherwise
-      const boxId     = window.csTierBox ? window.csTierBox(t) : 'box';
-      const boxIco    = (window.CS_BOXES && window.CS_BOXES[boxId] && window.CS_BOXES[boxId].icon) || '/icons/box/box-icon.webp';
+      // Reward art for this tier (box / item / pfp / sticker)
+      const _ri       = (window.csTierRewardInfo ? window.csTierRewardInfo(t) : {icon:'/icons/box/box-icon.webp',qty:1,boxId:'box',kind:'box'});
+      const boxId     = _ri.boxId;
+      const boxIco    = _ri.icon;
       // Rank crystal: a crystal that is also a rank threshold shows that rank's icon above it
       const rk        = (window.CS_RANKS||[]).find(r=>r[norm]===t);
       const rkIco     = rk ? '<img class="msSegRankIco" src="'+rk.img+'" alt="" draggable="false" title="'+esc(rk[lang]||rk.en)+'">' : '';
@@ -12301,7 +12359,7 @@ window.refreshFriends=async function(){
            // Dirt (0) offers nothing: no reward card at all
            +   (isDirt ? '' :
                  '<div class="msRewardCard'+(isOpen?' unlocked':(isClaimed?' claimed':''))+'">'
-               +   '<div class="msRewardQty" data-box="'+boxId+'" role="button"><img class="msBoxIco" src="'+boxIco+'" alt=""><span>× 1</span></div>'
+               +   '<div class="msRewardQty" data-box="'+(boxId||'')+'" data-tier="'+t+'" role="button"><img class="msBoxIco" src="'+boxIco+'" alt=""><span>× '+_ri.qty+'</span></div>'
                +   '<button class="msClaimBtn'+(isOpen?' on':(isClaimed?' done':''))+'" type="button" data-tier="'+t+'"'+(isOpen?'':' disabled')+'>'
                +     (isClaimed?claimedTxt:claimTxt)+'</button>'
                + '</div>')
@@ -12345,11 +12403,48 @@ window.refreshFriends=async function(){
               body:JSON.stringify({ code, kind:norm, tier })}).catch(()=>{});
           }catch(e){}
         }
-        // The reward is a Box: the claim opens it full screen, and its drops enter the
-        // inventory inside csOpenBox. If that is missing, fall back to the old 1 Emerald.
-        const boxId = window.csTierBox ? window.csTierBox(tier) : 'box';
-        if(window.csOpenBox) window.csOpenBox(boxId, kind, norm);
-        else { if(window.csAddItem) window.csAddItem('emerald', 1); window.openMilestone(kind); window.updateMilestones && window.updateMilestones(); }
+        // Grant the reward for this tier.
+        const r = (window.WIN_REWARDS && window.WIN_REWARDS[tier]) || null;
+        if(r && (r.type==='box'||r.type==='big'||r.type==='giant'||r.type==='makeup-pouch'||r.type==='cosmetic-bag')){
+          const boxId = window.csTierBox ? window.csTierBox(tier) : 'box';
+          const count = r.count||1;
+          if(window.csOpenBox){
+            window._winBoxQueue = window._winBoxQueue || [];
+            for(let i=0;i<count;i++) window._winBoxQueue.push({boxId:boxId, kind:kind, norm:norm});
+            const first = window._winBoxQueue.shift();
+            window.csOpenBox(first.boxId, first.kind, first.norm);
+          } else { if(window.csAddItem) window.csAddItem('emerald', 1); window.openMilestone(kind); window.updateMilestones && window.updateMilestones(); }
+        } else if(r && r.type==='item'){
+          if(window.csAddItem) window.csAddItem(r.id, r.qty);
+          const _nm = (window.ITEM_NAMES && window.ITEM_NAMES[r.id]) ? window.ITEM_NAMES[r.id] : r.id;
+          if(window.csShowItemReward) window.csShowItemReward([{icon:'/icons/items/'+r.id+'.webp', name:_nm, qty:r.qty}]);
+          window.openMilestone(kind); window.updateMilestones && window.updateMilestones();
+        } else if(r && r.type==='pfp'){
+          if(window.csUnlockPfp) window.csUnlockPfp(r.id);
+          if(window.csShowItemReward) window.csShowItemReward([{icon:'/icons/pfp/'+r.id+'.webp', name:'PFP', qty:1}]);
+          window.openMilestone(kind); window.updateMilestones && window.updateMilestones();
+        } else if(r && r.type==='sticker'){
+          if(r.id){
+            if(window.csUnlockSticker) window.csUnlockSticker(r.id);
+            if(window.csShowItemReward) window.csShowItemReward([{stickerId:r.id, name:'Sticker', qty:1}]);
+          } else {
+            const pool=(window.csStickerDefs||[]).filter(s=>s && !s.winsOnly);
+            const locked=pool.filter(s=>!(window.csIsStickerUnlocked && window.csIsStickerUnlocked(s.id)));
+            const picks=[];
+            const n=r.count||1;
+            for(let i=0;i<n;i++){
+              if(!locked.length) break;
+              const idx=Math.floor(Math.random()*locked.length);
+              const pick=locked.splice(idx,1)[0];
+              if(window.csUnlockSticker) window.csUnlockSticker(pick.id);
+              picks.push({stickerId:pick.id, name:pick.name||pick.id, qty:1});
+            }
+            if(window.csShowItemReward) window.csShowItemReward(picks);
+          }
+          window.openMilestone(kind); window.updateMilestones && window.updateMilestones();
+        } else {
+          if(window.csAddItem) window.csAddItem('emerald', 1); window.openMilestone(kind); window.updateMilestones && window.updateMilestones();
+        }
       };
     });
 
@@ -12467,8 +12562,14 @@ window.refreshFriends=async function(){
         el.addEventListener('pointerdown',e=>e.stopPropagation());
         el.addEventListener('click',e=>{
           e.stopPropagation();
-          const b=(window.CS_BOXES||{})[el.dataset.box||'box'];
-          const nm=b && b.name ? (b.name[lang]||b.name.en) : (el.dataset.box||'box');
+          const tier=parseInt(el.dataset.tier,10);
+          const ri = (window.csTierRewardInfo ? window.csTierRewardInfo(tier) : null);
+          let nm = el.dataset.box||'box';
+          if(ri && ri.kind==='item'){ nm = (window.ITEM_NAMES && window.ITEM_NAMES[ri.id]) ? window.ITEM_NAMES[ri.id] : ri.id; }
+          else if(ri && ri.kind==='pfp'){ nm = 'PFP'; }
+          else if(ri && ri.kind==='sticker'){ nm = 'Sticker'; }
+          else { const b=(window.CS_BOXES||{})[el.dataset.box||'box']; nm = b && b.name ? (b.name[lang]||b.name.en) : (el.dataset.box||'box'); }
+          if(ri && ri.qty>1) nm = '×'+ri.qty+' '+nm;
           showTip(el, nm);
         });
       });
@@ -14189,8 +14290,10 @@ window.showComingSoon = function(feature) {
   const ITEM_NAMES = {
     'amethyst':'Amethyst','coal':'Coal','stellar-point':'Stellar P.','marble':'Marble',
     'sheet-of-paper':'Paper','bronze':'Bronze','emerald':'Emerald','key':'Key',
-    'silver':'Silver','matter':'Matter','gold':'Gold','power-key':'Power Key','pfp':'PFP','sticker':'Sticker'
+    'silver':'Silver','matter':'Matter','gold':'Gold','power-key':'Power Key','pfp':'PFP','sticker':'Sticker',
+    'nova':'Nova','totem':'Totem','potion':'Potion'
   };
+  window.ITEM_NAMES = ITEM_NAMES;
   // Drop tables — chance % per pick, min–max = pieces when the item is picked.
   // count = number of picks per box; bonus = extra starred drop (one roll at chance %).
   // Full reference table (all boxes): docs/box-drop-rates.md
@@ -14229,7 +14332,30 @@ window.showComingSoon = function(feature) {
     {id:'power-key',      chance:0.25, min:1,  max:1}
   ];
   // Reward tier -> box: every multiple of 10 (10, 20, 30, ...) gives a Big Box.
-  window.csTierBox = function(tier){ return (tier>0 && tier%10===0) ? 'big' : 'box'; };
+  window.csTierBox = function(tier){
+    const r = window.WIN_REWARDS && window.WIN_REWARDS[tier];
+    if(!r) return null;
+    if(r.type==='box') return 'box';
+    if(r.type==='big') return 'big';
+    if(r.type==='giant') return 'giant';
+    if(r.type==='makeup-pouch') return 'makeup-pouch';
+    if(r.type==='cosmetic-bag') return 'cosmetic-bag';
+    return null;
+  };
+  // Returns a descriptor used by the milestone UI and claim handler: { kind, icon, qty, boxId }
+  window.csTierRewardInfo = function(tier){
+    const r = (window.WIN_REWARDS && window.WIN_REWARDS[tier]) || null;
+    if(!r) return { kind:'none', icon:'/icons/diamond.png', qty:0, boxId:null };
+    if(r.type==='pfp') return { kind:'pfp', icon:'/icons/pfp/'+r.id+'.webp', qty:1, id:r.id };
+    if(r.type==='sticker'){
+      if(r.id) return { kind:'sticker', icon:'/icons/items/sticker.webp', qty:1, id:r.id };
+      return { kind:'sticker', icon:'/icons/items/sticker.webp', qty: r.count||1, random:true };
+    }
+    if(r.type==='item') return { kind:'item', icon:'/icons/items/'+r.id+'.webp', qty:r.qty||1, id:r.id };
+    const boxId = window.csTierBox(tier);
+    const ico = (window.CS_BOXES && window.CS_BOXES[boxId] && window.CS_BOXES[boxId].icon) || '/icons/box/box-icon.webp';
+    return { kind:'box', icon:ico, qty: r.count||1, boxId:boxId };
+  };
   // scale = CSS box scale (--bs). Giant Box is 35% bigger than Big Box (1.1 * 1.35 = 1.485).
   window.CS_BOXES = {
     box: {
@@ -14599,22 +14725,63 @@ window.showComingSoon = function(feature) {
   const PIECE_LABEL={P:'Pawn',R:'Rook',N:'Knight',B:'Bishop',Q:'Queen',K:'King'};
   const MARBLE_FALLBACK={pfp:10, sticker:15, ornament:35, skin:100};
   function toMarble(d, n){ d.id='marble'; d.qty=n; delete d.rewardType; delete d.rewardId; delete d.rewardPiece; }
+  // Real pools: if the definitions are not loaded yet (or empty) we never treat that
+  // as "everything is owned" and turn the drop into marbles.
+  function pickLockedReward(d, key){
+    const pool = window[key];
+    if(!Array.isArray(pool) || !pool.length) return null;
+    return { pool, locked: pool.filter(x => !(window.csIsRewardUnlocked && window.csIsRewardUnlocked(key, x.id))) };
+  }
+  // Each unlock check is looked up by name at call time so an early call cannot
+  // mark every item as unlocked.
+  window.csIsRewardUnlocked = function(kind, id){
+    if(kind==='pfp') return !!(window.csPfpUnlocked && window.csPfpUnlocked({ id }));
+    if(kind==='sticker') return !!(window.csIsStickerUnlocked && window.csIsStickerUnlocked(id));
+    if(kind==='ornament') return !!(window.csIsOrnamentUnlocked && window.csIsOrnamentUnlocked(id));
+    return false;
+  };
+
+  // ── drop history (Package → VIEW): what fell from each opened box ──
+  function dropHistoryKey(){
+    let code='';
+    try{ code = localStorage.getItem('chessstar_acct_code') || window.myCode || ''; }catch(e){}
+    return 'chessstar_drop_history_'+(code||'local');
+  }
+  function loadDropHistory(){
+    try{ const a=JSON.parse(localStorage.getItem(dropHistoryKey())||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; }
+  }
+  function saveDropHistory(list){ try{ localStorage.setItem(dropHistoryKey(), JSON.stringify(list)); }catch(e){} }
+  window.csRecordDrop = function(meta, boxId, drops){
+    if(!meta || !meta.parcelId || !meta.itemId) return;
+    const list = loadDropHistory();
+    const n = list.filter(e=>e && e.parcelId===meta.parcelId && e.itemId===meta.itemId).length + 1;
+    list.push({ parcelId: meta.parcelId, itemId: meta.itemId, boxId, n, at: Date.now(),
+      drops: (drops||[]).map(d=>({ id:d.id, qty:d.qty, rewardType:d.rewardType||'', rewardId:d.rewardId||'', rewardPiece:d.rewardPiece||'' })) });
+    saveDropHistory(list);
+  };
+  window.csDropHistoryFor = function(parcelId, itemId){
+    return loadDropHistory().filter(e=>e && e.parcelId===parcelId && e.itemId===itemId);
+  };
+
   function resolveDrops(drops){
     drops.forEach(d=>{
       if(d.id==='pfp'){
-        const pool=(window.csPfpList||[]).filter(p=>!p.piece);
-        const locked=pool.filter(p=>!(window.csPfpUnlocked && window.csPfpUnlocked(p)));
-        if(!locked.length){ toMarble(d, MARBLE_FALLBACK.pfp); }
+        const pairs=(window.csPfpList||[]).filter(p=>p && !p.piece && !p.winsOnly);
+        const locked=pairs.filter(p=>!(window.csPfpUnlocked && window.csPfpUnlocked(p)));
+        if(!pairs.length){ /* no pool yet: keep as marbles only if truly nothing to give */ toMarble(d, MARBLE_FALLBACK.pfp); }
+        else if(!locked.length){ toMarble(d, MARBLE_FALLBACK.pfp); }
         else { const pick=locked[Math.floor(Math.random()*locked.length)]; d.rewardType='pfp'; d.rewardId=pick.id; if(window.csUnlockPfp) window.csUnlockPfp(pick.id); }
       } else if(d.id==='sticker'){
-        const pool=(window.csStickerDefs||[]);
-        const locked=pool.filter(s=>!(window.csIsStickerUnlocked && window.csIsStickerUnlocked(s.id)));
-        if(!locked.length){ toMarble(d, MARBLE_FALLBACK.sticker); }
+        const pool=(window.csStickerDefs||[]).filter(s=>s && !s.winsOnly);
+        const locked=window.csStickerDefs ? pool.filter(s=>!(window.csIsStickerUnlocked && window.csIsStickerUnlocked(s.id))) : [];
+        if(!pool.length){ toMarble(d, MARBLE_FALLBACK.sticker); }
+        else if(!locked.length){ toMarble(d, MARBLE_FALLBACK.sticker); }
         else { const pick=locked[Math.floor(Math.random()*locked.length)]; d.rewardType='sticker'; d.rewardId=pick.id; if(window.csUnlockSticker) window.csUnlockSticker(pick.id); }
       } else if(d.id==='ornament'){
         const pool=(window.csOrnamentDefs||[]);
-        const locked=pool.filter(o=>!(window.csIsOrnamentUnlocked && window.csIsOrnamentUnlocked(o.id)));
-        if(!locked.length){ toMarble(d, MARBLE_FALLBACK.ornament); }
+        const locked=window.csOrnamentDefs ? pool.filter(o=>!(window.csIsOrnamentUnlocked && window.csIsOrnamentUnlocked(o.id))) : [];
+        if(!pool.length){ toMarble(d, MARBLE_FALLBACK.ornament); }
+        else if(!locked.length){ toMarble(d, MARBLE_FALLBACK.ornament); }
         else { const pick=locked[Math.floor(Math.random()*locked.length)]; d.rewardType='ornament'; d.rewardId=pick.id; if(window.csUnlockOrnament) window.csUnlockOrnament(pick.id); }
       } else if(d.id==='skin'){
         // Wyrdwood (the only droppable skin; Main is always unlocked): first on unlocked
@@ -14637,6 +14804,9 @@ window.showComingSoon = function(feature) {
     return drops;
   }
   window.csResolveDrops = resolveDrops;
+  window.csRewardName = rewardName;
+  window.csRewardKey = rewardKey;
+  window.csDropItems = function(drops){ return (drops||[]).map(d=>({ id:d.id, qty:d.qty, rewardType:d.rewardType||'', rewardId:d.rewardId||'', rewardPiece:d.rewardPiece||'' })); };
   function stickerName(id){ const s=(window.csStickerDefs||[]).find(x=>x.id===id); return s ? (s.name||s.id) : id; }
   function ornamentName(id){ return window.tr ? window.tr('orn.'+id, id) : id; }
   function rewardKey(d){
@@ -14649,7 +14819,7 @@ window.showComingSoon = function(feature) {
     if(d.rewardType==='sticker') return stickerName(d.rewardId);
     if(d.rewardType==='ornament') return ornamentName(d.rewardId);
     if(d.rewardType==='skin') return 'Wyrdwood ' + (PIECE_LABEL[d.rewardPiece]||d.rewardPiece);
-    return ITEM_NAMES[d.id] || d.id;
+    return (window.ITEM_NAMES && window.ITEM_NAMES[d.id]) ? window.ITEM_NAMES[d.id] : d.id;
   }
   function rewardArt(d){
     if(d.rewardType==='sticker'){
@@ -14660,7 +14830,7 @@ window.showComingSoon = function(feature) {
     const img=document.createElement('img'); img.alt=''; img.draggable=false;
     if(d.rewardType==='pfp'){ img.src='/icons/pfp/'+d.rewardId+'.webp'; }
     else if(d.rewardType==='ornament'){ const od=(window.csOrnamentDefs||[]).find(o=>o.id===d.rewardId); img.src=(od&&od.icon)?od.icon:'/icons/items/'+d.id+'.webp'; }
-    else if(d.rewardType==='skin'){ img.src='/icons/wyrdwood-'+String(d.rewardPiece||'P').toLowerCase()+'-w.png'; }
+    else if(d.rewardType==='skin'){ const _m={P:'pawn',R:'rook',N:'knight',B:'bishop',Q:'queen',K:'king'}; img.src='/icons/wyrdwood-'+(_m[String(d.rewardPiece||'P').toUpperCase()]||'pawn')+'-w.png'; }
     else { img.src='/icons/items/'+d.id+'.webp'; }
     return img;
   }
@@ -14772,15 +14942,21 @@ window.showComingSoon = function(feature) {
     S=null;
     if(window.openMilestone && kind) window.openMilestone(kind);
     if(window.updateMilestones) window.updateMilestones();
+    const _q = window._winBoxQueue;
+    if(_q && _q.length){
+      const _nx = _q.shift();
+      setTimeout(function(){ if(window.csOpenBox) window.csOpenBox(_nx.boxId, _nx.kind, _nx.norm); }, 120);
+    }
   }
 
   // Opens the full-screen box for a claimed reward. The drops are rolled and granted
   // right away, so closing the page mid-animation never loses them.
-  window.csOpenBox = function(boxId, kind, norm){
+  window.csOpenBox = function(boxId, kind, norm, meta){
     const b = window.CS_BOXES[boxId] || window.CS_BOXES.box;
     const ov=$('boxOverlay'); if(!ov) return;
     preloadBox(b);
     const drops = resolveDrops(rollBox(boxId));
+    try{ if(meta) window.csRecordDrop(meta, boxId, drops); }catch(e){}
     if(S) stopAll();
     const lang = window.currentLang || 'en';
     const t = TXT[lang] || TXT.en;
@@ -14818,8 +14994,33 @@ window.showComingSoon = function(feature) {
     $('boxRwCountNum').textContent = drops.length;
     ov.classList.add('show');
     startNoise();
+    return drops;
   };
   window.csCloseBox = closeBox;
+  // Fullscreen reward for a direct (non-box) claim: shows just the item(s), closes on click.
+  window.csShowItemReward = function(items){
+    items = items || [];
+    let ov = document.getElementById('itemRewardOverlay');
+    if(!ov){
+      ov = document.createElement('div');
+      ov.id = 'itemRewardOverlay';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,0.92);cursor:pointer;';
+      document.body.appendChild(ov);
+    }
+    let html = '<div style="text-align:center;color:#fff;">';
+    html += '<div style="font-size:14px;letter-spacing:2px;color:#f1c40f;margin-bottom:20px;">REWARD</div>';
+    items.forEach(it=>{
+      const iconHtml = it.stickerId
+        ? (window.csStickerSVG ? window.csStickerSVG(it.stickerId) : '')
+        : '<img src="'+(it.icon||'')+'" style="width:120px;height:120px;object-fit:contain;">';
+      html += '<div style="margin:12px 0;">'+iconHtml+'<div style="margin-top:8px;font-size:18px;">'+(it.name||'')+' × '+(it.qty||1)+'</div></div>';
+    });
+    html += '<div style="margin-top:24px;font-size:11px;color:#aaa;">Tap anywhere to close</div></div>';
+    ov.innerHTML = html;
+    ov.style.display = 'flex';
+    const close = ()=>{ ov.style.display='none'; ov.onclick=null; };
+    ov.onclick = close;
+  };
 
   const ov=$('boxOverlay');
   if(ov){
@@ -14836,7 +15037,7 @@ window.showComingSoon = function(feature) {
     if(info && info.t) return info.t;
     const cosMap = { pfp:'cos.pfp', sticker:'cos.sticker', ornament:'cos.ornament', skin:'cos.skin' };
     if(cosMap[id]) return (window.tr ? window.tr(cosMap[id], id.toUpperCase()) : id.toUpperCase());
-    return (ITEM_NAMES && ITEM_NAMES[id]) ? ITEM_NAMES[id] : id;
+    return (window.ITEM_NAMES && window.ITEM_NAMES[id]) ? window.ITEM_NAMES[id] : id;
   }
   function dcBoxName(b, lang){ return (b && b.name && (b.name[lang] || b.name.en)) || ''; }
   function dcTableForBox(b, lang, T){
@@ -15844,6 +16045,14 @@ window.showComingSoon = function(feature) {
   const STK_CLIP=inner=>'<svg x="4" y="4" width="112" height="112" viewBox="4 4 112 112">'+inner+'</svg>';
   const STK_BORDER='<rect x="4" y="4" width="112" height="112" rx="22" fill="none" stroke="'+STK_INK+'" stroke-width="4"/>';
   const STICKER_ART={
+    // Wins sticker: a trophy on a yellow sticker background (static).
+    'wins-sticker-1': STK_FRAME(STK_CLIP(
+      '<circle cx="60" cy="60" r="40" fill="#ffd23f" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<rect x="50" y="95" width="20" height="12" rx="3" fill="'+STK_INK+'"/>'
+      +'<rect x="40" y="105" width="40" height="6" rx="3" fill="'+STK_INK+'"/>'
+      +'<path d="M40 40 L60 25 L80 40 L75 80 L45 80 Z" fill="#f1c40f" stroke="'+STK_INK+'" stroke-width="3"/>'
+      +'<text x="60" y="62" text-anchor="middle" font-size="22" font-weight="bold" fill="'+STK_INK+'">W</text>'
+      , '#fff8e7')+STK_BORDER, '#fff8e7'),
     // 1. Laugh: a hand points at the viewer, the mouth opens and closes, noise lines pop beside it
     s1: STK_FRAME(STK_CLIP(
       '<g class="s1face"><circle cx="52" cy="48" r="27" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
@@ -15960,6 +16169,7 @@ window.showComingSoon = function(feature) {
   };
   window.csStickerSVG=function(id){ return STICKER_ART[id]||''; };
   const STICKER_DEFS=[
+    {id:'wins-sticker-1', added:7, name:'Wins Trophy', unlocked:false, dur:2.1, winsOnly:true},
     {id:'s1', added:1, name:'Laugh', unlocked:false, dur:2.1},
     {id:'s2', added:2, name:'Phew', unlocked:false, dur:2.3},
     {id:'s3', added:3, name:'Tired', unlocked:false, dur:2.1},
@@ -16449,8 +16659,8 @@ window.showComingSoon = function(feature) {
   const tr=(k,f)=> window.tr ? window.tr(k,f) : (f||k);
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let tab='package', parcels=null, loading=false, lastCode='';
-  let seenSig='';
-  try{ seenSig = localStorage.getItem('chessstar_inbox_seen') || ''; }catch(e){}
+  // seen state is stored per account, so a new account (or a new parcel) shows the "!" badge.
+  function _seenKey(){ return 'chessstar_inbox_seen_' + (acctCode()||''); }
   function acctCode(){
     try{ return localStorage.getItem('chessstar_acct_code') || window.myCode || ''; }catch(e){ return window.myCode||''; }
   }
@@ -16467,7 +16677,8 @@ window.showComingSoon = function(feature) {
   }
   function hasUnseen(){
     if(!Array.isArray(parcels) || !parcels.length) return false;
-    return inboxSig(parcels)!==seenSig;
+    let seen=''; try{ seen = localStorage.getItem(_seenKey()) || ''; }catch(e){}
+    return inboxSig(parcels) !== seen;
   }
   let pendingCb=null;
   function loadParcels(code, cb){
@@ -16504,9 +16715,7 @@ window.showComingSoon = function(feature) {
   function markSeen(){
     if(!Array.isArray(parcels)) return;
     const sig=inboxSig(parcels);
-    if(sig===seenSig) return;
-    seenSig=sig;
-    try{ localStorage.setItem('chessstar_inbox_seen', sig); }catch(e){}
+    try{ localStorage.setItem(_seenKey(), sig); }catch(e){}
     updateBadges();
   }
   function render(){
@@ -16547,28 +16756,28 @@ window.showComingSoon = function(feature) {
           +'<div class="parcelRow">'
           +  '<div class="parcelImg parcelPieceImg">'+items.map(i=>{const t=typeOf(i); return '<span class="parcelPieceGlyph'+(i.left>0?'':' got')+'">'+(GLYPH[t]||'?')+'</span>';}).join('')+'</div>'
           +  '<div class="parcelInfo"><div class="parcelName">'+esc(names.join(' + '))+'</div>'
-          +    '<div class="parcelQty">'+(left>0?esc(tr('inbox.readyClaim','ready to claim')):'✓ '+esc(tr('inbox.claimed','CLAIMED')))+'</div></div>'
-          +  (left>0 ? '<button class="parcelBtn" type="button">'+esc(tr('inbox.claim','CLAIM'))+'</button>' : '')
+          +    '<div class="parcelQty">'+(left>0?esc(tr('inbox.readyClaim','ready to claim')):'<span style="color:#2ecc71">✓</span> '+esc(tr('inbox.claimed','CLAIMED')))+'</div></div>'
+          +  (left>0 ? '<button class="parcelBtn" type="button">'+esc(tr('inbox.claim','CLAIM'))+'</button>' : '<button class="parcelBtn" type="button" style="background:#7a7a7a;color:#fff;border:2px solid #5a5a5a;">'+esc(tr('inbox.view','VIEW'))+'</button>')
           +'</div>';
         const btn=card.querySelector('.parcelBtn');
-        if(btn) btn.onclick=()=>claimParcelPieces(code, p, btn);
+        if(btn) btn.onclick=()=>{ if(left>0) claimParcelPieces(code, p, btn); else viewParcelPieces(p); };
         body.appendChild(card);
         return;
       }
       items.forEach((item,idx)=>{
       const left=item.left||0, total=item.qty||0;
       const info=parcelBoxInfo(item.id);
-      const card=document.createElement('div'); card.className='parcelCard';
+      const card=document.createElement('div'); card.className='parcelCard'+(left>0?'':' collected');
       card.innerHTML =
         '<div class="parcelHead"><b>'+esc(tr('inbox.parcel','PARCEL'))+'</b><span>'+esc(tr('inbox.from','From'))+': '+esc(p.from||'ChessStar')+'</span></div>'
         +'<div class="parcelRow">'
-        +  '<div class="parcelImg"><img src="'+esc(info.icon)+'" alt=""></div>'
+        +  '<div class="parcelImg"><img src="'+esc(info.icon)+'" alt="">'+(left>0?'':'<span class="parcelClaimed">'+esc(tr('inbox.claimed','CLAIMED'))+'</span>')+'</div>'
         +  '<div class="parcelInfo"><div class="parcelName">'+esc(info.name)+' ×'+total+'</div>'
         +    '<div class="parcelQty">'+left+' '+esc(tr('inbox.left','left'))+'</div></div>'
-        +  (left>0 ? '<button class="parcelBtn" type="button">'+esc(tr('inbox.open','OPEN'))+'</button>' : '<div class="parcelDone">✓ '+esc(tr('inbox.opened','OPENED'))+'</div>')
+        +  (left>0 ? '<button class="parcelBtn" type="button">'+esc(tr('inbox.open','OPEN'))+'</button>' : '<button class="parcelBtn" type="button" style="background:#7a7a7a;color:#fff;border:2px solid #5a5a5a;">'+esc(tr('inbox.view','VIEW'))+'</button>')
         +'</div>';
       const btn=card.querySelector('.parcelBtn');
-      if(btn) btn.onclick=()=>openParcelItem(code, p, btn);
+      if(btn) btn.onclick=()=>{ if(left>0) openParcelItem(code, p, btn); else viewParcelDrops(code, p, item); };
       body.appendChild(card);
       });
     });
@@ -16597,11 +16806,78 @@ window.showComingSoon = function(feature) {
         try{ render(); }catch(e){}
         if(window.csOpenBox){
           const boxId = parcelBoxId(item.id);
-          window.csOpenBox(boxId);
+          window.csOpenBox(boxId, undefined, undefined, { parcelId: parcel.id, itemId: item.id });
         }
       })
       .catch(()=>{ btn.disabled=false; });
   }
+  function dropImgSrc(it){
+    if(it.rewardType==='sticker'){ return null; }
+    if(it.rewardType==='pfp'){ return '/icons/pfp/'+it.rewardId+'.webp'; }
+    if(it.rewardType==='ornament'){ const od=(window.csOrnamentDefs||[]).find(o=>o.id===it.rewardId); return (od&&od.icon)?od.icon:'/icons/items/'+(it.id||'ornament')+'.webp'; }
+    if(it.rewardType==='skin'){ const m={P:'pawn',R:'rook',N:'knight',B:'bishop',Q:'queen',K:'king'}; return '/icons/wyrdwood-'+(m[String(it.rewardPiece||'P').toUpperCase()]||'pawn')+'-w.png'; }
+    return '/icons/items/'+(it.id||'marble')+'.webp';
+  }
+  function renderParcelView(entries, title){
+    const ov=document.getElementById('parcelViewOverlay'); const body=document.getElementById('pvBody'); const t=document.getElementById('pvTitle');
+    if(!ov||!body) return;
+    if(t) t.textContent = title || tr('inbox.view','VIEW');
+    body.innerHTML='';
+    if(!entries || !entries.length){
+      body.innerHTML='<div style="color:#a08060;font-size:11px;text-align:center;padding:12px;">'+esc(tr('inbox.opened','OPENED'))+'</div>';
+      ov.classList.add('show'); return;
+    }
+    entries.forEach(e=>{
+      const boxInfo = parcelBoxInfo(e.itemId);
+      const drop=document.createElement('div'); drop.className='pvDrop';
+      const head=document.createElement('div'); head.className='pvDropHead';
+      head.textContent = boxInfo.name + ' — ' + tr('inbox.drop','Drop') + ' ' + (e.n||1);
+      drop.appendChild(head);
+      (e.drops||[]).forEach(d=>{
+        const row=document.createElement('div'); row.className='pvRow';
+        if(d.rewardType==='sticker'){
+          const w=document.createElement('div'); w.style.cssText='width:28px;height:28px;display:flex;align-items:center;justify-content:center;';
+          w.innerHTML = window.csStickerSVG ? window.csStickerSVG(d.rewardId) : '';
+          const svg=w.querySelector('svg'); if(svg){ svg.style.width='28px'; svg.style.height='28px'; }
+          row.appendChild(w);
+        } else {
+          const img=document.createElement('img'); img.src=dropImgSrc(d); img.alt=''; row.appendChild(img);
+        }
+        const nm=document.createElement('div'); nm.className='pvName';
+        nm.textContent = (window.csRewardName ? window.csRewardName(d) : (d.id||'')) ;
+        const qt=document.createElement('div'); qt.className='pvQty'; qt.textContent='× '+(d.qty||1);
+        row.appendChild(nm); row.appendChild(qt); drop.appendChild(row);
+      });
+      body.appendChild(drop);
+    });
+    ov.classList.add('show');
+  }
+  window.viewParcelDrops = function(code, parcel, item){
+    const entries = window.csDropHistoryFor ? window.csDropHistoryFor(parcel.id, item.id) : [];
+    const boxInfo = parcelBoxInfo(item.id);
+    renderParcelView(entries, boxInfo.name);
+  };
+  window.viewParcelPieces = function(parcel){
+    const items=(parcel.items||[]).filter(i=>(i.qty||0)>0);
+    const entries=[{ n:1, drops: items.map(i=>({ id:i.id, qty:1, rewardType:'piece', rewardId:String(i.id||'').replace(/^piece-/,''), rewardPiece:String(i.id||'').replace(/^piece-/,'').toUpperCase() })) }];
+    // render pieces as names
+    const ov=document.getElementById('parcelViewOverlay'); const body=document.getElementById('pvBody'); const t=document.getElementById('pvTitle');
+    if(!ov||!body) return;
+    if(t) t.textContent = tr('inbox.newPieces','NEW PIECES');
+    body.innerHTML='';
+    const drop=document.createElement('div'); drop.className='pvDrop';
+    const head=document.createElement('div'); head.className='pvDropHead'; head.textContent = tr('inbox.newPieces','NEW PIECES'); drop.appendChild(head);
+    items.forEach(i=>{
+      const pt=String(i.id||'').replace(/^piece-/,'').toUpperCase();
+      const name = (typeof PIECE_NAMES!=='undefined' && PIECE_NAMES[pt]) ? PIECE_NAMES[pt] : pt;
+      const row=document.createElement('div'); row.className='pvRow';
+      const nm=document.createElement('div'); nm.className='pvName'; nm.textContent=name;
+      const qt=document.createElement('div'); qt.className='pvQty'; qt.textContent='× 1';
+      row.appendChild(nm); row.appendChild(qt); drop.appendChild(row);
+    });
+    body.appendChild(drop); ov.classList.add('show');
+  };
+  window.closeParcelView = function(){ const ov=document.getElementById('parcelViewOverlay'); if(ov) ov.classList.remove('show'); };
   window.csInboxTab=function(t){ tab = t==='chats' ? 'chats' : 'package'; render(); };
   window.csInboxRefresh=function(){
     const code=acctCode();
