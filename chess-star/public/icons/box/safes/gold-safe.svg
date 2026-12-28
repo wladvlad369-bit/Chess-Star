@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff6c9"/><stop offset=".4" stop-color="#ffd95e"/><stop offset=".8" stop-color="#c8961a"/><stop offset="1" stop-color="#7a560a"/>
+    </linearGradient>
+  </defs>
+  <polygon points="20,30 34,18 84,18 70,30" fill="#fff6c9"/>
+  <polygon points="70,30 84,18 84,70 70,84" fill="#8a6410"/>
+  <rect x="20" y="30" width="50" height="55" rx="4" fill="url(#g)" stroke="#4a3305" stroke-width="3"/>
+  <circle cx="45" cy="57" r="11" fill="none" stroke="#3a2603" stroke-width="3.5"/>
+  <line x1="45" y1="42" x2="45" y2="50" stroke="#3a2603" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="45" y1="64" x2="45" y2="72" stroke="#3a2603" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="30" y1="57" x2="38" y2="57" stroke="#3a2603" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="52" y1="57" x2="60" y2="57" stroke="#3a2603" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="45" cy="57" r="3.5" fill="#3a2603"/>
+</svg>

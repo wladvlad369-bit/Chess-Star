@@ -60,6 +60,10 @@ function newAccount(code, name, color) {
     parcel_seeded: false,
     // Piece types unlocked by a package ("New pieces"), beyond the win thresholds.
     unlocked_pieces: [],
+    // Unlocked cosmetic ids ("pfp:galaxy", "sticker:s1", "skin:wood", "orn:santa-hat")
+    // and the item inventory ({ id: qty }) as last pushed by the client.
+    cosmetics: [],
+    items: {},
   };
 }
 
@@ -92,20 +96,21 @@ function ensureTestParcels(a) {
       changed = true;
     }
   }
-  // Test parcels for the account named "OH" / "ohio": 5 Makeup Pouches, 5 Cosmetic Bags
-  // and a "New pieces" package with the Rook and the Knight to claim.
+  // Test parcels for the account named "OH" / "ohio": 5 Makeup Pouches, 5 Cosmetic Bags,
+  // 2 of each Safe (bronze, silver, gold, obsidian) and a "New pieces" package with the Rook and the Knight to claim.
   if (name === "oh" || name === "ohio") {
-    const ensureBoxParcel = (test, id, suffix) => {
+    const ensureBoxParcel = (test, id, suffix, qty) => {
+      qty = qty || 5;
       let p = a.parcels.find((x) => x && x.test === test);
       if (!p) {
-        // Fresh seed: 5 boxes. Opened parcels stay in Package as history.
+        // Fresh seed: qty boxes (5 by default). Opened parcels stay in Package as history.
         a.parcels.push({
           id: "p_" + Date.now().toString(36) + suffix,
           from: "ChessStar",
           test,
           v: 2,
           createdAt: Date.now(),
-          items: [{ id, qty: 5, left: 5 }],
+          items: [{ id, qty, left: qty }],
         });
         a.parcel_seeded = true;
         changed = true;
@@ -129,6 +134,10 @@ function ensureTestParcels(a) {
     };
     ensureBoxParcel("oh-makeup", "makeup-pouch", "m");
     ensureBoxParcel("oh-cosmetic", "cosmetic-bag", "c");
+    ensureBoxParcel("oh-bronze-safe", "bronze-safe", "b", 2);
+    ensureBoxParcel("oh-silver-safe", "silver-safe", "s", 2);
+    ensureBoxParcel("oh-gold-safe", "gold-safe", "g", 2);
+    ensureBoxParcel("oh-obsidian-safe", "obsidian-safe", "o", 2);
     // "New pieces" parcel: Rook and Knight stay in Package as history after CLAIM.
     const hasPieces = a.parcels.some((p) => p && p.test === "oh-pieces");
     if (!hasPieces) {
@@ -207,16 +216,61 @@ function publicView(a, meCode) {
   };
 }
 
-// ---------- in-memory storage ----------
-function createMemStorage() {
+// ---------- in-memory / file storage ----------
+// With a `dir`, the same store is written to <dir>/accounts.json so accounts,
+// parcels (collected counts) and claims survive a server restart.
+function createMemStorage(opts) {
   const accounts = new Map();
-  console.log("[storage] in-memory (data NOT persisted across restarts)");
+  const fs = require("fs");
+  const dir = opts && opts.dir;
+  const file = dir ? path.join(dir, "accounts.json") : null;
+  function serialize() {
+    const out = [];
+    for (const a of accounts.values()) {
+      out.push({ ...a, friends: Array.from(a.friends || []), requests: Array.from(a.requests || []) });
+    }
+    return JSON.stringify(out);
+  }
+  // Written at once (tmp + rename) so a claim or an opened box is never lost
+  // even if the server stops right after the request.
+  function writeNow() {
+    try {
+      fs.mkdirSync(dir, { recursive: true });
+      const tmp = file + ".tmp";
+      fs.writeFileSync(tmp, serialize(), "utf8");
+      fs.renameSync(tmp, file);
+    } catch (e) { console.warn("[storage] save failed:", e.message); }
+  }
+  console.log(file ? `[storage] file (${file})` : "[storage] in-memory (data NOT persisted across restarts)");
   return {
-    name: "memory",
-    async init() {},
+    name: file ? "file" : "memory",
+    async init() {
+      if (!file) return;
+      try {
+        const arr = JSON.parse(await fs.promises.readFile(file, "utf8"));
+        if (Array.isArray(arr)) {
+          for (const r of arr) {
+            if (!r || !r.code) continue;
+            const a = Object.assign(newAccount(r.code, r.name || "Player", r.color), r);
+            a.friends = new Set(r.friends || []);
+            a.requests = new Set(r.requests || []);
+            a.replays = Array.isArray(r.replays) ? r.replays : [];
+            a.parcels = Array.isArray(r.parcels) ? r.parcels : [];
+            a.unlocked_pieces = Array.isArray(r.unlocked_pieces) ? r.unlocked_pieces : [];
+            a.cosmetics = Array.isArray(r.cosmetics) ? r.cosmetics : [];
+            a.items = (r.items && typeof r.items === "object" && !Array.isArray(r.items)) ? r.items : {};
+            a.claims = (r.claims && typeof r.claims === "object") ? r.claims : { wins: [], trophies: [] };
+            accounts.set(a.code, a);
+          }
+        }
+        console.log(`[storage] loaded ${accounts.size} accounts from ${file}`);
+      } catch (e) {
+        if (e.code !== "ENOENT") console.warn("[storage] load failed:", e.message);
+      }
+    },
     async get(code) { return accounts.get(code) || null; },
     async exists(code) { return accounts.has(code); },
-    async save(a) { accounts.set(a.code, a); },
+    async save(a) { accounts.set(a.code, a); if (file) writeNow(); },
     async all() { return [...accounts.values()]; },
     async search(q, limit) {
       const out = [], needle = q.toLowerCase();
@@ -281,6 +335,8 @@ function createPgStorage(databaseUrl) {
       parcels: Array.isArray(r.parcels) ? r.parcels : [],
       parcel_seeded: !!r.parcel_seeded,
       unlocked_pieces: Array.isArray(r.unlocked_pieces) ? r.unlocked_pieces : [],
+      cosmetics: Array.isArray(r.cosmetics) ? r.cosmetics : [],
+      items: (r.items && typeof r.items === "object" && !Array.isArray(r.items)) ? r.items : {},
     };
   }
 
@@ -307,7 +363,9 @@ function createPgStorage(databaseUrl) {
           replays           JSONB NOT NULL DEFAULT '[]'::jsonb,
           parcels           JSONB NOT NULL DEFAULT '[]'::jsonb,
           parcel_seeded     BOOLEAN NOT NULL DEFAULT false,
-          unlocked_pieces   JSONB NOT NULL DEFAULT '[]'::jsonb
+          unlocked_pieces   JSONB NOT NULL DEFAULT '[]'::jsonb,
+          cosmetics         JSONB NOT NULL DEFAULT '[]'::jsonb,
+          items             JSONB NOT NULL DEFAULT '{}'::jsonb
         );
       `);
       // Add missing columns to existing tables (idempotent migrations)
@@ -324,6 +382,8 @@ function createPgStorage(databaseUrl) {
         "ALTER TABLE chess_accounts ADD COLUMN IF NOT EXISTS parcels JSONB NOT NULL DEFAULT '[]'::jsonb",
         "ALTER TABLE chess_accounts ADD COLUMN IF NOT EXISTS parcel_seeded BOOLEAN NOT NULL DEFAULT false",
         "ALTER TABLE chess_accounts ADD COLUMN IF NOT EXISTS unlocked_pieces JSONB NOT NULL DEFAULT '[]'::jsonb",
+        "ALTER TABLE chess_accounts ADD COLUMN IF NOT EXISTS cosmetics JSONB NOT NULL DEFAULT '[]'::jsonb",
+        "ALTER TABLE chess_accounts ADD COLUMN IF NOT EXISTS items JSONB NOT NULL DEFAULT '{}'::jsonb",
       ]) {
         try { await pool.query(col); } catch(e) { /* already exists */ }
       }
@@ -359,8 +419,8 @@ function createPgStorage(databaseUrl) {
     async save(a) {
       await pool.query(
         `INSERT INTO chess_accounts
-           (code, name, color, icon, wins, losses, draws, streak, best_streak, trophies, claims, last_seen, wins_updated_at, streak_updated_at, friends, requests, replays, parcels, parcel_seeded, unlocked_pieces)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12,$13,$14,$15,$16,$17::jsonb,$18::jsonb,$19,$20::jsonb)
+           (code, name, color, icon, wins, losses, draws, streak, best_streak, trophies, claims, last_seen, wins_updated_at, streak_updated_at, friends, requests, replays, parcels, parcel_seeded, unlocked_pieces, cosmetics, items)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12,$13,$14,$15,$16,$17::jsonb,$18::jsonb,$19,$20::jsonb,$21::jsonb,$22::jsonb)
          ON CONFLICT (code) DO UPDATE SET
            name=EXCLUDED.name, color=EXCLUDED.color, icon=EXCLUDED.icon,
            wins=EXCLUDED.wins, losses=EXCLUDED.losses, draws=EXCLUDED.draws, streak=EXCLUDED.streak,
@@ -371,7 +431,8 @@ function createPgStorage(databaseUrl) {
            streak_updated_at=EXCLUDED.streak_updated_at,
            friends=EXCLUDED.friends, requests=EXCLUDED.requests,
            replays=EXCLUDED.replays, parcels=EXCLUDED.parcels, parcel_seeded=EXCLUDED.parcel_seeded,
-           unlocked_pieces=EXCLUDED.unlocked_pieces`,
+           unlocked_pieces=EXCLUDED.unlocked_pieces,
+           cosmetics=EXCLUDED.cosmetics, items=EXCLUDED.items`,
         [
           a.code, a.name, a.color, a.icon||"",
           a.wins, a.losses||0, a.draws||0, a.streak||0, a.best_streak||0, a.trophies||0,
@@ -381,6 +442,8 @@ function createPgStorage(databaseUrl) {
           JSON.stringify(a.replays),
           JSON.stringify(a.parcels || []), !!a.parcel_seeded,
           JSON.stringify(a.unlocked_pieces || []),
+          JSON.stringify(a.cosmetics || []),
+          JSON.stringify(a.items || {}),
         ],
       );
     },
@@ -425,7 +488,9 @@ function createPgStorage(databaseUrl) {
   };
 }
 
-const storage = process.env.DATABASE_URL ? createPgStorage(process.env.DATABASE_URL) : createMemStorage();
+const storage = process.env.DATABASE_URL
+  ? createPgStorage(process.env.DATABASE_URL)
+  : createMemStorage({ dir: process.env.DATA_DIR || path.join(__dirname, "data") });
 
 function sanitizeName(raw) {
   return typeof raw === "string" ? raw.trim().slice(0, 20) : "";
@@ -452,6 +517,10 @@ app.post("/api/account/create", async (req, res, next) => {
     const name = sanitizeName(req.body && req.body.name);
     const color = req.body && typeof req.body.color === "string" ? req.body.color : "#3498db";
     if (!name) return res.status(400).json({ error: "Name required" });
+    // Do not create a duplicate account with the same name. Use the existing one.
+    const all = await storage.all();
+    const taken = all.find(a => String(a.name||"").trim().toLowerCase() === name.toLowerCase());
+    if (taken) return res.status(409).json({ error: "Name already used", code: taken.code, name: taken.name });
     const code = await genUniqueCode();
     const acct = newAccount(code, name, color);
     await storage.save(acct);
@@ -571,6 +640,21 @@ app.post("/api/account/parcel/claim", async (req, res, next) => {
     parcel.claimedAt = Date.now();
     await storage.save(a);
     res.json({ ok: true, claimed, unlocked_pieces: a.unlocked_pieces, parcels: a.parcels });
+  } catch (e) { next(e); }
+});
+
+// ── GET /api/account/unlocks — cosmetics + item inventory of one account ─────
+// Used by the SEE-ACC modal tabs (Cosmetics / Inventory). ?pid=<public id>
+app.get("/api/account/unlocks", async (req, res, next) => {
+  try {
+    const raw = typeof req.query.pid === "string" ? req.query.pid : (typeof req.query.code === "string" ? req.query.code : "");
+    const code = raw ? await resolveCode(raw) : "";
+    const a = code ? await storage.get(code) : null;
+    if (!a) return res.json({ cosmetics: [], items: {} });
+    res.json({
+      cosmetics: Array.isArray(a.cosmetics) ? a.cosmetics : [],
+      items: (a.items && typeof a.items === "object" && !Array.isArray(a.items)) ? a.items : {},
+    });
   } catch (e) { next(e); }
 });
 
@@ -733,6 +817,23 @@ app.post("/api/account/sync-wins", async (req, res, next) => {
         }
         a.claims[kind] = list;
       }
+    }
+    // Unlocked cosmetics + item inventory pushed by the client (used by SEE-ACC tabs).
+    if (req.body && Array.isArray(req.body.cosmetics)) {
+      const seen = new Set(), clean = [];
+      for (const c of req.body.cosmetics.slice(0, 300)) {
+        const s = typeof c === "string" ? c.slice(0, 64) : "";
+        if (s && !seen.has(s)) { seen.add(s); clean.push(s); }
+      }
+      a.cosmetics = clean;
+    }
+    if (req.body && req.body.items && typeof req.body.items === "object" && !Array.isArray(req.body.items)) {
+      const clean = {};
+      for (const k of Object.keys(req.body.items).slice(0, 100)) {
+        const q = Math.floor(Number(req.body.items[k]));
+        if (typeof k === "string" && k.length && k.length <= 40 && Number.isFinite(q) && q > 0) clean[k.slice(0, 40)] = Math.min(q, 1000000);
+      }
+      a.items = clean;
     }
     await touch(a);
     if (localWins > 0) console.log(`[sync-wins] ${a.name} (${code}) wins=${a.wins} best_streak=${a.best_streak}`);

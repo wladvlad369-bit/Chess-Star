@@ -69,6 +69,72 @@ Transcribed from the handwritten "Drop rate chances" table.
 | ornament | 10% | 1 |
 | skin | 4% | 1 |
 
+## Safes
+
+Safes are box types (`safe:true` in `CS_BOXES`, material `bronze` / `silver` / `gold` / `obsidian`).
+The player taps the dial 4 times (one quarter-turn left each tap), then the door swings
+open (up to 2.2 s) with light, rays, sparks and dust. Obsidian light is violet
+(light rays light violet, sparks pale violet, glowing dust deep violet).
+The test account `oh` / `ohio` gets 2 parcels of each safe. Crafting from scraps is planned.
+
+## Bronze Safe — `[8]` items
+
+| Item | Chance | Pieces |
+|---|---|---|
+| amethyst | 23% | 4–7 |
+| coal | 23% | 4–6 |
+| stellar p. | 22% | 4–6 |
+| paper | 15% | 7–12 |
+| marble | 12% | 6–10 |
+| matter | 2.7% | 1 |
+| emerald | 2% | 2–4 |
+| thytsfire | 0.3% | 1 |
+
+## Silver Safe — `[12]` items
+
+| Item | Chance | Pieces |
+|---|---|---|
+| amethyst | 22% | 6–9 |
+| coal | 22% | 6–8 |
+| stellar p. | 21% | 6–8 |
+| paper | 15% | 10–14 |
+| marble | 12% | 8–12 |
+| matter | 4% | 1–2 |
+| emerald | 3.5% | 4–6 |
+| thytsfire | 0.4% | 1 |
+| book (xp-book) | 0.1% | 1 |
+
+## Gold Safe — `[14]` items
+
+| Item | Chance | Pieces |
+|---|---|---|
+| amethyst | 22% | 9–12 |
+| coal | 22% | 8–11 |
+| stellar p. | 21% | 8–11 |
+| marble | 17% | 10–16 |
+| matter | 6% | 2–4 |
+| nova | 4.5% | 2–5 |
+| emerald | 4% | 6–9 |
+| thytsfire | 2.5% | 1–2 |
+| book (xp-book) | 1% | 1 |
+
+## Obsidian Safe — `[10 + 1*]` items — 15%* extra pick from the same table
+
+| Item | Chance | Pieces |
+|---|---|---|
+| emerald | 21% | 8–14 |
+| matter | 17.5% | 3–6 |
+| nova | 15.5% | 6–10 |
+| potion | 12.75% | 1 |
+| totem | 12.75% | 1 |
+| gleam | 11% | 1–4 |
+| thytsfire | 6.5% | 3–4 |
+| book (xp-book) | 3% | 1–2 |
+
+`[10 + 1*]` = 10 normal picks, then one extra roll at 15%: on a hit the safe has 11 items
+(the extra item is one more weighted pick from the same table and is shown last).
+`thytsfire` in the handwritten table = Thystfire (`thytsfire` in the code).
+
 ## Use in the game (`public/index.html`, claim-box script)
 
 - Tiers **10, 20, 30, 40, …** (every multiple of 10) give a **Big Box**.

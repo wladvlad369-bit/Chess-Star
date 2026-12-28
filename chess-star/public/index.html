@@ -87,8 +87,12 @@ body.lightTheme #drawerTitle{color:#7a4e20;}
 .dTab{display:flex;align-items:center;gap:12px;padding:14px 12px;border-radius:8px;font-size:15px;font-weight:bold;letter-spacing:1.5px;color:#c9a87c;cursor:pointer;transition:background .18s,color .18s,transform .18s;}
 .dTab:hover,.dTab:active{background:rgba(241,196,15,.12);color:#f1c40f;transform:translateX(2px);}
 .dTab .dIco{width:22px;text-align:center;font-size:17px;}
+.dTab .dIco svg.dIcoSvg{display:inline-block;vertical-align:middle;width:17px;height:17px;fill:currentColor;color:#c9a87c;transition:color .18s;}
+.dTab:hover .dIco svg.dIcoSvg,.dTab:active .dIco svg.dIcoSvg{color:#f1c40f;}
 body.lightTheme .dTab{color:#7a5030;}
 body.lightTheme .dTab:hover{color:#5a3000;background:rgba(122,78,32,.14);}
+body.lightTheme .dTab .dIco svg.dIcoSvg{color:#7a5030;}
+body.lightTheme .dTab:hover .dIco svg.dIcoSvg,body.lightTheme .dTab:active .dIco svg.dIcoSvg{color:#5a3000;}
 /* Stand-in for #drawerBtn while the drawer is open: same spot, drawn above the
    drawer, so the three lines visibly fold into "<-" without moving. */
 #drawerToggleFx{position:absolute;display:none;z-index:122;box-sizing:border-box;border:2px solid #f1c40f;border-radius:7px;background:#241000;cursor:pointer;}
@@ -252,11 +256,25 @@ body.lightTheme .cPlayers{color:#7a4e20;}
 #nameHint{font-size:9px;color:#888;margin-top:3px;letter-spacing:1px;}
 #colorPicker{display:flex;gap:10px;flex-wrap:wrap;}
 /* v0.05 — profile stats row */
-#profStatsRow{display:flex;flex-wrap:wrap;gap:8px;width:100%;}
+#profStatsRow{display:flex;flex-direction:column;gap:8px;width:100%;}
+.profRow{display:flex;gap:8px;width:100%;}
+#profStatsRow .profStat{flex:1 1 0;min-width:0;}
 .profStat{flex:1 1 calc(33.333% - 6px);min-width:96px;box-sizing:border-box;background:#1a0800;border:2px solid #5d4037;border-radius:8px;padding:8px 4px;text-align:center;}
 .profStat .psIco{font-size:18px;line-height:1;}
 .profStat .psNum{font-size:16px;font-weight:bold;color:#f1c40f;margin-top:3px;}
 .profStat .psLbl{font-size:8px;color:#a08060;letter-spacing:1.2px;margin-top:2px;}
+/* v0.13 — square stat cards: icon + count on top, rank icon + name below */
+.profCard{flex:1 1 0;min-width:0;aspect-ratio:1/1;box-sizing:border-box;background:#1a0800;border:2px solid #5d4037;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;position:relative;}
+.profCard .pcHalf{flex:1 1 50%;display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 6px;min-height:0;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.profCard .pcHalf:active{background:rgba(241,196,15,.12);}
+.profCard .pcHalf + .pcHalf{border-top:2px solid #5d4037;}
+.profCard .pcIco{font-size:22px;line-height:1;}
+.profCard .pcNum{font-size:20px;font-weight:bold;color:#f1c40f;line-height:1;}
+.profCard .pcRankIco{width:24px;height:24px;object-fit:contain;flex-shrink:0;}
+.profCard .pcRankName{font-size:10px;font-weight:bold;color:#c8a060;letter-spacing:.4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+.profTip{position:fixed;z-index:400;left:0;top:0;pointer-events:none;background:#0d0500;color:#f1c40f;border:2px solid #f1c40f;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:bold;letter-spacing:.5px;white-space:nowrap;opacity:0;transform:translate(-50%,-100%) scale(.9);transition:opacity .15s,transform .15s;box-shadow:0 2px 10px rgba(0,0,0,.6);}
+.profTip::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:6px solid transparent;border-top-color:#f1c40f;}
+.profTip.show{opacity:1;transform:translate(-50%,-100%) scale(1);}
 /* v0.05 — emoji icon picker */
 #iconPicker{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
 .iPick{width:44px;height:44px;border:2px solid #3e1a00;border-radius:8px;background:#0d0500;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;position:relative;transition:border-color .15s,transform .12s;color:#fff;}
@@ -275,10 +293,44 @@ body.lightTheme .iPick.on{background:#ffe9a0;border-color:#f1c40f;}
 #profNameDisplay{font-size:15px;font-weight:bold;padding:11px 13px;border:2px solid #5d4037;border-radius:6px;background:#1a0800;cursor:pointer;text-align:center;transition:border-color .15s;}
 #profNameDisplay:hover{border-color:#f1c40f;}
 #profNameEditHint{font-size:9px;color:#888;letter-spacing:1px;margin-top:3px;text-align:center;}
-#bigIconWrap{cursor:pointer;position:relative;width:68px;height:68px;margin:0 auto;}
-#bigIcon{width:68px;height:68px;border:3px solid #5d4037;border-radius:10px;background:#1a0800;display:flex;align-items:center;justify-content:center;font-size:34px;transition:border-color .15s;}
+/* v0.13 — profile head: bigger PFP + short name + Cosmetics/Inventory tabs */
+#profHead{display:flex;align-items:flex-start;justify-content:center;gap:14px;width:100%;}
+#bigIconWrap{cursor:pointer;position:relative;width:108px;height:108px;flex-shrink:0;}
+#bigIcon{width:108px;height:108px;box-sizing:border-box;border:3px solid #5d4037;border-radius:14px;background:#1a0800;display:flex;align-items:center;justify-content:center;font-size:54px;overflow:hidden;transition:border-color .15s;}
 #bigIconWrap:hover #bigIcon{border-color:#f1c40f;}
-#bigIconEditBadge{position:absolute;bottom:-4px;right:-4px;font-size:11px;background:#1976d2;color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;pointer-events:none;}
+#bigIconEditBadge,#profNameWrap #profNameEditBadge{position:absolute;bottom:-4px;right:-4px;font-size:11px;background:#1976d2;color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;pointer-events:none;}
+#profNameWrap{position:relative;}
+#profHeadCol{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;flex:1 1 auto;max-width:150px;padding-top:2px;}
+#profNameShort{font-size:20px;font-weight:bold;letter-spacing:1px;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;}
+.profTab{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;box-sizing:border-box;padding:8px 10px;background:#1a0800;color:#f1c40f;border:2px solid #5d4037;border-radius:999px;font-weight:bold;font-size:11px;letter-spacing:1.2px;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s,border-color .15s;}
+.profTab.on,.profTab:active{background:#f1c40f;color:#1a0800;border-color:#f1c40f;}
+.profView{display:inline-block;background:#1976d2;color:#fff;font-size:8px;font-weight:bold;letter-spacing:.6px;line-height:1.3;padding:2px 6px;border-radius:5px;flex-shrink:0;}
+.profTab.on .profView,.profTab:active .profView{background:#0d47a1;color:#fff;}
+body.lightTheme #profNameShort{color:#1a0500 !important;}
+body.lightTheme .profTab{background:#fff8e8;color:#1976d2;border-color:#a08060;}
+body.lightTheme .profTab.on{background:#f1c40f;color:#3a2306;}
+body.lightTheme .profView{background:#1976d2;color:#fff;}
+body.lightTheme .profTab.on .profView{background:#0d47a1;color:#fff;}
+/* v0.13 — player unlocked cosmetics / items list (panel under the active tab) */
+.csUnlockPanel{display:none;width:100%;box-sizing:border-box;background:#1a0800;border:2px solid #5d4037;border-radius:12px;padding:10px;}
+.csUnlockPanel.show{display:block;}
+.csUnlockList{display:flex;flex-direction:column;gap:8px;}
+#csUnlockPanel .csUnlockList{max-height:340px;overflow-y:auto;}
+#v08FrUnlockPanel{max-height:230px;overflow-y:auto;}
+.csUnlockPanel .catSecHead{font-size:11px;padding:9px 10px;letter-spacing:1.5px;}
+.csUnlockPanel .catSecBody{padding:2px 8px 10px;}
+.csUnlockGrid{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start;width:100%;}
+.csUnNothing{width:100%;text-align:center;color:#a08060;font-size:10px;letter-spacing:1px;padding:10px 4px;}
+.csUnCell{width:calc(25% - 6px);min-width:64px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:3px;background:#0d0500;border:2px solid #3e1a00;border-radius:10px;padding:6px 4px;}
+.csUnPic{width:42px;height:42px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;}
+.csUnPic img,.csUnPic svg{width:100%;height:100%;object-fit:contain;display:block;border-radius:8px;}
+.csUnName{font-size:8px;font-weight:bold;color:#c8a060;letter-spacing:.3px;text-align:center;width:100%;line-height:1.15;overflow-wrap:anywhere;}
+.csUnQty{font-size:10px;font-weight:bold;color:#f1c40f;line-height:1;}
+body.lightTheme .csUnlockPanel{background:#fff8e8;border-color:#a08060;}
+body.lightTheme .csUnCell{background:#fff8e8;border-color:#a08060;}
+body.lightTheme .csUnName{color:#7a5030;}
+body.lightTheme .csUnQty{color:#1976d2;}
+body.lightTheme .csUnNothing{color:#7a5030;}
 /* Icon picker modal / Name+color modal (slide over profile content) */
 #iconPickerModal,#nameColorModal{position:absolute;inset:0;background:rgba(4,2,0,.97);z-index:60;display:none;flex-direction:column;}
 #iconPickerModal.show,#nameColorModal.show{display:flex;}
@@ -402,6 +454,9 @@ body.lightTheme #iconSelectBtn,body.lightTheme #nameSelectBtn{background:#1976d2
   50%{border-color:#ffd700;box-shadow:0 0 22px 4px rgba(255,215,0,.85),inset 0 0 14px rgba(255,215,0,.4);}
 }
 .msRewardCard.claimed{border-color:#6e6e6e;background:#111;}
+.msRewardCard.na{border-color:#555;background:#1a1a1a;opacity:.7;}
+.msRewardNa{font-weight:800;font-size:14px;color:#8a8a8a;letter-spacing:.5px;display:flex;align-items:center;min-width:0;flex:1 1 auto;}
+.msClaimBtn.na{background:#3a3a3a;color:#8a8a8a;border:2px solid #555;cursor:not-allowed;}
 .msClaimBtn{width:100%;padding:8px 4px;border-radius:7px;border:2px solid #6e6e6e;background:#3e3e3e;color:#9a9a9a;font-weight:bold;font-size:10px;letter-spacing:1px;cursor:default;}
 .msClaimBtn.on{border-color:#5ec95e;background:#90ee90;color:#000;cursor:pointer;animation:msClaimGlow 1.5s ease-in-out infinite;}
 @keyframes msClaimGlow{
@@ -481,6 +536,11 @@ body.lightTheme .msClaimBtn.done{border-color:#a8a8a8;background:#e0e0e0;color:#
 .boxRwSingleArt{width:176px;height:176px;display:flex;align-items:center;justify-content:center;}
 .boxRwSingleArt > img,.boxRwSingleArt > .stk-art{width:176px;height:176px;display:block;object-fit:contain;filter:drop-shadow(0 0 20px rgba(241,196,15,.45));animation:boxItemPop .34s cubic-bezier(.2,1.3,.4,1) both;}
 .boxRwSingleArt > .stk-art{display:flex;}
+/* Dropped item: same glow colour and pulse as its inventory icon, scaled to the big art */
+.boxRwSingleArt > .dropGlow{animation:boxItemPop .34s cubic-bezier(.2,1.3,.4,1) both,dropGlow 2.6s ease-in-out infinite;}
+.boxRwSingleArt > .dropGlow.strong{animation:boxItemPop .34s cubic-bezier(.2,1.3,.4,1) both,dropGlowStrong 2.6s ease-in-out infinite;}
+@keyframes dropGlow{0%,100%{filter:drop-shadow(0 0 0 transparent);}50%{filter:drop-shadow(0 0 15px var(--gc)) drop-shadow(0 0 7px var(--gc));}}
+@keyframes dropGlowStrong{0%,100%{filter:drop-shadow(0 0 4px var(--gc));}50%{filter:drop-shadow(0 0 33px var(--gc)) drop-shadow(0 0 15px var(--gc)) drop-shadow(0 0 7px #fff8);}}
 .boxRwRow .stk-art{width:42px;height:42px;flex-shrink:0;}
 .boxRwSingleName{font-size:20px;font-weight:bold;color:#ffe27a;letter-spacing:2px;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.8);}
 .boxRwSingleQty{font-size:28px;font-weight:bold;color:#f1c40f;letter-spacing:2px;text-shadow:0 1px 3px rgba(0,0,0,.8);}
@@ -501,6 +561,62 @@ body.lightTheme .msClaimBtn.done{border-color:#a8a8a8;background:#e0e0e0;color:#
 .boxRwCount small{font-size:7px;letter-spacing:1px;color:#c9a070;margin-top:3px;font-weight:bold;}
 .boxRwCount.bump{animation:boxCountBump .3s ease;}
 @keyframes boxCountBump{0%{transform:scale(1);}40%{transform:scale(1.22);}100%{transform:scale(1);}}
+/* last item is the bonus roll: the counter box turns gold with black text and glows (fade out / fade in, 0.5 s each) */
+.boxRwCount.last{border-color:#ffe066;background:radial-gradient(circle,#fff3a0 0%,#ffd400 68%,#f0b400 100%);color:#000;box-shadow:0 0 26px 10px rgba(255,215,0,.95);animation:boxCountLast 1s ease-in-out infinite;}
+.boxRwCount.last span{color:#000;text-shadow:0 1px 0 rgba(255,255,255,.55);}
+.boxRwCount.last small{color:#2a1a00;}
+@keyframes boxCountLast{0%,100%{opacity:1;box-shadow:0 0 30px 12px rgba(255,215,0,.95);}50%{opacity:.45;box-shadow:0 0 6px 0 rgba(255,215,0,.25);}}
+body.lightTheme .boxRwCount.last{background:radial-gradient(circle,#fff6b0,#ffd400);color:#000;border-color:#e0b000;box-shadow:0 0 30px 10px rgba(255,200,0,.95);}
+body.lightTheme .boxRwCount.last small{color:#2a1a00;}
+/* SAFES: metal (bronze / silver / gold) and obsidian, 4 turns of the dial, then the door swings open */
+#boxOverlay[data-box="bronze-safe"] .boxWrap,#boxOverlay[data-box="silver-safe"] .boxWrap,#boxOverlay[data-box="gold-safe"] .boxWrap,#boxOverlay[data-box="obsidian-safe"] .boxWrap{--bs:1.0;}
+#boxOverlay[data-safe="bronze"]{--bg1:#6b3e19;--bg2:#2e1808;--bg3:#0c0501;--sm1:#c07a3a;--sm2:#8f5426;--sm3:#5f3517;--smHi:#f2bd82;--smLo:#3b1f0c;--edge:#2a1508;--glow:#ffe2b0;--rayA:rgba(255,236,190,.95);--rayB:rgba(255,205,120,0);--dialHi:#2e1708;--dialMid:#a8682f;background:radial-gradient(circle at 50% 42%,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%);}
+#boxOverlay[data-safe="silver"]{--bg1:#4a5260;--bg2:#1f242c;--bg3:#07090c;--sm1:#cfd6e0;--sm2:#a7b0bd;--sm3:#7b8593;--smHi:#ffffff;--smLo:#555e6b;--edge:#3a414b;--glow:#f2f6ff;--rayA:rgba(240,246,255,.95);--rayB:rgba(190,210,255,0);--dialHi:#262c35;--dialMid:#98a2b0;background:radial-gradient(circle at 50% 42%,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%);}
+#boxOverlay[data-safe="gold"]{--bg1:#6a4d09;--bg2:#2e1f02;--bg3:#0d0800;--sm1:#ffd95e;--sm2:#e2ae28;--sm3:#a27410;--smHi:#fff6c9;--smLo:#6a4a08;--edge:#4a3305;--glow:#fff3c0;--rayA:rgba(255,244,190,.95);--rayB:rgba(255,205,70,0);--dialHi:#3a2603;--dialMid:#c8961a;background:radial-gradient(circle at 50% 42%,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%);}
+#boxOverlay[data-safe="obsidian"]{--bg1:#3a1660;--bg2:#170a2b;--bg3:#04010a;--sm1:#3d2b57;--sm2:#241935;--sm3:#140d20;--smHi:#9a78d6;--smLo:#08050d;--edge:#05030a;--glow:#d9bcff;--rayA:rgba(222,196,255,.95);--rayB:rgba(120,60,255,0);--dialHi:#d0aaff;--dialMid:#2a1a42;background:radial-gradient(circle at 50% 42%,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%);}
+.safeView{display:none;position:absolute;inset:0;pointer-events:none;}
+#boxOverlay[data-safe="bronze"] .safeView,#boxOverlay[data-safe="silver"] .safeView,#boxOverlay[data-safe="gold"] .safeView,#boxOverlay[data-safe="obsidian"] .safeView{display:block;}
+#boxOverlay[data-safe] .boxImg,#boxOverlay[data-safe] .boxGlow,#boxOverlay[data-safe] .boxNoise,#boxOverlay[data-safe] .boxRays{display:none;}
+.safeAura{position:absolute;left:190px;top:304px;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;background:radial-gradient(circle,var(--glow) 0%,transparent 62%);opacity:.22;animation:safeAuraPulse 2.8s ease-in-out infinite;mix-blend-mode:screen;}
+@keyframes safeAuraPulse{0%,100%{opacity:.14;transform:scale(.94);}50%{opacity:.32;transform:scale(1.06);}}
+.safeScene{position:absolute;inset:0;perspective:1200px;perspective-origin:50% 47.5%;}
+/* the safe falls in from the top and stops around the middle of the screen */
+.safeFall{position:absolute;inset:0;transform-style:preserve-3d;transform:translateY(0);}
+.safeFall.drop{animation:safeDrop 1.05s cubic-bezier(.26,.62,.3,1) both;}
+@keyframes safeDrop{0%{transform:translateY(-560px);opacity:0;}38%{opacity:1;}68%{transform:translateY(18px);}82%{transform:translateY(-8px);}92%{transform:translateY(3px);}100%{transform:translateY(0);}}
+.safeBox{position:absolute;left:190px;top:304px;width:0;height:0;transform-style:preserve-3d;transform:rotateX(11deg) rotateY(-24deg);}
+.safeBox.tick{animation:safeBoxTick .36s ease;}
+@keyframes safeBoxTick{0%{transform:rotateX(11deg) rotateY(-24deg) scale(1);}35%{transform:rotateX(11deg) rotateY(-24deg) scale(1.035);}100%{transform:rotateX(11deg) rotateY(-24deg) scale(1);}}
+.sf{position:absolute;transform-style:preserve-3d;background:linear-gradient(160deg,var(--sm2),var(--sm3));border:2px solid var(--edge);box-sizing:border-box;overflow:hidden;}
+.sf-front{width:180px;height:206px;left:-90px;top:-103px;transform:translateZ(55px);background:transparent;border:0;overflow:visible;}
+.sf-back{width:180px;height:206px;left:-90px;top:-103px;transform:translateZ(-55px) rotateY(180deg);background:radial-gradient(circle at 50% 50%,var(--glow) 0%,var(--sm3) 52%,var(--smLo) 100%);}
+.sf-left{width:110px;height:206px;left:-55px;top:-103px;transform:rotateY(-90deg) translateZ(90px);background:linear-gradient(180deg,var(--sm3),var(--smLo));}
+.sf-right{width:110px;height:206px;left:-55px;top:-103px;transform:rotateY(90deg) translateZ(90px);background:linear-gradient(180deg,var(--sm2),var(--sm3));}
+.sf-top{width:180px;height:110px;left:-90px;top:-55px;transform:rotateX(90deg) translateZ(103px);background:linear-gradient(120deg,var(--smHi),var(--sm1) 40%,var(--sm2) 100%);}
+.sf-bottom{width:180px;height:110px;left:-90px;top:-55px;transform:rotateX(-90deg) translateZ(103px);background:linear-gradient(180deg,var(--smLo),var(--sm3));}
+.sf-door{position:absolute;left:0;top:0;width:180px;height:206px;transform-origin:0 50%;transform:rotateY(0deg);transition:transform 2.2s cubic-bezier(.52,.04,.28,1);transform-style:preserve-3d;}
+.sf-door.open{transform:rotateY(-100deg);}
+.sf-door-face{position:absolute;inset:0;border-radius:6px;overflow:hidden;border:2px solid var(--edge);box-sizing:border-box;background:linear-gradient(135deg,var(--smHi) 0%,var(--sm1) 16%,var(--sm2) 42%,var(--sm3) 68%,var(--sm2) 86%,var(--sm1) 100%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.10),inset 0 -14px 22px rgba(0,0,0,.35),0 0 18px rgba(0,0,0,.45);backface-visibility:hidden;}
+.sf-door-face::before{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.36) 46%,rgba(255,255,255,0) 60%);transform:translateX(-55%);animation:safeSheen 3.6s ease-in-out infinite;}
+@keyframes safeSheen{0%,55%{transform:translateX(-55%);}85%,100%{transform:translateX(55%);}}
+.sf-door-face::after{content:"";position:absolute;right:0;top:0;bottom:0;width:6px;background:linear-gradient(90deg,var(--sm3),var(--smLo));opacity:.9;}
+.sf-door-back{position:absolute;inset:0;border-radius:6px;transform:rotateY(180deg);background:radial-gradient(circle at 50% 50%,var(--sm2) 0%,var(--sm3) 55%,var(--smLo) 100%);border:2px solid var(--edge);box-sizing:border-box;box-shadow:inset 0 0 22px rgba(0,0,0,.6);}
+.safeDial{position:absolute;left:50%;top:50%;width:86px;height:86px;margin:-43px 0 0 -43px;z-index:3;transform:rotate(0deg);transition:transform .62s cubic-bezier(.32,.72,.28,1);filter:drop-shadow(0 3px 4px rgba(0,0,0,.55));}
+.safeDial.r1{transform:rotate(-90deg);}
+.safeDial.r2{transform:rotate(-180deg);}
+.safeDial.r3{transform:rotate(-270deg);}
+.safeDial.r4{transform:rotate(-360deg);}
+.safeDial svg{width:100%;height:100%;display:block;overflow:visible;}
+.sf-bolt{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--smHi),var(--sm2) 55%,var(--smLo) 100%);box-shadow:0 1px 2px rgba(0,0,0,.6);z-index:2;}
+.sf-bolt.b1{left:9px;top:9px;}.sf-bolt.b2{right:9px;top:9px;}.sf-bolt.b3{left:9px;bottom:9px;}.sf-bolt.b4{right:9px;bottom:9px;}
+.sf-cracks{display:none;position:absolute;inset:0;pointer-events:none;z-index:1;}
+#boxOverlay[data-safe="obsidian"] .sf-cracks{display:block;}
+.sf-cracks svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 0 3px rgba(201,162,255,.95)) drop-shadow(0 0 9px rgba(160,90,255,.75));animation:safeCrackFlow 2.6s ease-in-out infinite;}
+.sf-cracks svg path{fill:none;stroke:#d9bcff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.9;}
+@keyframes safeCrackFlow{0%,100%{opacity:.72;}50%{opacity:1;}}
+.safeRays{position:absolute;left:190px;top:304px;width:600px;height:600px;margin:-300px 0 0 -300px;border-radius:50%;pointer-events:none;opacity:0;z-index:5;background:radial-gradient(circle,var(--glow) 0%,var(--rayA) 12%,var(--rayB) 34%,transparent 56%),repeating-conic-gradient(from 0deg,var(--rayA) 0deg 4deg,transparent 4deg 13deg);-webkit-mask-image:radial-gradient(circle,#000 0%,#000 20%,rgba(0,0,0,.55) 46%,transparent 72%);mask-image:radial-gradient(circle,#000 0%,#000 20%,rgba(0,0,0,.55) 46%,transparent 72%);mix-blend-mode:screen;}
+.safeRays.on{animation:safeRaysIn 2.4s ease-out both;}
+@keyframes safeRaysIn{0%{opacity:0;transform:scale(.12) rotate(0deg);}12%{opacity:1;}60%{opacity:1;transform:scale(1.12) rotate(22deg);}100%{opacity:0;transform:scale(1.55) rotate(46deg);}}
 body.lightTheme #boxOverlay{background:radial-gradient(circle at 50% 40%,#fff8e8 0%,#f5ecd8 60%,#eadcc0 100%);}
 body.lightTheme .boxTitle,body.lightTheme .boxRwHead{color:#1976d2;text-shadow:none;}
 body.lightTheme .boxHint,body.lightTheme .boxRwHint{color:#7a4e20;}
@@ -949,6 +1065,12 @@ body.lightTheme .fLbl{color:#7a5030;}
 body.lightTheme .profStat{background:#fff8e8;border-color:#a08060;}
 body.lightTheme .profStat .psNum{color:#1976d2;}
 body.lightTheme .profStat .psLbl{color:#7a5030;}
+body.lightTheme .profCard{background:#fff8e8;border-color:#a08060;}
+body.lightTheme .profCard .pcHalf + .pcHalf{border-top-color:#a08060;}
+body.lightTheme .profCard .pcNum{color:#1976d2;}
+body.lightTheme .profCard .pcRankName{color:#7a5030;}
+body.lightTheme .profTip{background:#fff8e8;color:#3a2306;border-color:#a08060;box-shadow:0 2px 8px rgba(0,0,0,.25);}
+body.lightTheme .profTip::after{border-top-color:#a08060;}
 body.lightTheme #iconBox{background:#fff8e8;border-color:#a08060;}
 body.lightTheme #profileBox #pName{text-shadow:none;}
 body.lightTheme .connServer,body.lightTheme #connFps{color:#7a5030;}
@@ -1504,7 +1626,20 @@ body.lightTheme .catPCol.on{border-color:#f1c40f;color:#c8960a;}
 @keyframes s6z1{0%,20%{opacity:0;transform:translate(0,0) scale(.7)}32%{opacity:1;transform:translate(6px,-6px) scale(.85)}50%{opacity:.85;transform:translate(38px,-42px) scale(1.12)}53%,100%{opacity:0;transform:translate(40px,-44px) scale(1.15)}}
 @keyframes s6z2{0%,26%{opacity:0;transform:translate(0,0) scale(.7)}38%{opacity:1;transform:translate(5px,-5px) scale(.85)}62%{opacity:.85;transform:translate(34px,-34px) scale(1.12)}65%,100%{opacity:0;transform:translate(36px,-36px) scale(1.15)}}
 @keyframes s6z3{0%,44%{opacity:0;transform:translate(0,0) scale(.7)}56%{opacity:1;transform:translate(5px,-4px) scale(.85)}78%,100%{opacity:.85;transform:translate(28px,-28px) scale(1.12)}}
-.stk-art.once .s1mouth,.stk-art.once .s1noise,
+.stk-art .w1drop{animation:w1drop 2.4s cubic-bezier(.25,.6,.35,1) infinite;}
+.stk-art .w1ribL{animation:w1ribL 2.4s ease-in-out infinite;transform-origin:100% 100%;}
+.stk-art .w1ribR{animation:w1ribR 2.4s ease-in-out infinite;transform-origin:0% 100%;}
+.stk-art .w1wind{animation:w1wind 2.4s ease-out infinite;}
+.stk-art .w1w2{animation-delay:.18s;}
+.stk-art .w1w3{animation-delay:.34s;}
+.stk-art .w1spark{animation:w1spark 2.4s ease-in-out infinite;}
+.stk-art .w1sp2{animation-delay:.25s;}
+@keyframes w1drop{0%{transform:translateY(-17px) rotate(-6deg)}18%{transform:translateY(-12px) rotate(-4deg)}58%{transform:translateY(2px) rotate(1.5deg)}70%,100%{transform:translateY(0) rotate(0)}}
+@keyframes w1ribL{0%{transform:rotate(16deg) skewX(-10deg)}10%{transform:rotate(-12deg) skewX(8deg)}20%{transform:rotate(14deg) skewX(-8deg)}30%{transform:rotate(-10deg) skewX(7deg)}40%{transform:rotate(11deg) skewX(-6deg)}50%{transform:rotate(-8deg) skewX(5deg)}60%{transform:rotate(6deg) skewX(-3deg)}70%,100%{transform:rotate(-4deg) skewX(0)}}
+@keyframes w1ribR{0%{transform:rotate(-14deg) skewX(9deg)}10%{transform:rotate(11deg) skewX(-8deg)}20%{transform:rotate(-13deg) skewX(8deg)}30%{transform:rotate(9deg) skewX(-6deg)}40%{transform:rotate(-10deg) skewX(6deg)}50%{transform:rotate(7deg) skewX(-4deg)}60%{transform:rotate(-5deg) skewX(3deg)}70%,100%{transform:rotate(4deg) skewX(0)}}
+@keyframes w1wind{0%,6%{opacity:0;transform:translateY(10px)}22%{opacity:.95}52%{opacity:.9;transform:translateY(-16px)}64%,100%{opacity:0;transform:translateY(-20px)}}
+@keyframes w1spark{0%{opacity:0;transform:scale(.4) rotate(0)}24%{opacity:1;transform:scale(1) rotate(25deg)}55%{opacity:.9;transform:scale(.85) rotate(55deg)}70%,100%{opacity:.85;transform:scale(.8) rotate(60deg)}}
+.stk-art.once .s1mouth,.stk-art.once .s1noise,.stk-art.once .w1drop,.stk-art.once .w1ribL,.stk-art.once .w1ribR,.stk-art.once .w1wind,.stk-art.once .w1spark,
 .stk-art.once .s2drop,.stk-art.once .s2hand,.stk-art.once .s2mouth,.stk-art.once .s2phew,
 .stk-art.once .s3eyeL,.stk-art.once .s3eyeR,
 .stk-art.once .s4you,.stk-art.once .s4lose,
@@ -1541,7 +1676,7 @@ body.lightTheme .catPCol.on{border-color:#f1c40f;color:#c8960a;}
 .stkBubbleIn{transform-origin:50% 100%;transition:transform .28s ease-in,opacity .28s ease-in;}
 .stkBubbleIn.pop{animation:stkPop .2s ease-out both;}
 .stkBubble.collapse .stkBubbleIn{transform:scale(.05);opacity:0;}
-.stkBubble .stkArt{width:24px;height:24px;background:#fff8e7;border:2px solid #2b1d0e;border-radius:7px;padding:1px;box-shadow:0 2px 5px rgba(0,0,0,.45);position:relative;box-sizing:border-box;}
+.stkBubble .stkArt{width:31px;height:31px;background:#fff8e7;border:2px solid #2b1d0e;border-radius:7px;padding:1px;box-shadow:0 2px 5px rgba(0,0,0,.45);position:relative;box-sizing:border-box;}
 .stkBubble .stkArt:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-4px;border:4px solid transparent;border-top-color:#2b1d0e;border-bottom:0;}
 @keyframes stkPop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 
@@ -1963,21 +2098,45 @@ body.lightTheme .catItemName{color:#5a3a10;}
 <div id="profileScreen" class="screen">
   <div class="topBar"><button class="backBtn" onclick="saveProf()">←</button><span class="topTitle" data-i18n="profile.title">PROFILE</span></div>
   <div id="profContent">
-    <div id="bigIconWrap" onclick="window.openIconModal&&window.openIconModal()" title="Change icon">
-      <div id="bigIcon">🎭</div>
-      <div id="bigIconEditBadge">✎</div>
+    <div id="profHead">
+      <div id="bigIconWrap" onclick="window.openIconModal&&window.openIconModal()" title="Change icon">
+        <div id="bigIcon">🎭</div>
+        <div id="bigIconEditBadge">✎</div>
+      </div>
+      <div id="profHeadCol">
+        <div id="profNameShort" style="color:#3498db;">Player 1</div>
+        <button type="button" class="profTab" onclick="window.csProfTabClick('me',this,'cos')"><span data-i18n="prof.tabCos">Cosmetics</span><span class="profView" data-i18n="prof.view">View</span></button>
+        <button type="button" class="profTab" onclick="window.csProfTabClick('me',this,'inv')"><span data-i18n="prof.tabInv">Inventory</span><span class="profView" data-i18n="prof.view">View</span></button>
+      </div>
     </div>
     <div onclick="window.openNameModal&&window.openNameModal()" style="width:100%;padding:0 14px;box-sizing:border-box;">
       <div class="fLbl">PLAYER NAME — TAP TO EDIT</div>
-      <div id="profNameDisplay">Player 1</div>
+      <div id="profNameWrap">
+        <div id="profNameDisplay">Player 1</div>
+        <div id="profNameEditBadge">✎</div>
+      </div>
       <div id="profNameEditHint">✎ tap to change name &amp; color</div>
     </div>
+    <div id="csUnlockPanel" class="csUnlockPanel"><div class="csUnlockList"></div></div>
     <div id="profStatsRow">
-      <div class="profStat"><div class="psIco">🏅</div><div class="psNum" id="profWinsNum">0</div><div class="psLbl">WINS</div><div class="psRank" id="profWinsRank" style="font-size:8px;color:#42a5f5;letter-spacing:.5px;margin-top:1px;"></div></div>
-      <div class="profStat"><div class="psIco">📊</div><div class="psNum" id="profWinrateNum">0%</div><div class="psLbl">WINRATE</div><div class="psRank" id="profWinrateSub" style="font-size:8px;color:#a08060;letter-spacing:.5px;margin-top:1px;"></div></div>
-      <div class="profStat"><div class="psIco">🔥</div><div class="psNum" id="profBestStreakNum">0</div><div class="psLbl">BEST STREAK</div><div class="psRank" id="profStreakRank" style="font-size:8px;color:#ff8a65;letter-spacing:.5px;margin-top:1px;"></div></div>
-      <div class="profStat"><div class="psIco">🏆</div><div class="psNum" id="profTrophiesNum">0</div><div class="psLbl">TROPHIES</div><div class="psRank" id="profTrophyRank" style="font-size:8px;color:#a0c040;letter-spacing:.5px;margin-top:1px;"></div></div>
-      <div class="profStat"><div class="psIco">♟</div><div class="psNum" id="profPiecesNum">1/6</div><div class="psLbl">PIECES</div></div>
+      <div class="profRow" id="profStatsTop">
+        <div class="profCard">
+          <div class="pcHalf pcTop" onclick="window.csProfTip&&window.csProfTip(this,'prof.currentWins')"><div class="pcIco">🏅</div><div class="pcNum" id="profWinsNum">0</div></div>
+          <div class="pcHalf pcBottom" onclick="window.csProfTip&&window.csProfTip(this,'prof.currentRank')"><img class="pcRankIco" id="profWinsRankIco" src="/icons/ranks/r01.png" alt=""><span class="pcRankName" id="profWinsRank"></span></div>
+        </div>
+        <div class="profCard">
+          <div class="pcHalf pcTop" onclick="window.csProfTip&&window.csProfTip(this,'prof.currentTrophies')"><div class="pcIco">🏆</div><div class="pcNum" id="profTrophiesNum">0</div></div>
+          <div class="pcHalf pcBottom" onclick="window.csProfTip&&window.csProfTip(this,'prof.currentRank')"><img class="pcRankIco" id="profTrophyRankIco" src="/icons/ranks/r01.png" alt=""><span class="pcRankName" id="profTrophyRank"></span></div>
+        </div>
+        <div class="profCard">
+          <div class="pcHalf pcTop" onclick="window.csProfTip&&window.csProfTip(this,'prof.maxStreaks')"><div class="pcIco">🔥</div><div class="pcNum" id="profBestStreakNum">0</div></div>
+          <div class="pcHalf pcBottom" onclick="window.csProfTip&&window.csProfTip(this,'prof.currentRank')"><img class="pcRankIco" id="profStreakRankIco" src="/icons/ranks/r01.png" alt=""><span class="pcRankName" id="profStreakRank"></span></div>
+        </div>
+      </div>
+      <div class="profRow" id="profStatsBottom">
+        <div class="profStat"><div class="psIco">📊</div><div class="psNum" id="profWinrateNum">0%</div><div class="psLbl">WINRATE</div><div class="psRank" id="profWinrateSub" style="font-size:8px;color:#a08060;letter-spacing:.5px;margin-top:1px;"></div></div>
+        <div class="profStat"><div class="psIco">♟</div><div class="psNum" id="profPiecesNum">1/6</div><div class="psLbl">PIECES</div></div>
+      </div>
     </div>
       </div>
   <!-- ICON PICKER MODAL -->
@@ -2110,7 +2269,7 @@ body.lightTheme .catItemName{color:#5a3a10;}
 
 <!-- CATALOG -->
 <div id="catalogScreen" class="screen">
-  <div class="topBar"><button class="backBtn" onclick="goTo('pieceDetailScreen')">←</button><span class="topTitle" data-i18n="cos.catalog">CATALOG</span></div>
+  <div class="topBar"><button class="backBtn" onclick="window.csCatalogBack&&window.csCatalogBack()">←</button><span class="topTitle" data-i18n="cos.catalog">CATALOG</span></div>
   <div id="catSections"></div>
 </div>
 
@@ -2294,8 +2453,9 @@ body.lightTheme .catItemName{color:#5a3a10;}
     <div class="dTab" onclick="drawerGo('account')"><span class="dIco"><svg viewBox="0 0 24 24" aria-hidden="true" width="17" height="17" fill="currentColor" style="display:inline-block;vertical-align:middle"><circle cx="12" cy="7" r="4.3"/><path d="M2.7 21.5a9.3 9.3 0 0 1 18.6 0Z"/></svg></span><span>Account</span></div>
     <div class="dTab" onclick="drawerGo('mailbox')"><span class="dIco">✉</span><span data-i18n="drawer.inbox">Inbox</span></div>
     <div class="dTab" onclick="drawerGo('replays')"><span class="dIco">▶</span><span>Replays</span></div>
-    <div class="dTab" onclick="drawerGo('connection')"><span class="dIco">≡</span><span>Connection</span></div>
-    <div class="dTab" onclick="drawerGo('drops')"><span class="dIco">🎲</span><span data-i18n="drop.title">Drop Chances</span></div>
+    <div class="dTab" onclick="drawerGo('connection')"><span class="dIco"><svg class="dIcoSvg" viewBox="0 0 24 24" aria-hidden="true" width="17" height="17" fill="currentColor" style="display:inline-block;vertical-align:middle"><path d="M2 21v-4.8a1.2 1.2 0 0 1 1.2-1.2h1.1a1.2 1.2 0 0 1 1.2 1.2V21Zm5.5 0v-8.8a1.2 1.2 0 0 1 1.2-1.2h1.1a1.2 1.2 0 0 1 1.2 1.2V21Zm5.5 0V8.2A1.2 1.2 0 0 1 14.2 7h1.1A1.2 1.2 0 0 1 16.5 8.2V21Zm5.5 0V4.2A1.2 1.2 0 0 1 19.7 3h1.1A1.2 1.2 0 0 1 22 4.2V21Z"/></svg></span><span>Connection</span></div>
+    <div class="dTab" onclick="drawerGo('drops')"><span class="dIco"><svg class="dIcoSvg" viewBox="0 0 24 24" aria-hidden="true" width="17" height="17" fill="currentColor" style="display:inline-block;vertical-align:middle"><path fill-rule="evenodd" clip-rule="evenodd" d="M6 2h12a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Zm1.4 3.6a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6Zm9.2 0a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6ZM12 10.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6Zm-4.6 4.6a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6Zm9.2 0a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6Z"/></svg></span><span data-i18n="drop.title">Drop Chances</span></div>
+    <div class="dTab" onclick="drawerGo('catalog')"><span class="dIco"><svg class="dIcoSvg" viewBox="0 0 24 24" aria-hidden="true" width="17" height="17" fill="currentColor" style="display:inline-block;vertical-align:middle"><path d="M11 5.4C8.9 4.2 6 3.6 3.2 3.6 2.5 3.6 2 4.1 2 4.8v12.9c0 .7.5 1.2 1.2 1.2 2.6 0 5.2.6 7 1.7.5.3.8.5.8.9V5.4Zm2 0v16.1c0-.4.3-.6.8-.9 1.8-1.1 4.4-1.7 7-1.7.7 0 1.2-.5 1.2-1.2V4.8c0-.7-.5-1.2-1.2-1.2-2.8 0-5.7.6-7.8 1.8Z"/></svg></span><span data-i18n="cos.catalog">Catalog</span></div>
     <div class="dTab" onclick="drawerGo('details')"><span class="dIco">ℹ</span><span>Game Details</span></div>
   </div>
 </div>
@@ -2553,6 +2713,31 @@ body.lightTheme .catItemName{color:#5a3a10;}
       <img class="boxImg" id="boxImg" src="/icons/box/box-closed.webp?v=2" alt="" draggable="false">
       <div class="boxNoise boxNoiseTop" id="boxNoiseTop"><img src="/icons/box/noise-top.webp?v=2" alt="" draggable="false"></div>
       <div class="boxNoise boxNoiseBot" id="boxNoiseBot"><img src="/icons/box/noise-bottom.webp?v=2" alt="" draggable="false"></div>
+    </div>
+    <div class="safeView" id="safeView" aria-hidden="true">
+      <div class="safeAura" id="safeAura"></div>
+      <div class="safeScene">
+       <div class="safeFall" id="safeFall">
+        <div class="safeBox" id="safeBox">
+          <div class="sf sf-back"><div class="sf-cracks"></div></div>
+          <div class="sf sf-left"><div class="sf-cracks"></div></div>
+          <div class="sf sf-right"><div class="sf-cracks"></div></div>
+          <div class="sf sf-top"><div class="sf-cracks"></div></div>
+          <div class="sf sf-bottom"></div>
+          <div class="sf sf-front">
+            <div class="sf-door" id="safeDoor">
+              <div class="sf-door-face" id="safeDoorFace">
+                <div class="sf-cracks" id="safeCracks"></div>
+                <div class="safeDial" id="safeDial"></div>
+                <span class="sf-bolt b1"></span><span class="sf-bolt b2"></span><span class="sf-bolt b3"></span><span class="sf-bolt b4"></span>
+              </div>
+              <div class="sf-door-back"></div>
+            </div>
+          </div>
+        </div>
+       </div>
+      </div>
+      <div class="safeRays" id="safeRays"></div>
     </div>
     <div class="boxHint" id="boxHint">TAP TO OPEN</div>
   </div>
@@ -2994,6 +3179,9 @@ function _buildColorPicker(){
 function openProf() {
   const nd=document.getElementById('profNameDisplay');
   if(nd){ nd.textContent=profile.name; nd.style.color=profile.color; }
+  const ns=document.getElementById('profNameShort');
+  if(ns){ ns.textContent=profile.name; ns.style.color=profile.color; }
+  if(window.csPushUnlocks) window.csPushUnlocks();
   const ni=document.getElementById('nameInput');
   if(ni){ ni.value=profile.name; ni.style.color=profile.color; }
   updateHint();
@@ -3040,6 +3228,8 @@ window.confirmNameModal=function(){
   savePersistedProfile();
   const nd=document.getElementById('profNameDisplay');
   if(nd){ nd.textContent=n; nd.style.color=col; }
+  const ns=document.getElementById('profNameShort');
+  if(ns){ ns.textContent=n; ns.style.color=col; }
   window.closeNameModal();
 };
 
@@ -7065,8 +7255,8 @@ function qocApplyPerk(perk){
   window.lpsRemoteNames = {};
 
   // v0.04 — milestone tiers (claim points). Wins are forever; trophies move ±1 in special events.
-  const WIN_TIERS    = [0,1,2,3,5,10,13,15,17,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120,130,140,150,160,170,180,190,200,210,220,235,250,265,280,300,325,350,375,400,420,440,460,480,500];
-  const WIN_BAR_TIERS= [1,2,3,5,10,13,15,17,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120,130,140,150,160,170,180,190,200,210,220,235,250,265,280,300,325,350,375,400,420,440,460,480,500];
+  const WIN_TIERS    = [0,1,2,3,5,10,13,15,17,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120,130,140,150,160,170,180,190,200,210,220,235,250,265,280,300,325,350,375,400,420,440,460,480,500,520,540,550,560,580,600,610,630,650,675,700,710,730,750,770,800,810,830,850,860,880,900,910,930,950,960,980,1000];
+  const WIN_BAR_TIERS= [1,2,3,5,10,13,15,17,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120,130,140,150,160,170,180,190,200,210,220,235,250,265,280,300,325,350,375,400,420,440,460,480,500,520,540,550,560,580,600,610,630,650,675,700,710,730,750,770,800,810,830,850,860,880,900,910,930,950,960,980,1000];
   // Reward for each Win milestone tier. Types: box/big/giant/makeup-pouch/cosmetic-bag (open that box),
   // item (grant inventory item), pfp (unlock certain PFP), sticker (unlock certain sticker).
   window.WIN_REWARDS = {
@@ -7086,7 +7276,17 @@ function qocApplyPerk(perk){
     265:{type:'item',id:'bronze',qty:4}, 280:{type:'box',count:10}, 300:{type:'giant',count:3},
     325:{type:'item',id:'matter',qty:2}, 350:{type:'big',count:4}, 375:{type:'item',id:'nova',qty:3},
     400:{type:'giant',count:3}, 420:{type:'item',id:'emerald',qty:3}, 440:{type:'item',id:'totem',qty:1},
-    460:{type:'item',id:'emerald',qty:5}, 480:{type:'item',id:'potion',qty:2}, 500:{type:'giant',count:5}
+    460:{type:'item',id:'emerald',qty:5}, 480:{type:'item',id:'potion',qty:2}, 500:{type:'giant',count:5},
+    520:{type:'item',id:'matter',qty:2}, 540:{type:'item',id:'nova',qty:3}, 550:{type:'na'},
+    560:{type:'big',count:4}, 580:{type:'item',id:'potion',qty:2}, 600:{type:'box',count:10},
+    610:{type:'makeup-pouch',count:5}, 630:{type:'item',id:'gleam',qty:1}, 650:{type:'giant',count:5},
+    675:{type:'item',id:'potion',qty:3}, 700:{type:'item',id:'nova',qty:5}, 710:{type:'cosmetic-bag',count:2},
+    730:{type:'item',id:'matter',qty:3}, 750:{type:'big',count:5}, 770:{type:'item',id:'thytsfire',qty:2},
+    800:{type:'na'}, 810:{type:'na'}, 830:{type:'big',count:5},
+    850:{type:'item',id:'gold',qty:3}, 860:{type:'box',count:10}, 880:{type:'item',id:'totem',qty:2},
+    900:{type:'giant',count:2}, 910:{type:'cosmetic-bag',count:1}, 930:{type:'item',id:'nova',qty:2},
+    950:{type:'item',id:'matter',qty:3}, 960:{type:'item',id:'potion',qty:1}, 980:{type:'item',id:'xp-book',qty:1},
+    1000:{type:'na'}
   };
   const TROPHY_TIERS = [0,1,2,3,5,7,10,13,15,17,20,25,30,35,40,50,60,70,75,100,125,150,200,300,500,700,1000,2000,3000,5000];
   function loadClaimed(key){ try{ return new Set(JSON.parse(localStorage.getItem(key)||'[]')); }catch(e){ return new Set(); } }
@@ -7100,7 +7300,7 @@ function qocApplyPerk(perk){
   }
   function hasClaimable(tiers, value, claimed){
     // tier 0 (Dirt) gives nothing, so it never counts as a claimable reward
-    for(let i=0;i<tiers.length;i++) if(tiers[i] > 0 && value >= tiers[i] && !claimed.has(tiers[i])) return true;
+    for(let i=0;i<tiers.length;i++){ const r=window.WIN_REWARDS&&window.WIN_REWARDS[tiers[i]]; if(tiers[i] > 0 && value >= tiers[i] && !claimed.has(tiers[i]) && !(r&&r.type==='na')) return true; }
     return false;
   }
   window.updateMilestones = function(){
@@ -7176,13 +7376,14 @@ function qocApplyPerk(perk){
     for(const t of tiers){
       const reached = value >= t;
       const isClaimed = claimed.has(t);
-      const claimable = reached && !isClaimed;
-      const cls = claimable ? 'claim' : (reached ? 'reached' : 'future');
-      const action = claimable ? 'TAP TO CLAIM' : (isClaimed ? '✓ CLAIMED' : (reached ? '✓ REACHED' : 'LOCKED'));
+      const isNa = !!(window.WIN_REWARDS && window.WIN_REWARDS[t] && window.WIN_REWARDS[t].type==='na');
+      const claimable = reached && !isClaimed && !isNa;
+      const cls = isNa ? 'reached' : (claimable ? 'claim' : (reached ? 'reached' : 'future'));
+      const action = isNa ? 'N/A' : (claimable ? 'TAP TO CLAIM' : (isClaimed ? '✓ CLAIMED' : (reached ? '✓ REACHED' : 'LOCKED')));
       const div = document.createElement('div');
       div.className = 'msTier '+cls;
       div.innerHTML = '<span class="tval">'+(isWins?'🏅 ':'🏆 ')+t+'</span><span class="tact">'+action+'</span>';
-      if(claimable){
+      if(claimable && !isNa){
         div.onclick = ()=>{
           claimed.add(t);
           saveClaimed(isWins?'chessstar_claimed_wins':'chessstar_claimed_trophies', claimed);
@@ -7298,7 +7499,18 @@ function qocApplyPerk(perk){
       if(acctMode==='create'){
         const nm = ($('acctNameInp').value||'').trim().slice(0,10);
         if(!nm){ $('acctErr').textContent='Enter a name'; return; }
-        resp = await fetch('/api/account/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nm,color:profile.color||'#3498db'})});
+        // If this device already has an account with this name, switch to it instead of creating a duplicate.
+        try{
+          const _saved = JSON.parse(localStorage.getItem('chessstar_saved_accounts')||'[]');
+          const _hit = Array.isArray(_saved) ? _saved.find(a=>a && String(a.name||'').trim().toLowerCase()===nm.toLowerCase() && a.code) : null;
+          if(_hit){
+            resp = await fetch('/api/account/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:_hit.code,create:false})});
+          } else {
+            resp = await fetch('/api/account/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nm,color:profile.color||'#3498db'})});
+          }
+        }catch(_e){
+          resp = await fetch('/api/account/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nm,color:profile.color||'#3498db'})});
+        }
       } else {
         const cd = ($('acctCodeInp').value||'').replace(/^#+/,'').trim().toUpperCase();
         if(cd.length<12||cd.length>13){ $('acctErr').textContent='Invalid code — paste your full code'; return; }
@@ -7306,6 +7518,23 @@ function qocApplyPerk(perk){
       }
       if(!resp.ok){
         const j = await resp.json().catch(()=>({error:'Server error'}));
+        if(resp.status===409 && j.code){
+          // Name already used: reuse the existing account instead of creating a duplicate.
+          myCode = j.code;
+          localStorage.setItem(ACCT_KEY, myCode);
+          const lr = await fetch('/api/account/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:myCode,create:false})});
+          if(lr.ok){
+            const jj = await lr.json();
+            if(jj.name){ profile.name = jj.name; localStorage.setItem(ACCT_NAME_KEY, jj.name); savePersistedProfile(); }
+            if(jj.color) profile.color = jj.color;
+            applyAccountFromServer(jj);
+            const pn = $('pName'); if(pn){ pn.textContent = profile.name; pn.style.color = profile.color; }
+            $('acctModal').classList.remove('show');
+            updateSaveCodeUI();
+            netConnect();
+            return;
+          }
+        }
         $('acctErr').textContent = j.error || 'Failed';
         return;
       }
@@ -7664,25 +7893,25 @@ function qocApplyPerk(perk){
   // once unlocked, is never lost.
   window.CS_RANKS = [
     {en:'Dirt',           ro:'Pământ',         ru:'Земля',          ico:'🌱', img:'/icons/ranks/r01.png', bg:'#8b5a34', wins:0,     streaks:0,    trophies:0},
-    {en:'Wood',           ro:'Lemn',           ru:'Дерево',         ico:'🪵', img:'/icons/ranks/r02.png', bg:'#d87a21', wins:10,    streaks:2,    trophies:2},
-    {en:'Stone',          ro:'Piatră',         ru:'Камень',         ico:'🪨', img:'/icons/ranks/r03.png', bg:'#948b9e', wins:30,    streaks:5,    trophies:5},
-    {en:'Bronze',         ro:'Bronz',          ru:'Бронза',         ico:'🥉', img:'/icons/ranks/r04.png', bg:'#dc631d', wins:50,    streaks:10,   trophies:10},
-    {en:'Silver',         ro:'Argint',         ru:'Серебро',        ico:'🥈', img:'/icons/ranks/r05.png', bg:'#71759e', wins:70,    streaks:15,   trophies:15},
-    {en:'Gold',           ro:'Aur',            ru:'Золото',         ico:'🥇', img:'/icons/ranks/r06.png', bg:'#ef9800', wins:100,   streaks:20,   trophies:20},
-    {en:'Platinum',       ro:'Platină',        ru:'Платина',        ico:'🔷', img:'/icons/ranks/r07.png', bg:'#1480cd', wins:200,   streaks:30,   trophies:30},
-    {en:'Ruby',           ro:'Rubin',          ru:'Рубин',          ico:'♦️', img:'/icons/ranks/r08.png', bg:'#e60105', wins:300,   streaks:50,   trophies:50},
-    {en:'Emerald',        ro:'Smarald',        ru:'Изумруд',        ico:'💚', img:'/icons/ranks/r09.png', bg:'#0ec02b', wins:400,   streaks:70,   trophies:70},
-    {en:'Diamond',        ro:'Diamant',        ru:'Алмаз',          ico:'💎', img:'/icons/ranks/r10.png', bg:'#0079eb', wins:500,   streaks:100,  trophies:100},
-    {en:'Epic',           ro:'Epic',           ru:'Эпик',           ico:'⚡', img:'/icons/ranks/r11.png', bg:'#b000ed', wins:650,   streaks:125,  trophies:125},
-    {en:'Mythic',         ro:'Mitic',          ru:'Мифический',     ico:'🌟', img:'/icons/ranks/r12.png', bg:'#f84c00', wins:800,   streaks:150,  trophies:150},
-    {en:'Legendary',      ro:'Legendar',       ru:'Легендарный',    ico:'🔥', img:'/icons/ranks/r13.png', bg:'#f28d00', wins:1000,  streaks:200,  trophies:200},
-    {en:'Ultra',          ro:'Ultra',          ru:'Ультра',         ico:'✨', img:'/icons/ranks/r14.png', bg:'#8616b1', wins:1500,  streaks:300,  trophies:300},
-    {en:'Hyper',          ro:'Hyper',          ru:'Гипер',          ico:'🌌', img:'/icons/ranks/r15.png', bg:'#7b00ea', wins:2000,  streaks:400,  trophies:500},
-    {en:'Galaxy',         ro:'Galaxie',        ru:'Галактика',      ico:'🌠', img:'/icons/ranks/r16.png', bg:'#1334d8', wins:3000,  streaks:500,  trophies:700},
-    {en:'Multiverse',     ro:'Multivers',      ru:'Мультивселенная',ico:'🌀', img:'/icons/ranks/r17.png', bg:'#0059e6', wins:5000,  streaks:600,  trophies:1000},
-    {en:'Eternal',        ro:'Etern',          ru:'Вечный',         ico:'🕊️', img:'/icons/ranks/r18.png', bg:'#ed9600', wins:10000, streaks:700,  trophies:2000},
-    {en:'MASTER',         ro:'MAESTRU',        ru:'МАСТЕР',         ico:'👑', img:'/icons/ranks/r19.png', bg:'#ce6831', wins:25000, streaks:800,  trophies:3000},
-    {en:'The Chess Star', ro:'Steaua Șahului', ru:'Звезда Шахмат',  ico:'♟️', img:'/icons/ranks/r20.png', bg:'#145ad6', wins:50000, streaks:1000, trophies:5000}
+    {en:'Wood',           ro:'Lemn',           ru:'Дерево',         ico:'🪵', img:'/icons/ranks/r02.png', bg:'#d87a21', wins:10,    streaks:2,    trophies:5},
+    {en:'Stone',          ro:'Piatră',         ru:'Камень',         ico:'🪨', img:'/icons/ranks/r03.png', bg:'#948b9e', wins:30,    streaks:5,    trophies:10},
+    {en:'Bronze',         ro:'Bronz',          ru:'Бронза',         ico:'🥉', img:'/icons/ranks/r04.png', bg:'#dc631d', wins:50,    streaks:10,   trophies:20},
+    {en:'Silver',         ro:'Argint',         ru:'Серебро',        ico:'🥈', img:'/icons/ranks/r05.png', bg:'#71759e', wins:70,    streaks:15,   trophies:30},
+    {en:'Gold',           ro:'Aur',            ru:'Золото',         ico:'🥇', img:'/icons/ranks/r06.png', bg:'#ef9800', wins:100,   streaks:20,   trophies:50},
+    {en:'Platinum',       ro:'Platină',        ru:'Платина',        ico:'🔷', img:'/icons/ranks/r07.png', bg:'#1480cd', wins:200,   streaks:25,   trophies:70},
+    {en:'Ruby',           ro:'Rubin',          ru:'Рубин',          ico:'♦️', img:'/icons/ranks/r08.png', bg:'#e60105', wins:300,   streaks:30,   trophies:100},
+    {en:'Emerald',        ro:'Smarald',        ru:'Изумруд',        ico:'💚', img:'/icons/ranks/r09.png', bg:'#0ec02b', wins:400,   streaks:40,   trophies:150},
+    {en:'Diamond',        ro:'Diamant',        ru:'Алмаз',          ico:'💎', img:'/icons/ranks/r10.png', bg:'#0079eb', wins:500,   streaks:50,   trophies:200},
+    {en:'Epic',           ro:'Epic',           ru:'Эпик',           ico:'⚡', img:'/icons/ranks/r11.png', bg:'#b000ed', wins:650,   streaks:65,   trophies:250},
+    {en:'Mythic',         ro:'Mitic',          ru:'Мифический',     ico:'🌟', img:'/icons/ranks/r12.png', bg:'#f84c00', wins:800,   streaks:80,   trophies:300},
+    {en:'Legendary',      ro:'Legendar',       ru:'Легендарный',    ico:'🔥', img:'/icons/ranks/r13.png', bg:'#f28d00', wins:1000,  streaks:100,  trophies:500},
+    {en:'Ultra',          ro:'Ultra',          ru:'Ультра',         ico:'✨', img:'/icons/ranks/r14.png', bg:'#8616b1', wins:2000,  streaks:300,  trophies:700},
+    {en:'Hyper',          ro:'Hyper',          ru:'Гипер',          ico:'🌌', img:'/icons/ranks/r15.png', bg:'#7b00ea', wins:3000,  streaks:400,  trophies:1000},
+    {en:'Galaxy',         ro:'Galaxie',        ru:'Галактика',      ico:'🌠', img:'/icons/ranks/r16.png', bg:'#1334d8', wins:5000,  streaks:500,  trophies:1500},
+    {en:'Multiverse',     ro:'Multivers',      ru:'Мультивселенная',ico:'🌀', img:'/icons/ranks/r17.png', bg:'#0059e6', wins:7000,  streaks:600,  trophies:2000},
+    {en:'Eternal',        ro:'Etern',          ru:'Вечный',         ico:'🕊️', img:'/icons/ranks/r18.png', bg:'#ed9600', wins:10000, streaks:700,  trophies:2500},
+    {en:'MASTER',         ro:'MAESTRU',        ru:'МАСТЕР',         ico:'👑', img:'/icons/ranks/r19.png', bg:'#ce6831', wins:30000, streaks:800,  trophies:3000},
+    {en:'The Chess Starring', ro:'Steaua Șahului', ru:'Звезда Шахмат', ico:'♟️', img:'/icons/ranks/r20.png', bg:'#145ad6', wins:50000, streaks:1000, trophies:5000}
   ];
   // kind: 'wins' | 'streaks' | 'trophies' — returns the current rank for that track
   window.csRank = function(kind, value){
@@ -9058,6 +9287,7 @@ function qocApplyPerk(perk){
         savePersistedProfile();
         const pn = document.getElementById('pName'); if(pn){ pn.textContent = account.name; pn.style.color = profile.color; }
         const nd = document.getElementById('profNameDisplay'); if(nd) nd.textContent = account.name;
+        const ns = document.getElementById('profNameShort'); if(ns){ ns.textContent = account.name; ns.style.color = account.color || profile.color; }
       }
     }
     if(account.color) profile.color = account.color;
@@ -9311,6 +9541,8 @@ function qocApplyPerk(perk){
       'menu.subtitle':'v0.13 — ONLINE — SELECT AN EVENT',
       'profile.title':'PROFILE','profile.wins':'WINS','profile.trophies':'TROPHIES','profile.pieces':'PIECES',
       'profile.name':'PLAYER NAME (MAX 10 CHARS)','profile.color':'NAME COLOR','profile.icon':'PROFILE ICON','profile.save':'SAVE',
+      'prof.currentWins':'Current Wins','prof.currentTrophies':'Current Trophies','prof.maxStreaks':'Max Streaks','prof.currentRank':'Current Rank',
+      'prof.tabCos':'Cosmetics','prof.tabInv':'Inventory','prof.unlockedEmpty':'Nothing unlocked yet',
       'settings.theme':'THEME','settings.dark':'DARK','settings.light':'LIGHT','settings.language':'LANGUAGE',
       'invite.invites':'invites you to play','invite.event':'EVENT','invite.mode':'MODE','invite.accept':'ACCEPT','invite.decline':'DECLINE','evGroup.classics':'CLASSICS','evGroup.fun':'FUN & ACTION','evGroup.playForFun':'PLAY FOR FUN',
       'ev.badge.available':'AVAILABLE','ev.badge.new':'NEW!','ev.badge.selected':'SELECTED','ev.title':'EVENTS','ev.confirm':'✓ SELECT EVENT',
@@ -9339,6 +9571,8 @@ function qocApplyPerk(perk){
       'menu.subtitle':'v0.13 — ONLINE — ALEGE UN EVENIMENT',
       'profile.title':'PROFIL','profile.wins':'VICTORII','profile.trophies':'TROFEE','profile.pieces':'PIESE',
       'profile.name':'NUMELE JUCĂTORULUI (MAX 10)','profile.color':'CULOARE NUME','profile.icon':'PICTOGRAMĂ PROFIL','profile.save':'SALVEAZĂ',
+      'prof.currentWins':'Victorii curente','prof.currentTrophies':'Trofee curente','prof.maxStreaks':'Serii maxime','prof.currentRank':'Rang curent',
+      'prof.tabCos':'Cosmetice','prof.tabInv':'Inventar','prof.unlockedEmpty':'Nimic deblocat încă',
       'settings.theme':'TEMĂ','settings.dark':'ÎNTUNECAT','settings.light':'LUMINOS','settings.language':'LIMBĂ',
       'invite.invites':'te invită să joci','invite.event':'EVENIMENT','invite.mode':'MOD','invite.accept':'ACCEPTĂ','invite.decline':'REFUZĂ','evGroup.classics':'CLASICE','evGroup.fun':'DISTRACȚIE & ACȚIUNE','evGroup.playForFun':'JOACĂ PENTRU DISTRACȚIE',
       'ev.badge.available':'DISPONIBIL','ev.badge.new':'NOU!','ev.badge.selected':'SELECTAT','ev.title':'EVENIMENTE','ev.confirm':'✓ ALEGE EVENIMENTUL',
@@ -9367,6 +9601,8 @@ function qocApplyPerk(perk){
       'menu.subtitle':'v0.13 — ОНЛАЙН — ВЫБЕРИ СОБЫТИЕ',
       'profile.title':'ПРОФИЛЬ','profile.wins':'ПОБЕДЫ','profile.trophies':'ТРОФЕИ','profile.pieces':'ФИГУРЫ',
       'profile.name':'ИМЯ ИГРОКА (МАКС 10)','profile.color':'ЦВЕТ ИМЕНИ','profile.icon':'ИКОНКА ПРОФИЛЯ','profile.save':'СОХРАНИТЬ',
+      'prof.currentWins':'Текущие победы','prof.currentTrophies':'Текущие трофеи','prof.maxStreaks':'Максимальные серии','prof.currentRank':'Текущий ранг',
+      'prof.tabCos':'Косметика','prof.tabInv':'Инвентарь','prof.unlockedEmpty':'Пока ничего не открыто',
       'settings.theme':'ТЕМА','settings.dark':'ТЁМНАЯ','settings.light':'СВЕТЛАЯ','settings.language':'ЯЗЫК',
       'invite.invites':'приглашает тебя сыграть','invite.event':'СОБЫТИЕ','invite.mode':'РЕЖИМ','invite.accept':'ПРИНЯТЬ','invite.decline':'ОТКЛОНИТЬ','evGroup.classics':'КЛАССИКА','evGroup.fun':'РАЗВЛЕЧЕНИЯ И ЭКШЕН','evGroup.playForFun':'ИГРА ДЛЯ УДОВОЛЬСТВИЯ',
       'ev.badge.available':'ДОСТУПНО','ev.badge.new':'НОВОЕ!','ev.badge.selected':'ВЫБРАНО','ev.title':'СОБЫТИЯ','ev.confirm':'✓ ВЫБРАТЬ СОБЫТИЕ',
@@ -9403,6 +9639,8 @@ function qocApplyPerk(perk){
     'pvp1.funAll':'Play for Fun: all pieces are unlocked for this match.','pvp1.funAccess':'FUN ACCESS',
     'pvp1.play':'PLAY','pvp1.locked':'LOCKED','pvp1.need':'Needs {n} wins','pvp1.cancel':'✕ CANCEL',
     'inbox.loading':'Loading…','inbox.noAcct':'Sign in to see your packages.',
+    'prof.view':'VIEW','cos.nothingHere':'Nothing here yet',
+    'inv.cat.main':'Main Resources','inv.cat.safe':'Safe Stuff','inv.cat.ability':'Ability Stuff','inv.cat.mystic':'Mystic & Magic',
     'cos.title':'COSMETICS','cos.catalog':'CATALOG','cos.skin':'SKIN','cos.ornament':'ORNAMENT',
     'cos.skins':'Skins','cos.ornaments':'Ornaments',
     'cos.stickers':'STICKERS','cos.sticker':'STICKER','cos.pfp':'PFP',
@@ -9415,6 +9653,8 @@ function qocApplyPerk(perk){
     'pfp.xmas-tree':'Christmas Tree','pfp.snowman':'Snowman','pfp.cookie':'Cookie Man',
     'pfp.archer':'Archer','pfp.trophy':'Trophy','pfp.swords':'Swords','pfp.beach':'Beach','pfp.moon':'Moon','pfp.book':'Book',
     'pfp.wins-pfp-1':'Bronze Medal','pfp.wins-pfp-2':'Silver Medal','pfp.wins-pfp-3':'Gold Medal',
+    'pfp.skis':'Skis','pfp.snowboard':'Snowboard','pfp.frosty':'Frosty','pfp.meadow':'Meadow','pfp.sunset':'Sunset','pfp.night':'Night',
+    'pfp.mouse':'Mouse','pfp.cat':'Cat','pfp.shiba':'Shiba','pfp.violet-orb':'Violet Orb','pfp.water-orb':'Water Orb','pfp.galaxy':'Galaxy',
     'pfp.pawn-w':'White Pawn','pfp.pawn-b':'Black Pawn','pfp.rook-w':'White Rook','pfp.rook-b':'Black Rook',
     'pfp.knight-w':'White Knight','pfp.knight-b':'Black Knight','pfp.bishop-w':'White Bishop','pfp.bishop-b':'Black Bishop',
     'pfp.queen-w':'White Queen','pfp.queen-b':'Black Queen','pfp.king-w':'White King','pfp.king-b':'Black King'
@@ -9429,6 +9669,8 @@ function qocApplyPerk(perk){
     'pvp1.funAll':'Play for Fun: toate piesele sunt deblocate pentru acest meci.','pvp1.funAccess':'ACCES FUN',
     'pvp1.play':'JOACĂ','pvp1.locked':'BLOCAT','pvp1.need':'Nevoie de {n} victorii','pvp1.cancel':'✕ ANULEAZĂ',
     'inbox.loading':'Se încarcă…','inbox.noAcct':'Conectează-te ca să vezi coletele.',
+    'prof.view':'VEZI','cos.nothingHere':'Nimic aici încă',
+    'inv.cat.main':'Resurse principale','inv.cat.safe':'Obiecte seif','inv.cat.ability':'Obiecte abilitate','inv.cat.mystic':'Mistic & Magie',
     'cos.title':'COSMETICE','cos.catalog':'CATALOG','cos.skin':'SKIN','cos.ornament':'ORNAMENT',
     'cos.skins':'Skin-uri','cos.ornaments':'Ornamente',
     'cos.stickers':'STICKERE','cos.sticker':'STICKER','cos.pfp':'PFP',
@@ -9441,6 +9683,8 @@ function qocApplyPerk(perk){
     'pfp.xmas-tree':'Brad de Crăciun','pfp.snowman':'Om de zăpadă','pfp.cookie':'Omuleț de turtă dulce',
     'pfp.archer':'Arcaș','pfp.trophy':'Trofeu','pfp.swords':'Săbii','pfp.beach':'Plajă','pfp.moon':'Lună','pfp.book':'Carte',
     'pfp.wins-pfp-1':'Medalie de Bronz','pfp.wins-pfp-2':'Medalie de Argint','pfp.wins-pfp-3':'Medalie de Aur',
+    'pfp.skis':'Schiuri','pfp.snowboard':'Snowboard','pfp.frosty':'Frosty','pfp.meadow':'Poiană','pfp.sunset':'Apus','pfp.night':'Noapte',
+    'pfp.mouse':'Șoarece','pfp.cat':'Pisică','pfp.shiba':'Shiba','pfp.violet-orb':'Orb violet','pfp.water-orb':'Orb de apă','pfp.galaxy':'Galaxie',
     'pfp.pawn-w':'Pion Alb','pfp.pawn-b':'Pion Negru','pfp.rook-w':'Turn Alb','pfp.rook-b':'Turn Negru',
     'pfp.knight-w':'Cal Alb','pfp.knight-b':'Cal Negru','pfp.bishop-w':'Nebun Alb','pfp.bishop-b':'Nebun Negru',
     'pfp.queen-w':'Regină Albă','pfp.queen-b':'Regină Neagră','pfp.king-w':'Rege Alb','pfp.king-b':'Rege Negru'
@@ -9455,6 +9699,8 @@ function qocApplyPerk(perk){
     'pvp1.funAll':'Play for Fun: все фигуры открыты для этого матча.','pvp1.funAccess':'FUN ДОСТУП',
     'pvp1.play':'ИГРАТЬ','pvp1.locked':'ЗАКРЫТО','pvp1.need':'Нужно побед: {n}','pvp1.cancel':'✕ ОТМЕНА',
     'inbox.loading':'Загрузка…','inbox.noAcct':'Войди, чтобы увидеть посылки.',
+    'prof.view':'ПРОСМОТР','cos.nothingHere':'Здесь пока ничего нет',
+    'inv.cat.main':'Основные ресурсы','inv.cat.safe':'Сейф-предметы','inv.cat.ability':'Предметы способностей','inv.cat.mystic':'Мистика и магия',
     'cos.title':'КОСМЕТИКА','cos.catalog':'КАТАЛОГ','cos.skin':'СКИН','cos.ornament':'ОРНАМЕНТ',
     'cos.skins':'Скины','cos.ornaments':'Орнаменты',
     'cos.stickers':'СТИКЕРЫ','cos.sticker':'СТИКЕР','cos.pfp':'PFP',
@@ -9467,6 +9713,8 @@ function qocApplyPerk(perk){
     'pfp.xmas-tree':'Новогодняя ёлка','pfp.snowman':'Снеговик','pfp.cookie':'Пряничный человечек',
     'pfp.archer':'Лучник','pfp.trophy':'Кубок','pfp.swords':'Мечи','pfp.beach':'Пляж','pfp.moon':'Луна','pfp.book':'Книга',
     'pfp.wins-pfp-1':'Бронзовая медаль','pfp.wins-pfp-2':'Серебряная медаль','pfp.wins-pfp-3':'Золотая медаль',
+    'pfp.skis':'Лыжи','pfp.snowboard':'Сноуборд','pfp.frosty':'Фрости','pfp.meadow':'Луг','pfp.sunset':'Закат','pfp.night':'Ночь',
+    'pfp.mouse':'Мышь','pfp.cat':'Кот','pfp.shiba':'Сиба','pfp.violet-orb':'Фиолетовая сфера','pfp.water-orb':'Водяная сфера','pfp.galaxy':'Галактика',
     'pfp.pawn-w':'Белая пешка','pfp.pawn-b':'Чёрная пешка','pfp.rook-w':'Белая ладья','pfp.rook-b':'Чёрная ладья',
     'pfp.knight-w':'Белый конь','pfp.knight-b':'Чёрный конь','pfp.bishop-w':'Белый слон','pfp.bishop-b':'Чёрный слон',
     'pfp.queen-w':'Белый ферзь','pfp.queen-b':'Чёрный ферзь','pfp.king-w':'Белый король','pfp.king-b':'Чёрный король'
@@ -9496,8 +9744,11 @@ function qocApplyPerk(perk){
     if(window.renderRanksTable) window.renderRanksTable();
     if(window.renderDropChances) window.renderDropChances();
     if(window.renderEventState) window.renderEventState();
+    if(window.refreshProfileStats) window.refreshProfileStats();
     if(window.refreshPdLabels) window.refreshPdLabels();
     if(window.csInboxRefresh) window.csInboxRefresh();
+    if(window.csRefreshUnlockPanel) window.csRefreshUnlockPanel();
+    if(window.csRenderInventory) window.csRenderInventory();
     if(window.csCosRefresh) window.csCosRefresh();
     try{ if(window.renderCatalog && document.getElementById('catalogScreen') && document.getElementById('catalogScreen').classList.contains('active')) window.renderCatalog(); }catch(e){}
     if(window.activeInfoKey) showInfoModal(window.activeInfoKey);
@@ -9543,6 +9794,19 @@ function qocApplyPerk(perk){
     {id:'wins-pfp-1', added:22, winsOnly:true},
     {id:'wins-pfp-2', added:23, winsOnly:true},
     {id:'wins-pfp-3', added:24, winsOnly:true},
+    // New PFPs from issue 15 (smooth off-white background, same rounded tile as the game).
+    {id:'skis',       added:25},
+    {id:'snowboard',  added:26},
+    {id:'frosty',     added:27},
+    {id:'meadow',     added:28},
+    {id:'sunset',     added:29},
+    {id:'night',      added:30},
+    {id:'mouse',      added:31},
+    {id:'cat',        added:32},
+    {id:'shiba',      added:33},
+    {id:'violet-orb', added:34},
+    {id:'water-orb',  added:35},
+    {id:'galaxy',     added:36},
   ];
   window.csPfpList = PFP_LIST;
   // Locked non-piece PFPs can be unlocked later via drops/boxes/shop.
@@ -9589,10 +9853,26 @@ function qocApplyPerk(perk){
     }catch(e){}
     return defaultProfileIcon();
   }
+  // Piece PFPs unlocked by a package live in localStorage per account. Load them
+  // before the saved PFP is checked, so such an icon stays valid at startup and
+  // is not replaced by the default one.
+  try{
+    const _icCode = (localStorage.getItem('chessstar_acct_code')||'').toUpperCase();
+    if(_icCode){
+      const _ex = JSON.parse(localStorage.getItem('chessstar_unlocked_pieces_'+_icCode)||'[]');
+      if(Array.isArray(_ex)) window.csExtraUnlockedPieces = new Set(_ex);
+    }
+  }catch(e){}
+  // The PFP is a manual choice: remember on which account it was picked so a
+  // server copy can never replace it silently.
+  function _iconOwner(){ try{ return (localStorage.getItem('chessstar_icon_owner')||'').toUpperCase(); }catch(e){ return ''; } }
+  function _setIconOwner(code){ try{ localStorage.setItem('chessstar_icon_owner', String(code||'').toUpperCase()); }catch(e){} }
   let profileIcon = loadProfileIcon();
   function saveProfileIcon(){ try{ localStorage.setItem('chessstar_icon', profileIcon); localStorage.setItem('chessstar_profile_icon', profileIcon); }catch(e){} }
   function applyProfileIcon(){
-    if(!iconAllowed(profileIcon)){ profileIcon = defaultProfileIcon(); saveProfileIcon(); }
+    // Show the default PFP when the saved one is not unlocked, but do not write
+    // it to storage: the stored icon changes only when the user picks one.
+    if(!iconAllowed(profileIcon)) profileIcon = defaultProfileIcon();
     window.profileIcon = profileIcon; // expose globally for game screens
     const html = window.csIconHtml(profileIcon);
     const ib = document.getElementById('iconBox'); if(ib) ib.innerHTML = html;
@@ -9600,6 +9880,35 @@ function qocApplyPerk(perk){
   }
   window.applyProfileIcon = applyProfileIcon;
   window.csReloadProfileIcon = function(){ profileIcon = loadProfileIcon(); applyProfileIcon(); };
+  // Use an account's server PFP only when this device has no icon yet or when the
+  // active account really changed. A manual selection on this device always wins.
+  window.csSetIconFromServer = function(code, icon){
+    code = String(code||'').toUpperCase();
+    const isPfp = typeof icon==='string' && PFP_LIST.some(p=>'pfp:'+p.id===icon);
+    const valid = isPfp && iconAllowed(icon);
+    let saved = '';
+    try{ saved = localStorage.getItem('chessstar_icon') || localStorage.getItem('chessstar_profile_icon') || ''; }catch(e){}
+    const owner = _iconOwner();
+    const changedAccount = !!code && !!owner && owner !== code;
+    if(changedAccount){
+      if(valid){ profileIcon = icon; saveProfileIcon(); }
+      else {
+        try{ localStorage.removeItem('chessstar_icon'); localStorage.removeItem('chessstar_profile_icon'); }catch(e){}
+        profileIcon = defaultProfileIcon();
+      }
+      if(code) _setIconOwner(code);
+      applyProfileIcon();
+      return valid;
+    }
+    if(!saved && valid){
+      profileIcon = icon; saveProfileIcon();
+      if(code) _setIconOwner(code);
+      applyProfileIcon();
+      return true;
+    }
+    if(code && !owner && saved) _setIconOwner(code);
+    return false;
+  };
   let _tempIcon = profileIcon;
   window.renderIconPicker = function(){
     _tempIcon = profileIcon; // reset temp to current saved icon
@@ -9643,12 +9952,14 @@ function qocApplyPerk(perk){
   window.confirmIconModal = function(){
     profileIcon = iconAllowed(_tempIcon) ? _tempIcon : defaultProfileIcon(); // never save a locked PFP
     saveProfileIcon();
+    const _mc = localStorage.getItem('chessstar_acct_code') || window.myCode || '';
+    _setIconOwner(_mc);
     applyProfileIcon();
     // Sync icon to server
-    if(window.myCode){
+    if(_mc){
       try{
         const p=window.profile||{};
-        fetch('/api/account/sync-wins',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:window.myCode,name:p.name||'Player',color:p.color||'#3498db',icon:profileIcon})}).catch(()=>{});
+        fetch('/api/account/sync-wins',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:_mc,name:p.name||'Player',color:p.color||'#3498db',icon:profileIcon})}).catch(()=>{});
       }catch(e){}
     }
     const modal = document.getElementById('iconPickerModal');
@@ -9663,9 +9974,42 @@ function qocApplyPerk(perk){
     const games=w+l+d;
     return games>0 ? Math.round((w/games)*100) : 0;
   };
-  function _winsRank(w){ const r=window.csRank('wins', w); return r.icon+' '+r.name; }
-  function _streakRank(s){ const r=window.csRank('streaks', s); return r.icon+' '+r.name; }
-  function _trophyRank(t){ const r=window.csRank('trophies', t); return r.icon+' '+r.name; }
+  // Rank image + translated name under a stat card (rank picture, not an emoji)
+  function _setProfRank(icoId, nameId, kind, value){
+    const r = window.csRank(kind, value);
+    const ico = document.getElementById(icoId);
+    if(ico){ ico.src = r.img; ico.alt = r.name; }
+    const nm = document.getElementById(nameId);
+    if(nm) nm.textContent = r.name;
+  }
+  // Small bubble above a stat icon / rank: shows what it is, in the active language
+  window.csProfTip = function(el, key){
+    const fallback = { 'prof.currentWins':'Current Wins', 'prof.currentTrophies':'Current Trophies', 'prof.maxStreaks':'Max Streaks', 'prof.currentRank':'Current Rank' };
+    const txt = (typeof window.tr==='function') ? window.tr(key, fallback[key]||key) : (fallback[key]||key);
+    let tip = document.getElementById('profTip');
+    if(!tip){
+      tip = document.createElement('div');
+      tip.id = 'profTip'; tip.className = 'profTip'; tip.setAttribute('aria-hidden','true');
+      document.body.appendChild(tip);
+    }
+    // Second tap on the same icon closes the bubble
+    if(tip.classList.contains('show') && tip._src === el && tip._key === key){
+      clearTimeout(window._profTipT);
+      tip.classList.remove('show');
+      tip._src = null; tip._key = null;
+      return;
+    }
+    tip.textContent = txt;
+    tip.classList.add('show');
+    const r = el.getBoundingClientRect();
+    const half = Math.max(40, tip.offsetWidth/2);
+    const x = Math.max(half+6, Math.min(window.innerWidth-half-6, r.left + r.width/2));
+    tip.style.left = x+'px';
+    tip.style.top = (r.top - 8)+'px';
+    tip._src = el; tip._key = key;
+    clearTimeout(window._profTipT);
+    window._profTipT = setTimeout(()=>{ tip.classList.remove('show'); tip._src = null; tip._key = null; }, 2000);
+  };
   window.refreshProfileStats = function(){
     const wins = window.totalWins || 0;
     const streak = window.bestStreak || 0;
@@ -9682,9 +10026,9 @@ function qocApplyPerk(perk){
       const unlocked = window.getUnlockedPieces ? window.getUnlockedPieces().length : 1;
       p.textContent = unlocked + '/6';
     }
-    const wr = document.getElementById('profWinsRank'); if(wr) wr.textContent = _winsRank(wins);
-    const sr = document.getElementById('profStreakRank'); if(sr) sr.textContent = _streakRank(streak);
-    const tr = document.getElementById('profTrophyRank'); if(tr) tr.textContent = _trophyRank(trophies);
+    _setProfRank('profWinsRankIco','profWinsRank','wins',wins);
+    _setProfRank('profStreakRankIco','profStreakRank','streaks',streak);
+    _setProfRank('profTrophyRankIco','profTrophyRank','trophies',trophies);
     applyProfileIcon();
   };
 
@@ -9772,6 +10116,389 @@ function qocApplyPerk(perk){
   // Scoring: material (P=1,N=3,B=3,R=5,Q=9,K=1000), center control, mobility, king safety.
   // Lookahead = level/3 plies (1..3) — capped because we run inside the browser.
   const PIECE_VAL = { P:1, N:3, B:3.2, R:5, Q:9, K:1000 };
+  // ── CChess engine (used by normal matches and Play for Fun) ────────────────
+  // Piece values in centipawns on the standard 1-3-3-5-9 scale (pawn 1, knight 3,
+  // bishop 3.25, rook 5, queen 9). The king is never traded: a lost king is
+  // checkmate, so the search scores mate separately with CC_MATE.
+  const CC_MAT = [0, 100, 300, 325, 500, 900, 0];   // index: P N B R Q K
+  const CC_TYPE = { P:1, N:2, B:3, R:4, Q:5, K:6 };
+  const CC_MATE = 100000, CC_INF = 1e9;
+  const CC_KN = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+  const CC_KINGD = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+  const CC_ROOKD = [[-1,0],[1,0],[0,-1],[0,1]];
+  const CC_BISHD = [[-1,-1],[-1,1],[1,-1],[1,1]];
+  const CC_ALLD = CC_ROOKD.concat(CC_BISHD);
+
+  // Build a search state from the live board (ccBoard / ccCastle / ccEnPassant).
+  // Pieces: white = +1..+6, black = -1..-6; side: +1 white, -1 black.
+  function ccEngState(sideColor){
+    const b = new Int8Array(64);
+    for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+      const p = ccBoard[r][c];
+      if(p && CC_TYPE[p.t]) b[r*8+c] = (p.c==='w'?1:-1) * CC_TYPE[p.t];
+    }
+    let rights = 0;
+    if(!ccCastle.w.k && !ccCastle.w.r7) rights |= 1;
+    if(!ccCastle.w.k && !ccCastle.w.r0) rights |= 2;
+    if(!ccCastle.b.k && !ccCastle.b.r7) rights |= 4;
+    if(!ccCastle.b.k && !ccCastle.b.r0) rights |= 8;
+    return { b: b, side: sideColor==='w' ? 1 : -1, ep: ccEnPassant ? ccEnPassant.r*8+ccEnPassant.c : -1, rights: rights };
+  }
+  function ccEngKing(b, sign){
+    const k = sign*6;
+    for(let sq=0;sq<64;sq++) if(b[sq]===k) return sq;
+    return -1;
+  }
+  // Is square `sq` attacked by side `bySign`? (pawns, knights, king, sliders)
+  function ccEngAttacked(b, sq, bySign){
+    const r = sq>>3, c = sq&7;
+    const pr = r + bySign;
+    if(pr>=0 && pr<8){
+      if(c>0 && b[pr*8+c-1]===bySign) return true;
+      if(c<7 && b[pr*8+c+1]===bySign) return true;
+    }
+    for(let i=0;i<8;i++){
+      const nr=r+CC_KN[i][0], nc=c+CC_KN[i][1];
+      if(nr>=0&&nr<8&&nc>=0&&nc<8&&b[nr*8+nc]===bySign*2) return true;
+    }
+    for(let i=0;i<8;i++){
+      const nr=r+CC_KINGD[i][0], nc=c+CC_KINGD[i][1];
+      if(nr>=0&&nr<8&&nc>=0&&nc<8&&b[nr*8+nc]===bySign*6) return true;
+    }
+    for(let i=0;i<4;i++){
+      const dr=CC_ROOKD[i][0], dc=CC_ROOKD[i][1];
+      let nr=r+dr, nc=c+dc;
+      while(nr>=0&&nr<8&&nc>=0&&nc<8){
+        const v=b[nr*8+nc];
+        if(v!==0){ if(v===bySign*4 || v===bySign*5) return true; break; }
+        nr+=dr; nc+=dc;
+      }
+    }
+    for(let i=0;i<4;i++){
+      const dr=CC_BISHD[i][0], dc=CC_BISHD[i][1];
+      let nr=r+dr, nc=c+dc;
+      while(nr>=0&&nr<8&&nc>=0&&nc<8){
+        const v=b[nr*8+nc];
+        if(v!==0){ if(v===bySign*3 || v===bySign*5) return true; break; }
+        nr+=dr; nc+=dc;
+      }
+    }
+    return false;
+  }
+  // Move flags: 0 normal, 1 en passant, 2 castle kingside, 3 castle queenside.
+  function ccEngPseudo(st, capturesOnly){
+    const b = st.b, sign = st.side, out = [];
+    const dir = sign===1 ? -1 : 1;
+    const startRow = sign===1 ? 6 : 1;
+    const promoRow = sign===1 ? 0 : 7;
+    for(let sq=0;sq<64;sq++){
+      const v = b[sq];
+      if(v===0 || (v>0?1:-1)!==sign) continue;
+      const t = v>0 ? v : -v, r = sq>>3, c = sq&7;
+      if(t===1){
+        const r1 = r+dir;
+        if(r1>=0 && r1<8){
+          if(b[r1*8+c]===0){
+            const promo = r1===promoRow;
+            if(!capturesOnly || promo) out.push({from:sq,to:r1*8+c,flag:0,promo:promo?5:0});
+            const r2 = r+2*dir;
+            if(!capturesOnly && r===startRow && b[r2*8+c]===0) out.push({from:sq,to:r2*8+c,flag:0,promo:0});
+          }
+          for(let k=-1;k<=1;k+=2){
+            const nc=c+k; if(nc<0||nc>7) continue;
+            const to=r1*8+nc, tv=b[to];
+            if(tv!==0 && (tv>0?1:-1)!==sign) out.push({from:sq,to:to,flag:0,promo:(r1===promoRow?5:0)});
+            else if(tv===0 && st.ep===to && b[r*8+nc]===-sign) out.push({from:sq,to:to,flag:1,promo:0});
+          }
+        }
+      } else if(t===2){
+        for(let i=0;i<8;i++){
+          const nr=r+CC_KN[i][0], nc=c+CC_KN[i][1];
+          if(nr<0||nr>7||nc<0||nc>7) continue;
+          const tv=b[nr*8+nc];
+          if(tv===0){ if(!capturesOnly) out.push({from:sq,to:nr*8+nc,flag:0,promo:0}); }
+          else if((tv>0?1:-1)!==sign) out.push({from:sq,to:nr*8+nc,flag:0,promo:0});
+        }
+      } else if(t===6){
+        for(let i=0;i<8;i++){
+          const nr=r+CC_KINGD[i][0], nc=c+CC_KINGD[i][1];
+          if(nr<0||nr>7||nc<0||nc>7) continue;
+          const tv=b[nr*8+nc];
+          if(tv===0){ if(!capturesOnly) out.push({from:sq,to:nr*8+nc,flag:0,promo:0}); }
+          else if((tv>0?1:-1)!==sign) out.push({from:sq,to:nr*8+nc,flag:0,promo:0});
+        }
+        if(!capturesOnly){
+          const br = sign===1 ? 56 : 0; // a1 for white, a8 for black
+          if(sq===br+4 && !ccEngAttacked(b, br+4, -sign)){
+            if((sign===1 ? (st.rights&1) : (st.rights&4)) && b[br+5]===0 && b[br+6]===0 && b[br+7]===sign*4 &&
+               !ccEngAttacked(b, br+5, -sign) && !ccEngAttacked(b, br+6, -sign))
+              out.push({from:sq,to:br+6,flag:2,promo:0});
+            if((sign===1 ? (st.rights&2) : (st.rights&8)) && b[br+3]===0 && b[br+2]===0 && b[br+1]===0 && b[br]===sign*4 &&
+               !ccEngAttacked(b, br+3, -sign) && !ccEngAttacked(b, br+2, -sign))
+              out.push({from:sq,to:br+2,flag:3,promo:0});
+          }
+        }
+      } else {
+        const dirs = t===3 ? CC_BISHD : (t===4 ? CC_ROOKD : CC_ALLD);
+        for(let i=0;i<dirs.length;i++){
+          const dr=dirs[i][0], dc=dirs[i][1];
+          let nr=r+dr, nc=c+dc;
+          while(nr>=0&&nr<8&&nc>=0&&nc<8){
+            const tv=b[nr*8+nc];
+            if(tv===0){
+              if(!capturesOnly) out.push({from:sq,to:nr*8+nc,flag:0,promo:0});
+            } else {
+              if((tv>0?1:-1)!==sign) out.push({from:sq,to:nr*8+nc,flag:0,promo:0});
+              break;
+            }
+            nr+=dr; nc+=dc;
+          }
+        }
+      }
+    }
+    return out;
+  }
+  function ccEngMake(st, m){
+    const b = st.b.slice(), sign = st.side;
+    const v = b[m.from], t = v>0 ? v : -v;
+    if(m.flag===1) b[m.to + (sign===1 ? 8 : -8)] = 0;
+    if(m.flag===2){ const br = sign===1 ? 56 : 0; b[br+5]=b[br+7]; b[br+7]=0; }
+    else if(m.flag===3){ const br = sign===1 ? 56 : 0; b[br+3]=b[br]; b[br]=0; }
+    b[m.from] = 0;
+    b[m.to] = m.promo ? sign*m.promo : v;
+    const ep = (t===1 && (m.to-m.from===16 || m.from-m.to===16)) ? (m.from+m.to)>>1 : -1;
+    let rights = st.rights;
+    if(t===6) rights &= sign===1 ? ~3 : ~12;
+    if(m.from===63 || m.to===63) rights &= ~1;
+    if(m.from===56 || m.to===56) rights &= ~2;
+    if(m.from===7  || m.to===7)  rights &= ~4;
+    if(m.from===0  || m.to===0)  rights &= ~8;
+    return { b: b, side: -sign, ep: ep, rights: rights };
+  }
+  // All legal moves: king safety is checked by playing each move. This is how the
+  // AI answers a check: any legal escape is allowed (king move, capture the
+  // checking piece with any piece, or block the line).
+  function ccEngLegal(st, capturesOnly){
+    const sign = st.side, ps = ccEngPseudo(st, capturesOnly), out = [];
+    for(let i=0;i<ps.length;i++){
+      const ns = ccEngMake(st, ps[i]);
+      const k = ccEngKing(ns.b, sign);
+      if(k>=0 && !ccEngAttacked(ns.b, k, -sign)) out.push(ps[i]);
+    }
+    return out;
+  }
+  // Move ordering for alpha-beta: captures first (most valuable victim, least
+  // valuable attacker), then promotions and castling.
+  function ccEngOrder(st, moves){
+    const b = st.b;
+    for(let i=0;i<moves.length;i++){
+      const m = moves[i];
+      const tv = b[m.to], av = b[m.from];
+      let s = 0;
+      if(tv!==0) s = CC_MAT[tv>0?tv:-tv]*10 - CC_MAT[av>0?av:-av];
+      else if(m.flag===1) s = 1000 - CC_MAT[1];
+      if(m.promo) s += 800;
+      if(m.flag===2 || m.flag===3) s += 40;
+      m.s = s;
+    }
+    moves.sort((a,c)=>c.s-a.s);
+  }
+  function ccEngKingScore(b, sq, s, eg){
+    const r = sq>>3, c = sq&7;
+    const home = s===1 ? 7 : 0;
+    if(eg){
+      const d = Math.abs(r*2-7)+Math.abs(c*2-7);
+      return Math.round(44 - d*7);
+    }
+    if(r===home){
+      let k = 18;
+      const fr = r - s;
+      for(let dc=-1;dc<=1;dc++){
+        const nc=c+dc; if(nc<0||nc>7) continue;
+        if(fr>=0&&fr<8 && b[fr*8+nc]===s) k += 11;
+      }
+      if(fr>=0&&fr<8 && b[fr*8+c]===0) k -= 10;
+      return k;
+    }
+    return -30 - Math.abs(r-home)*12;
+  }
+  // Static evaluation in centipawns from the side-to-move point of view.
+  function ccEngEval(st){
+    const b = st.b;
+    let sc = 0, wB = 0, bB = 0, phase = 0;
+    for(let sq=0;sq<64;sq++){
+      const v = b[sq]; if(v===0) continue;
+      const s = v>0 ? 1 : -1, t = v>0 ? v : -v, r = sq>>3, c = sq&7;
+      sc += s*CC_MAT[t];
+      if(t>=2 && t<=5) phase += t===5 ? 4 : (t===4 ? 2 : 1);
+      if(t===1){
+        const adv = s===1 ? (6-r) : (r-1);
+        sc += s*(adv*adv*4 + ((c===3||c===4)?8:0));
+      } else if(t===2){
+        const d = Math.abs(r*2-7)+Math.abs(c*2-7);
+        sc += s*Math.round(36 - d*5);
+      } else if(t===3){
+        const d = Math.abs(r*2-7)+Math.abs(c*2-7);
+        sc += s*Math.round(18 - d*2);
+        if(s===1) wB++; else bB++;
+      } else if(t===4){
+        if(s===1 && r===1) sc += 22;
+        if(s===-1 && r===6) sc -= 22;
+        if(c===3||c===4) sc += s*4;
+      } else if(t===5){
+        const d = Math.abs(r*2-7)+Math.abs(c*2-7);
+        if(phase>10) sc += s*Math.round(10 - d);
+      }
+    }
+    if(wB>=2) sc += 28;
+    if(bB>=2) sc -= 28;
+    const eg = phase <= 6;
+    const wk = ccEngKing(b, 1), bk = ccEngKing(b, -1);
+    if(wk>=0) sc += ccEngKingScore(b, wk, 1, eg); else sc += CC_MATE;
+    if(bk>=0) sc += -ccEngKingScore(b, bk, -1, eg); else sc -= CC_MATE;
+    return sc*st.side;
+  }
+  // Quiescence: after the nominal depth, keep looking at captures and check
+  // escapes. Forks and pins are seen here: the fork wins the second piece, and a
+  // pinned piece cannot run away.
+  function ccEngQsearch(st, alpha, beta, ply, ctx){
+    if((++ctx.nodes & 255)===0 && (performance.now()>ctx.deadline || ctx.nodes>ctx.maxNodes)) throw ctx.timeout;
+    if(ply>=20) return ccEngEval(st);
+    const k = ccEngKing(st.b, st.side);
+    const inChk = k<0 || ccEngAttacked(st.b, k, -st.side);
+    let moves;
+    if(inChk){
+      moves = ccEngLegal(st, false);
+      if(!moves.length) return -(CC_MATE - ply);
+    } else {
+      const stand = ccEngEval(st);
+      if(stand>=beta) return beta;
+      if(stand>alpha) alpha = stand;
+      moves = ccEngLegal(st, true);
+      if(!moves.length) return alpha;
+    }
+    ccEngOrder(st, moves);
+    for(let i=0;i<moves.length;i++){
+      const sc = -ccEngQsearch(ccEngMake(st, moves[i]), -beta, -alpha, ply+1, ctx);
+      if(sc>=beta) return beta;
+      if(sc>alpha) alpha = sc;
+    }
+    return alpha;
+  }
+  // Negamax with alpha-beta. No legal move = checkmate (huge score) or stalemate (0).
+  function ccEngNegamax(st, depth, alpha, beta, ply, ctx){
+    if((++ctx.nodes & 255)===0 && (performance.now()>ctx.deadline || ctx.nodes>ctx.maxNodes)) throw ctx.timeout;
+    if(depth<=0) return ccEngQsearch(st, alpha, beta, ply, ctx);
+    const moves = ccEngLegal(st, false);
+    if(!moves.length){
+      const k = ccEngKing(st.b, st.side);
+      return (k<0 || ccEngAttacked(st.b, k, -st.side)) ? -(CC_MATE - ply) : 0;
+    }
+    ccEngOrder(st, moves);
+    let best = -CC_INF;
+    for(let i=0;i<moves.length;i++){
+      const sc = -ccEngNegamax(ccEngMake(st, moves[i]), depth-1, -beta, -alpha, ply+1, ctx);
+      if(sc>best) best = sc;
+      if(best>alpha) alpha = best;
+      if(alpha>=beta) break;
+    }
+    return best;
+  }
+  // Iterative deepening with a time and node budget. Always keeps the best move
+  // from the last finished depth, so the game never stalls.
+  function ccEngBest(st, level, allowed){
+    const allowSet = (allowed && allowed.length) ? new Set(allowed.map(a=>{
+      const fl = a.mv && a.mv.castle==='k' ? 2 : a.mv && a.mv.castle==='q' ? 3 : (a.mv && a.mv.ep ? 1 : 0);
+      return (a.sr*8+a.sc)+'-'+(a.dr*8+a.dc)+'-'+fl;
+    })) : null;
+    let roots = ccEngLegal(st, false);
+    if(allowSet) roots = roots.filter(m=>allowSet.has(m.from+'-'+m.to+'-'+m.flag));
+    if(!roots.length) return null;
+    ccEngOrder(st, roots);
+    const margin = level>=8 ? 0 : (level>=7 ? 35 : 90);
+    const maxCand = level>=8 ? 1 : (level>=7 ? 2 : 4);
+    const maxDepth = level>=9 ? 5 : (level>=8 ? 4 : (level>=7 ? 3 : 2));
+    const timeMs = level>=9 ? 1100 : (level>=8 ? 750 : (level>=7 ? 650 : (level>=6 ? 420 : 260)));
+    const ctx = { nodes:0, deadline: performance.now()+timeMs,
+      maxNodes: level>=9 ? 500000 : (level>=8 ? 350000 : (level>=7 ? 260000 : (level>=6 ? 150000 : 100000))),
+      timeout: { ccTimeout: true } };
+    let order = roots.slice(), bestList = null, lastDepth = 0;
+    for(let depth=1; depth<=maxDepth; depth++){
+      const cur = order.map(m=>({ m:m, score:-CC_INF }));
+      let mateFound = false;
+      try{
+        let alpha = -CC_INF;
+        for(let i=0;i<cur.length;i++){
+          const r = cur[i], child = ccEngMake(st, r.m);
+          let sc;
+          if(i===0 || margin===0){
+            sc = -ccEngNegamax(child, depth-1, -CC_INF, CC_INF, 1, ctx);
+          } else {
+            // Narrow window: moves clearly worse than the best move so far are
+            // cut quickly; moves within `margin` get an exact score.
+            const lo = alpha - margin;
+            const v = ccEngNegamax(child, depth-1, -CC_INF, -lo, 1, ctx);
+            sc = (v >= -lo) ? (lo - 1) : (-v);
+          }
+          r.score = sc;
+          if(sc > alpha) alpha = sc;
+          if(sc >= CC_MATE - 100){ mateFound = true; break; }
+        }
+      }catch(e){ if(e !== ctx.timeout) throw e; break; }
+      cur.sort((a,b)=>b.score-a.score);
+      order = cur.map(c=>c.m);
+      bestList = cur; lastDepth = depth;
+      if(mateFound) break;
+      if(ctx.nodes > ctx.maxNodes || performance.now() > ctx.deadline) break;
+    }
+    if(!bestList) return null;
+    let cands;
+    if(bestList[0].score >= CC_MATE - 100 || bestList[0].score <= -(CC_MATE - 100)){
+      cands = [bestList[0]]; // forced mate: play the best line only
+    } else {
+      const cutoff = bestList[0].score - margin;
+      cands = [];
+      for(let i=0;i<bestList.length;i++){
+        if(bestList[i].score >= cutoff) cands.push(bestList[i]);
+        if(cands.length >= maxCand) break;
+      }
+    }
+    const pick = cands[Math.floor(Math.random()*cands.length)];
+    return { m: pick.m, score: pick.score, depth: lastDepth, nodes: ctx.nodes, roots: roots.length };
+  }
+  // Choose a move for `color` at AI `level`. `allowed` (optional) limits the root
+  // moves, e.g. to the teammate's own pieces. Returns null-style fallback to the
+  // old one-ply scorer if the engine cannot run.
+  function ccPickMove(color, level, allowed){
+    const eng = ccEngBest(ccEngState(color), level, allowed);
+    if(eng){
+      const m = eng.m, mv = { r: m.to>>3, c: m.to&7 };
+      if(m.flag===1) mv.ep = true;
+      else if(m.flag===2) mv.castle = 'k';
+      else if(m.flag===3) mv.castle = 'q';
+      return { sr: m.from>>3, sc: m.from&7, dr: m.to>>3, dc: m.to&7, mv: mv, score: eng.score, depth: eng.depth, nodes: eng.nodes, eng: true };
+    }
+    const list = (allowed && allowed.length) ? allowed : ccGenAllLegal(color);
+    const scored = list.map(m=>({mv:m,score:ccScoreMove(m,color,level)}));
+    scored.sort((a,b)=>b.score-a.score);
+    const k = level>=8 ? 1 : (level>=5 ? 2 : 4);
+    return scored[Math.floor(Math.random()*Math.min(k,scored.length))].mv;
+  }
+  // Test hook for the CChess engine (console and offline checks). Not used by the game.
+  window.__ccTest = {
+    setup: function(pieces, turn, ep, castle){
+      ccBoard = Array(8).fill(0).map(()=>Array(8).fill(null));
+      (pieces||[]).forEach(([r,c,t,col])=>{ ccBoard[r][c] = {t:t, c:col, moved:false, px:c*CTL, py:r*CTL}; });
+      ccTurn = turn || 'w';
+      ccEnPassant = ep ? {r:ep[0], c:ep[1]} : null;
+      const cs = castle || {};
+      ccCastle = { w:{k:!!cs.wk,r0:!!cs.wr0,r7:!!cs.wr7}, b:{k:!!cs.bk,r0:!!cs.br0,r7:!!cs.br7} };
+      ccGameOver = false; ccPromoting = false; ccRunning = false;
+    },
+    pick: function(color, level, allowed){ return ccPickMove(color, level, allowed); },
+    legal: function(color){ return ccGenAllLegal(color).map(m=>({sr:m.sr,sc:m.sc,dr:m.dr,dc:m.dc,castle:m.mv.castle||null,ep:!!m.mv.ep})); },
+    moveStr: function(p){ return p ? (String.fromCharCode(97+p.sc)+(8-p.sr)+'->'+String.fromCharCode(97+p.dc)+(8-p.dr)+(p.mv&&p.mv.castle?' castle '+p.mv.castle:'')+(p.mv&&p.mv.ep?' ep':'')) : null; }
+  };
   function ccBoardCopy(){
     return ccBoard.map(row=>row.map(p=>p?{t:p.t,c:p.c,moved:p.moved,ownerFile:p.ownerFile,ownerType:p.ownerType}:null));
   }
@@ -9901,10 +10628,8 @@ function qocApplyPerk(perk){
     document.getElementById('classicMsg').textContent = window.translateMsg('🤖 AI thinking...');
     const moves=ccGenAllLegal(aiColor);
     if(!moves.length) return;
-    const scored=moves.map(m=>({mv:m,score:ccScoreMove(m,aiColor,level)}));
-    scored.sort((a,b)=>b.score-a.score);
-    const k=level>=8?1:(level>=5?2:4);
-    const pick=scored[Math.floor(Math.random()*Math.min(k,scored.length))].mv;
+    const pick=ccPickMove(aiColor,level,moves);
+    if(!pick) return;
     const thinkMs=botThinkingTime(level,moves.length,'classic');
     scheduleBotAction('classic-ai',thinkMs,
       ()=>ccRunning&&!ccGameOver&&!ccPromoting&&ccBoard===boardRef&&ccTurn===turn,
@@ -9991,9 +10716,8 @@ function qocApplyPerk(perk){
     const level=5;
     const moves=ccGenAllLegal(classicPlayerColor);
     if(!moves.length) return;
-    const scored=moves.map(m=>({mv:m,score:ccScoreMove(m,classicPlayerColor,level)}));
-    scored.sort((a,b)=>b.score-a.score);
-    const pick=scored[Math.floor(Math.random()*Math.min(2,scored.length))].mv;
+    const pick=ccPickMove(classicPlayerColor,level,moves);
+    if(!pick) return;
     scheduleBotAction('classic-sub', 420,
       ()=>ccRunning&&!ccGameOver&&!ccPromoting&&ccBoard===boardRef&&ccTurn===turn,
       ()=>{
@@ -10022,10 +10746,8 @@ function qocApplyPerk(perk){
     const level = window.aiLevel ? window.aiLevel('ally') : 5;
     const msgEl = document.getElementById('classicMsg');
     if(msgEl) msgEl.textContent = window.translateMsg('🤝 Teammate AI thinking...');
-    const scored=moves.map(m=>({mv:m,score:ccScoreMove(m,classicPlayerColor,level)}));
-    scored.sort((a,b)=>b.score-a.score);
-    const k=level>=8?1:(level>=5?2:4);
-    const pick=scored[Math.floor(Math.random()*Math.min(k,scored.length))].mv;
+    const pick=ccPickMove(classicPlayerColor,level,moves);
+    if(!pick) return;
     const thinkMs=botThinkingTime(level,moves.length,'classic');
     scheduleBotAction('classic-ally',thinkMs,
       ()=>ccRunning&&!ccGameOver&&!ccPromoting&&ccBoard===boardRef&&ccTurn===turn,
@@ -11418,7 +12140,7 @@ window.updateMilestones = function(){
   }
   // Fix milestone bar glow — use per-account claimed keys so claimed tiers lose the pulse
   if(typeof _v08LoadClaimed === 'function'){
-    const WIN_TIERS=[0,1,2,3,5,10,13,15,17,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120,130,140,150,160,170,180,190,200,210,220,235,250,265,280,300,325,350,375,400,420,440,460,480,500];
+    const WIN_TIERS=[0,1,2,3,5,10,13,15,17,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120,130,140,150,160,170,180,190,200,210,220,235,250,265,280,300,325,350,375,400,420,440,460,480,500,520,540,550,560,580,600,610,630,650,675,700,710,730,750,770,800,810,830,850,860,880,900,910,930,950,960,980,1000];
     const TROPHY_TIERS=[0,1,2,3,5,7,10,13,15,17,20,25,30,35,40,50,60,70,75,100,125,150,200,300,500,700,1000,2000,3000,5000];
     const cW=_v08LoadClaimed('wins'), cT=_v08LoadClaimed('trophies');
     const hasW=WIN_TIERS.some(t=>t>0&&(window.totalWins||0)>=t&&!cW.has(t));
@@ -11452,22 +12174,42 @@ window._v08ConfirmNo = function(){
 // 3. FRIEND PROFILE MODAL (SEE-ACC)
 // ─────────────────────────────────────────────────────────
 window.showAccDetails = function(p){
+  p = p || {};
+  if(window.csCloseUnlockList) window.csCloseUnlockList();
+  window._csSeeAccPid = p.pid || '';
   const ico = window.csIconHtml ? window.csIconHtml(p.icon||'') : ((p.icon && p.icon.length<8) ? p.icon : '🎭');
   $$('v08FrProfIco').innerHTML = ico;
   $$('v08FrProfName').textContent = p.name||'Player';
   $$('v08FrProfName').style.color = p.color||'#f1c40f';
+  const wins = p.wins||0, losses = p.losses||0, draws = p.draws||0;
+  const trophies = p.trophies||0;
+  const streak = p.best_streak!=null ? p.best_streak : (p.streak||0);
   $$('v08FrProfWins').textContent = p.wins!=null ? p.wins : '—';
-  const frWr = $$('v08FrProfWinrate');
-  if(frWr) frWr.textContent = (typeof p.winrate === 'number') ? p.winrate+'%' : '—';
   $$('v08FrProfTrophies').textContent = p.trophies!=null ? p.trophies : '—';
-  $$('v08FrProfStreak').textContent = p.best_streak!=null ? p.best_streak : (p.streak!=null ? p.streak : '—');
-  $$('v08FrProfStatus').textContent = p.online ? '🟢 Online' : '⚫ Offline';
+  $$('v08FrProfStreak').textContent = (p.best_streak!=null || p.streak!=null) ? streak : '—';
+  const frWr = $$('v08FrProfWinrate');
+  if(frWr){
+    const wr = (typeof p.winrate === 'number') ? p.winrate : (window.csWinrate ? window.csWinrate(wins,losses,draws) : 0);
+    frWr.textContent = (p.winrate!=null || p.wins!=null) ? wr+'%' : '—';
+  }
+  const frSub = $$('v08FrProfWinrateSub');
+  if(frSub) frSub.textContent = (p.wins!=null) ? (wins+'W · '+losses+'L') : '';
   const pieceUnlockW = {P:0,R:5,N:10,B:15,K:50,Q:100};
-  const piecesUnlocked = Object.values(pieceUnlockW).filter(v=>(p.wins||0)>=v).length;
+  let piecesUnlocked = Object.values(pieceUnlockW).filter(v=>wins>=v).length;
+  if(Array.isArray(p.unlocked_pieces)) piecesUnlocked = Math.max(piecesUnlocked, 1 + p.unlocked_pieces.length);
   const ppEl = $$('v08FrProfPieces'); if(ppEl) ppEl.textContent = piecesUnlocked + '/6';
+  // Rank icons + translated names, same as own profile
+  const setRank = function(icoId, nameId, kind, value){
+    const r = window.csRank ? window.csRank(kind, value) : null;
+    const im = document.getElementById(icoId); if(im && r){ im.src = r.img; im.alt = r.name; }
+    const nm = document.getElementById(nameId); if(nm && r) nm.textContent = r.name;
+  };
+  setRank('v08FrWinsRankIco','v08FrWinsRank','wins',wins);
+  setRank('v08FrTrophyRankIco','v08FrTrophyRank','trophies',trophies);
+  setRank('v08FrStreakRankIco','v08FrStreakRank','streaks',streak);
   $$('v08FrProfileModal').classList.add('show');
 };
-window.v08CloseFrProfile = function(){ $$('v08FrProfileModal').classList.remove('show'); };
+window.v08CloseFrProfile = function(){ $$('v08FrProfileModal').classList.remove('show'); if(window.csCloseUnlockList) window.csCloseUnlockList(); };
 
 // ─────────────────────────────────────────────────────────
 // 4. FRIEND LIST — hide code, show real icon + status
@@ -11638,7 +12380,7 @@ function _v08SaveClaimed(kind,s){ localStorage.setItem(_v08ClaimedKey(kind),JSON
 // Patch openMilestone to use per-account keys + renamed title "PROGRESSIVE"
 const _origOpenMS = window.openMilestone;
 window.openMilestone = function(kind){
-  const WIN_TIERS    = [0,1,2,3,5,10,13,15,17,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120,130,140,150,160,170,180,190,200,210,220,235,250,265,280,300,325,350,375,400,420,440,460,480,500];
+  const WIN_TIERS    = [0,1,2,3,5,10,13,15,17,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120,130,140,150,160,170,180,190,200,210,220,235,250,265,280,300,325,350,375,400,420,440,460,480,500,520,540,550,560,580,600,610,630,650,675,700,710,730,750,770,800,810,830,850,860,880,900,910,930,950,960,980,1000];
   const TROPHY_TIERS = [0,1,2,3,5,7,10,13,15,17,20,25,30,35,40,50,60,70,75,100,125,150,200,300,500,700,1000,2000,3000,5000];
   const modal=$$('milestoneModal'); if(!modal) return;
   const title=$$('msTitle'),subt=$$('msSubtitle'),list=$$('msList');
@@ -11674,11 +12416,9 @@ window.openMilestone = function(kind){
 // 7. ACCOUNT SWITCHING — reload icon + rewards on switch
 // ─────────────────────────────────────────────────────────
 function _v08OnSwitch(acctData){
-  // Apply icon from server data
-  if(acctData && acctData.icon && window.profile){
-    window.profile.icon = acctData.icon;
-    localStorage.setItem('chessstar_profile_icon', acctData.icon);
-    localStorage.setItem('chessstar_icon', acctData.icon);
+  // Apply the account's icon only on a real switch or when no icon is saved here
+  if(acctData && window.csSetIconFromServer){
+    if(window.csSetIconFromServer(acctData.code, acctData.icon) && window.profile) window.profile.icon = acctData.icon;
   }
   // Apply wins from server
   if(acctData && typeof acctData.wins==='number' && window.applyAccountFromServer){
@@ -11905,7 +12645,7 @@ function _v08RefreshBadges(){
 }
 
 function _v08RefreshRewardsBadge(){
-  const WIN_TIERS=[0,1,2,3,5,10,13,15,17,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120,130,140,150,160,170,180,190,200,210,220,235,250,265,280,300,325,350,375,400,420,440,460,480,500];
+  const WIN_TIERS=[0,1,2,3,5,10,13,15,17,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120,130,140,150,160,170,180,190,200,210,220,235,250,265,280,300,325,350,375,400,420,440,460,480,500,520,540,550,560,580,600,610,630,650,675,700,710,730,750,770,800,810,830,850,860,880,900,910,930,950,960,980,1000];
   const TROPHY_TIERS=[0,1,2,3,5,7,10,13,15,17,20,25,30,35,40,50,60,70,75,100,125,150,200,300,500,700,1000,2000,3000,5000];
   const cW=_v08LoadClaimed('wins'), cT=_v08LoadClaimed('trophies');
   const hasW=WIN_TIERS.some(t=>t>0&&(window.totalWins||0)>=t&&!cW.has(t));
@@ -11970,11 +12710,8 @@ window.saveProf=function(){
 const _origAAFS=window.applyAccountFromServer;
 window.applyAccountFromServer=function(j){
   if(_origAAFS) _origAAFS.apply(this,arguments);
-  if(j&&j.icon&&j.icon.length>0&&window.profile){
-    window.profile.icon=j.icon;
-    localStorage.setItem('chessstar_profile_icon',j.icon);
-    localStorage.setItem('chessstar_icon',j.icon);
-    if(window.csReloadProfileIcon) window.csReloadProfileIcon(); else if(window.applyProfileIcon) window.applyProfileIcon();
+  if(j&&j.icon&&j.icon.length>0&&window.profile&&window.csSetIconFromServer){
+    if(window.csSetIconFromServer(j.code,j.icon)) window.profile.icon=j.icon;
   }
 };
 
@@ -12043,7 +12780,7 @@ window.refreshFriends=async function(){
   const CODE_KEY     = 'chessstar_acct_code';
   const PROG_PREFIX  = 'chessstar_prog_';
   const LEGACY_KEYS  = { wins:'chessstar_wins', trophies:'chessstar_trophies', streak:'chessstar_streak', best:'chessstar_best_streak', losses:'chessstar_losses', draws:'chessstar_draws' };
-  const WIN_TIERS    = [0,1,2,3,5,10,13,15,17,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120,130,140,150,160,170,180,190,200,210,220,235,250,265,280,300,325,350,375,400,420,440,460,480,500];
+  const WIN_TIERS    = [0,1,2,3,5,10,13,15,17,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120,130,140,150,160,170,180,190,200,210,220,235,250,265,280,300,325,350,375,400,420,440,460,480,500,520,540,550,560,580,600,610,630,650,675,700,710,730,750,770,800,810,830,850,860,880,900,910,930,950,960,980,1000];
   const TROPHY_TIERS = [0,1,2,3,5,7,10,13,15,17,20,25,30,35,40,50,60,70,75,100,125,150,200,300,500,700,1000,2000,3000,5000];
 
   let appliedCode = null;  // account whose progress is currently loaded in memory
@@ -12231,12 +12968,11 @@ window.refreshFriends=async function(){
           writeClaims(kind, code, merged);
         });
       }
-      if(typeof data.icon==='string'){
+      if(typeof data.icon==='string' && data.icon){
         try{
-          localStorage.setItem('chessstar_profile_icon', data.icon);
-          localStorage.setItem('chessstar_icon', data.icon);
-          if(profile) profile.icon = data.icon;
-          if(window.csReloadProfileIcon) window.csReloadProfileIcon(); else if(window.applyProfileIcon) window.applyProfileIcon();
+          if(window.csSetIconFromServer && window.csSetIconFromServer(code, data.icon)){
+            if(profile) profile.icon = data.icon;
+          }
         }catch(e){}
       }
     }
@@ -12247,7 +12983,19 @@ window.refreshFriends=async function(){
     if(code && (claimsBehind || serverWins===null || next.wins>serverWins || next.trophies>(serverTrophies||0) || next.losses>(serverLosses||0) || next.draws>(serverDraws||0))) pushProgress();
     try{ window._csNotifRequestPerm && window._csNotifRequestPerm(); }catch(e){}
   }
-  window.applyAccountFromServer = applyAccount;
+  const _applyAccount = applyAccount;
+  window.applyAccountFromServer = function(data){
+    const before = appliedCode;
+    _applyAccount(data);
+    const after = appliedCode;
+    if(before !== after){
+      // Account switched: drop cached parcels so the next open loads this account's inbox.
+      try{
+        // clear the inbox module cache by forcing a refresh with the new code context
+        if(window.csInboxRefresh) window.csInboxRefresh();
+      }catch(e){}
+    }
+  };
 
   // A match finished on an account that is no longer the active one: credit that
   // account's own record instead of the one on screen.
@@ -12311,7 +13059,7 @@ window.refreshFriends=async function(){
 
     // Current reward: the first reached tier still unclaimed; else the next tier to reach.
     // Tier 0 (Dirt) never offers a reward, so it is left out of the claim list.
-    const reached=[]; tiers.forEach(t=>{ if(t>0 && value>=t) reached.push(t); });
+    const reached=[]; tiers.forEach(t=>{ const r=window.WIN_REWARDS&&window.WIN_REWARDS[t]; if(t>0 && value>=t && !(r&&r.type==='na')) reached.push(t); });
     const unclaimed=reached.filter(t=>!claimed.has(t));
     const claimable=unclaimed.length>0;
     let rewardTier;
@@ -12338,8 +13086,9 @@ window.refreshFriends=async function(){
       const dn = Math.max(0, Math.min(sp, value-pv));
       const fp = Math.round((dn/sp)*100);
       const isReached = value>=t;
+      const isNa      = !!(window.WIN_REWARDS && window.WIN_REWARDS[t] && window.WIN_REWARDS[t].type==='na');
       const isClaimed = t>0 && isReached && claimed.has(t);
-      const isOpen    = t>0 && isReached && !isClaimed;
+      const isOpen    = t>0 && isReached && !isClaimed && !isNa;
       const isCur     = t===rewardTier;
       const isDirt    = t===0;
       // Reward art for this tier (box / item / pfp / sticker)
@@ -12358,10 +13107,11 @@ window.refreshFriends=async function(){
            +   '</div>'
            // Dirt (0) offers nothing: no reward card at all
            +   (isDirt ? '' :
-                 '<div class="msRewardCard'+(isOpen?' unlocked':(isClaimed?' claimed':''))+'">'
-               +   '<div class="msRewardQty" data-box="'+(boxId||'')+'" data-tier="'+t+'" role="button"><img class="msBoxIco" src="'+boxIco+'" alt=""><span>× '+_ri.qty+'</span></div>'
-               +   '<button class="msClaimBtn'+(isOpen?' on':(isClaimed?' done':''))+'" type="button" data-tier="'+t+'"'+(isOpen?'':' disabled')+'>'
-               +     (isClaimed?claimedTxt:claimTxt)+'</button>'
+                 '<div class="msRewardCard'+(isNa?' na':(isOpen?' unlocked':(isClaimed?' claimed':'')))+'">'
+               +   (isNa ? '<div class="msRewardNa">N/A</div>' :
+                    '<div class="msRewardQty" data-box="'+(boxId||'')+'" data-tier="'+t+'" role="button"><img class="msBoxIco" src="'+boxIco+'" alt=""><span>× '+_ri.qty+'</span></div>')
+               +   '<button class="msClaimBtn'+(isNa?' na':(isOpen?' on':(isClaimed?' done':'')))+'" type="button" data-tier="'+t+'"'+(isOpen&&!isNa?'':' disabled')+'>'
+               +     (isNa?'N/A':(isClaimed?claimedTxt:claimTxt))+'</button>'
                + '</div>')
            + '</div>';
     });
@@ -12391,6 +13141,7 @@ window.refreshFriends=async function(){
     // Each Claim button collects only its own reached tier, so a tier can never be granted twice
     inner.querySelectorAll('.msClaimBtn.on').forEach(btn=>{
       const tier=parseInt(btn.dataset.tier,10);
+      if(window.WIN_REWARDS && window.WIN_REWARDS[tier] && window.WIN_REWARDS[tier].type==='na') return;
       btn.onclick=()=>{
         if(!(tier>0)) return; // Dirt (0) gives nothing
         const fresh=readClaims(norm, code);
@@ -12534,6 +13285,12 @@ window.refreshFriends=async function(){
       const hide=()=>{ tip.classList.remove('show'); };
       // Small bubble above the tapped element, centred on it and kept inside the panel
       const showTip=(el, text)=>{
+        // Second tap on the same icon closes the bubble
+        if(tip.classList.contains('show') && tip._src === el && tip.textContent === text){
+          clearTimeout(hideT); hide(); tip._src = null;
+          return;
+        }
+        tip._src = el;
         tip.textContent = text;
         const pR=panel.getBoundingClientRect();
         const iR=el.getBoundingClientRect();
@@ -12565,7 +13322,8 @@ window.refreshFriends=async function(){
           const tier=parseInt(el.dataset.tier,10);
           const ri = (window.csTierRewardInfo ? window.csTierRewardInfo(tier) : null);
           let nm = el.dataset.box||'box';
-          if(ri && ri.kind==='item'){ nm = (window.ITEM_NAMES && window.ITEM_NAMES[ri.id]) ? window.ITEM_NAMES[ri.id] : ri.id; }
+          if(ri && ri.kind==='na'){ nm = 'N/A'; }
+          else if(ri && ri.kind==='item'){ nm = (window.ITEM_NAMES && window.ITEM_NAMES[ri.id]) ? window.ITEM_NAMES[ri.id] : ri.id; }
           else if(ri && ri.kind==='pfp'){ nm = 'PFP'; }
           else if(ri && ri.kind==='sticker'){ nm = 'Sticker'; }
           else { const b=(window.CS_BOXES||{})[el.dataset.box||'box']; nm = b && b.name ? (b.name[lang]||b.name.en) : (el.dataset.box||'box'); }
@@ -13013,12 +13771,15 @@ window.refreshFriends=async function(){
 /* Friend profile modal */
 #v08FrProfileModal { position:absolute;inset:0;background:rgba(0,0,0,.92);z-index:290;display:none;align-items:center;justify-content:center;padding:16px; }
 #v08FrProfileModal.show { display:flex; }
-#v08FrProfileInner { background:linear-gradient(180deg,#1a0a04,#0a0500);border:3px solid #f1c40f;border-radius:14px;padding:20px 16px;max-width:300px;width:100%;display:flex;flex-direction:column;gap:10px;align-items:center; }
-#v08FrProfIco { font-size:52px;line-height:1;text-align:center; }
-#v08FrProfName { font-size:17px;font-weight:bold;letter-spacing:2px;text-align:center; }
-.v08FrStat { display:flex;justify-content:space-between;padding:7px 10px;background:#0a0500;border:1px solid #3e1a00;border-radius:6px;font-size:11px;width:100%; }
-.v08FrStat .v08FrLbl { color:#a08060;letter-spacing:1px; }
-.v08FrStat .v08FrVal { color:#f1c40f;font-weight:bold; }
+#v08FrProfileInner { background:linear-gradient(180deg,#1a0a04,#0a0500);border:3px solid #f1c40f;border-radius:14px;padding:14px;max-width:340px;width:100%;display:flex;flex-direction:column;gap:12px;align-items:center; }
+#v08FrProfHead { display:flex;align-items:flex-start;gap:12px;width:100%; }
+#v08FrProfIco { width:92px;height:92px;flex-shrink:0;font-size:46px;line-height:1;text-align:center;border:3px solid #5d4037;border-radius:14px;background:#1a0800;display:flex;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box; }
+#v08FrProfIco img { width:100%;height:100%;object-fit:cover;display:block;border-radius:11px; }
+#v08FrProfHeadCol { display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;flex:1 1 auto;max-width:150px;padding-top:2px; }
+#v08FrProfTabs { display:flex;flex-direction:column;gap:7px; }
+#v08FrProfName { font-size:18px;font-weight:bold;letter-spacing:1px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center; }
+#v08FrProfStats { display:flex;flex-direction:column;gap:8px;width:100%; }
+#v08FrProfStats .profStat { flex:1 1 0;min-width:0; }
 #v08FrProfClose { width:100%;padding:10px;background:#1a0800;color:#f1c40f;border:2px solid #5d4037;border-radius:8px;font-weight:bold;letter-spacing:2px;cursor:pointer;font-size:11px; }
 #v08FrProfClose:hover { background:#f1c40f;color:#000; }
 /* LPS piece picker */
@@ -13036,9 +13797,6 @@ window.refreshFriends=async function(){
 #v08LpsPickGo:not(:disabled):hover { background:#4caf50;color:#000; }
 body.lightTheme #v08FrProfileInner,body.lightTheme #v08ConfirmInner,body.lightTheme #v08LpsPickInner { background:linear-gradient(180deg,#fff8e8,#f5ecd8);border-color:#7a4e20; }
 body.lightTheme #v08FrProfName,body.lightTheme #v08ConfirmMsg { color:#1a0500; }
-body.lightTheme .v08FrStat { background:#fff8e8;border-color:#a08060; }
-body.lightTheme .v08FrStat .v08FrLbl { color:#7a5030; }
-body.lightTheme .v08FrStat .v08FrVal { color:#1976d2; }
 </style>
 
 <!-- Generic Confirm Dialog -->
@@ -13055,14 +13813,37 @@ body.lightTheme .v08FrStat .v08FrVal { color:#1976d2; }
 <!-- Friend Profile Modal -->
 <div id="v08FrProfileModal" onclick="if(event.target.id==='v08FrProfileModal')v08CloseFrProfile()">
   <div id="v08FrProfileInner">
-    <div id="v08FrProfIco">🎭</div>
-    <div id="v08FrProfName" style="color:#f1c40f;">Player</div>
-    <div class="v08FrStat"><span class="v08FrLbl">WINS</span><span class="v08FrVal" id="v08FrProfWins">—</span></div>
-    <div class="v08FrStat"><span class="v08FrLbl">WINRATE</span><span class="v08FrVal" id="v08FrProfWinrate">—</span></div>
-    <div class="v08FrStat"><span class="v08FrLbl">TROPHIES</span><span class="v08FrVal" id="v08FrProfTrophies">—</span></div>
-    <div class="v08FrStat"><span class="v08FrLbl">BEST STREAK</span><span class="v08FrVal" id="v08FrProfStreak">—</span></div>
-    <div class="v08FrStat"><span class="v08FrLbl">STATUS</span><span class="v08FrVal" id="v08FrProfStatus">—</span></div>
-    <div class="v08FrStat"><span class="v08FrLbl">PIECES</span><span class="v08FrVal" id="v08FrProfPieces">—</span></div>
+    <div id="v08FrProfHead">
+      <div id="v08FrProfIco">🎭</div>
+      <div id="v08FrProfHeadCol">
+        <div id="v08FrProfName" style="color:#f1c40f;">Player</div>
+        <div id="v08FrProfTabs">
+          <button type="button" class="profTab" onclick="window.csProfTabClick('other',this,'cos')"><span data-i18n="prof.tabCos">Cosmetics</span><span class="profView" data-i18n="prof.view">View</span></button>
+          <button type="button" class="profTab" onclick="window.csProfTabClick('other',this,'inv')"><span data-i18n="prof.tabInv">Inventory</span><span class="profView" data-i18n="prof.view">View</span></button>
+        </div>
+      </div>
+    </div>
+    <div id="v08FrProfStats">
+      <div class="profRow">
+        <div class="profCard">
+          <div class="pcHalf pcTop" onclick="window.csProfTip&&window.csProfTip(this,'prof.currentWins')"><div class="pcIco">🏅</div><div class="pcNum" id="v08FrProfWins">—</div></div>
+          <div class="pcHalf pcBottom" onclick="window.csProfTip&&window.csProfTip(this,'prof.currentRank')"><img class="pcRankIco" id="v08FrWinsRankIco" src="/icons/ranks/r01.png" alt=""><span class="pcRankName" id="v08FrWinsRank"></span></div>
+        </div>
+        <div class="profCard">
+          <div class="pcHalf pcTop" onclick="window.csProfTip&&window.csProfTip(this,'prof.currentTrophies')"><div class="pcIco">🏆</div><div class="pcNum" id="v08FrProfTrophies">—</div></div>
+          <div class="pcHalf pcBottom" onclick="window.csProfTip&&window.csProfTip(this,'prof.currentRank')"><img class="pcRankIco" id="v08FrTrophyRankIco" src="/icons/ranks/r01.png" alt=""><span class="pcRankName" id="v08FrTrophyRank"></span></div>
+        </div>
+        <div class="profCard">
+          <div class="pcHalf pcTop" onclick="window.csProfTip&&window.csProfTip(this,'prof.maxStreaks')"><div class="pcIco">🔥</div><div class="pcNum" id="v08FrProfStreak">—</div></div>
+          <div class="pcHalf pcBottom" onclick="window.csProfTip&&window.csProfTip(this,'prof.currentRank')"><img class="pcRankIco" id="v08FrStreakRankIco" src="/icons/ranks/r01.png" alt=""><span class="pcRankName" id="v08FrStreakRank"></span></div>
+        </div>
+      </div>
+      <div class="profRow">
+        <div class="profStat"><div class="psIco">📊</div><div class="psNum" id="v08FrProfWinrate">—</div><div class="psLbl">WINRATE</div><div class="psRank" id="v08FrProfWinrateSub" style="font-size:8px;color:#a08060;letter-spacing:.5px;margin-top:1px;"></div></div>
+        <div class="profStat"><div class="psIco">♟</div><div class="psNum" id="v08FrProfPieces">—</div><div class="psLbl">PIECES</div></div>
+      </div>
+    </div>
+    <div id="v08FrUnlockPanel" class="csUnlockPanel"><div class="csUnlockList"></div></div>
     <button id="v08FrProfClose" onclick="v08CloseFrProfile()">CLOSE</button>
   </div>
 </div>
@@ -14063,7 +14844,7 @@ window.showComingSoon = function(feature) {
   const scrim  = document.getElementById('drawerScrim');
   const fx     = document.getElementById('drawerToggleFx');
   const SCREENS = { settings:'settingsScreen', account:'accountScreen', mailbox:'mailboxScreen',
-                    replays:'replaysScreen', connection:'connectionScreen', drops:'dropChancesScreen', details:'detailsScreen' };
+                    replays:'replaysScreen', connection:'connectionScreen', drops:'dropChancesScreen', catalog:'catalogScreen', details:'detailsScreen' };
   let open = false, fxTimer = null;
 
   // #drawerBtn sits in a lower stacking layer than the drawer, so a twin is laid
@@ -14106,7 +14887,13 @@ window.showComingSoon = function(feature) {
   // screen's back button lands on the main menu with the drawer closed.
   window.drawerGo = function(name){
     const id=SCREENS[name]; if(!id) return;
+    window._catFromDrawer = (name==='catalog');
     window.goTo(id);
+  };
+  // Catalog back: to the menu when opened from the drawer, else to the piece screen.
+  window.csCatalogBack = function(){
+    if(window._catFromDrawer){ window._catFromDrawer=false; window.goTo('menuScreen'); return; }
+    window.goTo('pieceDetailScreen');
   };
 
   document.addEventListener('keydown', function(e){
@@ -14118,6 +14905,7 @@ window.showComingSoon = function(feature) {
     if(open) window.closeDrawer(true);
     const out = _origGoTo.apply(this, arguments);
     try{
+      if(id!=='catalogScreen') window._catFromDrawer=false;
       if(id==='accountScreen' && window.maRefresh) window.maRefresh();
       if(id==='settingsScreen' && window.csNotifStatusRefresh) window.csNotifStatusRefresh();
       if(id==='connectionScreen' && window.csHudSync) window.csHudSync();
@@ -14201,33 +14989,30 @@ window.showComingSoon = function(feature) {
 // ── Item Inventory ───────────────────────────────────────────────────
 (function(){
   const ITEM_GROUPS = [
-    {title:'Main Resources', items:[
+    {title:'Main Resources', i18n:'inv.cat.main', items:[
       {id:'amethyst', name:'Amethyst', color:'#9b4dff'},
       {id:'coal', name:'Coal', color:'#b0b4bc'},
       {id:'stellar-point', name:'Stellar P.', color:'#4f7dff'},
       {id:'emerald', name:'Emerald', color:'#2ee07a'},
       {id:'marble', name:'Marble', color:'#5ec8ff'}]},
-    {title:'Safe Stuff', items:[
+    {title:'Safe Stuff', i18n:'inv.cat.safe', items:[
       {id:'bronze', name:'Bronze', color:'#ff8a3d'},
       {id:'silver', name:'Silver', color:'#d6dbe4'},
       {id:'gold', name:'Gold', color:'#ffd21f'},
       {id:'obsidian', name:'Obsidian', color:'#a640ff'},
       {id:'key', name:'Key', color:'#c9ccd4'}]},
-    {title:'Ability Stuff', items:[
+    {title:'Ability Stuff', i18n:'inv.cat.ability', items:[
       {id:'sheet-of-paper', name:'Paper', color:'#f2e6c8'},
       {id:'xp-book', name:'Book', color:'#3fc463'},
       {id:'brighty', name:'Brighty', color:'#1fe0f0', strong:true},
       {id:'totem', name:'Totem', color:'#ffc400', strong:true},
       {id:'potion', name:'Potion', color:'#c04dff'}]},
-    {title:'Mystic & Magic', items:[
+    {title:'Mystic & Magic', i18n:'inv.cat.mystic', items:[
       {id:'thytsfire', name:'Thystfire', color:'#a64dff', strong:true},
       {id:'power-key', name:'Power Key', color:'#c25cff', strong:true},
       {id:'matter', name:'Matter', color:'#2fd8f0', strong:true},
       {id:'nova', name:'Nova', color:'#5a4dff', strong:true},
-      {id:'gleam', name:'Gleam', color:'#ffc94d', strong:true}]},
-    {title:'Cosmetics', items:[
-      {id:'pfp', name:'PFP', color:'#7fb6ff'},
-      {id:'sticker', name:'Sticker', color:'#ff7aa8'}]}
+      {id:'gleam', name:'Gleam', color:'#ffc94d', strong:true}]}
   ];
   function invKey(){ return 'chessstar_items_'+(localStorage.getItem('chessstar_acct_code')||'local'); }
   window.csGetInventory = function(){
@@ -14251,7 +15036,7 @@ window.showComingSoon = function(feature) {
     box.innerHTML='';
     ITEM_GROUPS.forEach(g=>{
       const sec=document.createElement('div');
-      const head=document.createElement('div'); head.className='groupHead'; head.textContent=g.title;
+      const head=document.createElement('div'); head.className='groupHead'; head.textContent=(window.tr?window.tr(g.i18n,g.title):g.title);
       const grid=document.createElement('div'); grid.className='invGrid';
       g.items.forEach(it=>{
         const cell=document.createElement('div'); cell.className='invCell';
@@ -14291,7 +15076,7 @@ window.showComingSoon = function(feature) {
     'amethyst':'Amethyst','coal':'Coal','stellar-point':'Stellar P.','marble':'Marble',
     'sheet-of-paper':'Paper','bronze':'Bronze','emerald':'Emerald','key':'Key',
     'silver':'Silver','matter':'Matter','gold':'Gold','power-key':'Power Key','pfp':'PFP','sticker':'Sticker',
-    'nova':'Nova','totem':'Totem','potion':'Potion'
+    'nova':'Nova','totem':'Totem','potion':'Potion','thytsfire':'Thystfire','gleam':'Gleam','xp-book':'Book'
   };
   window.ITEM_NAMES = ITEM_NAMES;
   // Drop tables — chance % per pick, min–max = pieces when the item is picked.
@@ -14346,6 +15131,7 @@ window.showComingSoon = function(feature) {
   window.csTierRewardInfo = function(tier){
     const r = (window.WIN_REWARDS && window.WIN_REWARDS[tier]) || null;
     if(!r) return { kind:'none', icon:'/icons/diamond.png', qty:0, boxId:null };
+    if(r.type==='na') return { kind:'na', icon:'', qty:0, boxId:null, label:'N/A' };
     if(r.type==='pfp') return { kind:'pfp', icon:'/icons/pfp/'+r.id+'.webp', qty:1, id:r.id };
     if(r.type==='sticker'){
       if(r.id) return { kind:'sticker', icon:'/icons/items/sticker.webp', qty:1, id:r.id };
@@ -14409,7 +15195,12 @@ window.showComingSoon = function(feature) {
       out.push({id:d.id, qty:ri(d.min,d.max)});
     }
     if(b.bonus && Math.random()*100 < b.bonus.chance){
-      out.push({id:b.bonus.id, qty:ri(b.bonus.min,b.bonus.max)});
+      out.push({id:b.bonus.id, qty:ri(b.bonus.min,b.bonus.max), extra:true});
+    }
+    // extra roll (Obsidian Safe): one more pick from the same table. It is always last.
+    if(b.extraChance && Math.random()*100 < b.extraChance){
+      const d = pickWeighted(b.drops);
+      out.push({id:d.id, qty:ri(d.min,d.max), extra:true});
     }
     return out;
   }
@@ -14471,6 +15262,64 @@ window.showComingSoon = function(feature) {
     bonus: COSMETIC_BAG.bonus,
     simple: true
   };
+  // ── SAFES — rates from the handwritten table (see docs/box-drop-rates.md) ──
+  const BRONZE_SAFE_DROPS = [
+    {id:'amethyst',       chance:23,   min:4,  max:7},
+    {id:'coal',           chance:23,   min:4,  max:6},
+    {id:'stellar-point',  chance:22,   min:4,  max:6},
+    {id:'sheet-of-paper', chance:15,   min:7,  max:12},
+    {id:'marble',         chance:12,   min:6,  max:10},
+    {id:'matter',         chance:2.7,  min:1,  max:1},
+    {id:'emerald',        chance:2,    min:2,  max:4},
+    {id:'thytsfire',      chance:0.3,  min:1,  max:1}
+  ];
+  const SILVER_SAFE_DROPS = [
+    {id:'amethyst',       chance:22,   min:6,  max:9},
+    {id:'coal',           chance:22,   min:6,  max:8},
+    {id:'stellar-point',  chance:21,   min:6,  max:8},
+    {id:'sheet-of-paper', chance:15,   min:10, max:14},
+    {id:'marble',         chance:12,   min:8,  max:12},
+    {id:'matter',         chance:4,    min:1,  max:2},
+    {id:'emerald',        chance:3.5,  min:4,  max:6},
+    {id:'thytsfire',      chance:0.4,  min:1,  max:1},
+    {id:'xp-book',        chance:0.1,  min:1,  max:1}
+  ];
+  const GOLD_SAFE_DROPS = [
+    {id:'amethyst',       chance:22,   min:9,  max:12},
+    {id:'coal',           chance:22,   min:8,  max:11},
+    {id:'stellar-point',  chance:21,   min:8,  max:11},
+    {id:'marble',         chance:17,   min:10, max:16},
+    {id:'matter',         chance:6,    min:2,  max:4},
+    {id:'nova',           chance:4.5,  min:2,  max:5},
+    {id:'emerald',        chance:4,    min:6,  max:9},
+    {id:'thytsfire',      chance:2.5,  min:1,  max:2},
+    {id:'xp-book',        chance:1,    min:1,  max:1}
+  ];
+  const OBSIDIAN_SAFE_DROPS = [
+    {id:'emerald',        chance:21,    min:8,  max:14},
+    {id:'matter',         chance:17.5,  min:3,  max:6},
+    {id:'nova',           chance:15.5,  min:6,  max:10},
+    {id:'potion',         chance:12.75, min:1,  max:1},
+    {id:'totem',          chance:12.75, min:1,  max:1},
+    {id:'gleam',          chance:11,    min:1,  max:4},
+    {id:'thytsfire',      chance:6.5,   min:3,  max:4},
+    {id:'xp-book',        chance:3,     min:1,  max:2}
+  ];
+  window.CS_SAFE_DROPS = { bronze:BRONZE_SAFE_DROPS, silver:SILVER_SAFE_DROPS, gold:GOLD_SAFE_DROPS, obsidian:OBSIDIAN_SAFE_DROPS };
+  const _mkSafe = (id, mat, name, drops, count, extra) => {
+    window.CS_BOXES[id] = {
+      name,
+      img: '/icons/box/safes/'+id+'.svg',
+      icon: '/icons/box/safes/'+id+'.svg',
+      frames: '/icons/box/safes/',
+      count, drops, shots:2, scale:1.0, bonus:null,
+      safe:true, material:mat, extraChance:extra||0
+    };
+  };
+  _mkSafe('bronze-safe','bronze',{en:'Bronze Safe',ro:'Seif de Bronz',ru:'Бронзовый сейф'},BRONZE_SAFE_DROPS,[8,8],0);
+  _mkSafe('silver-safe','silver',{en:'Silver Safe',ro:'Seif de Argint',ru:'Серебряный сейф'},SILVER_SAFE_DROPS,[12,12],0);
+  _mkSafe('gold-safe','gold',{en:'Gold Safe',ro:'Seif de Aur',ru:'Золотой сейф'},GOLD_SAFE_DROPS,[14,14],0);
+  _mkSafe('obsidian-safe','obsidian',{en:'Obsidian Safe',ro:'Seif din Obsidian',ru:'Обсидиановый сейф'},OBSIDIAN_SAFE_DROPS,[10,10],15);
 
   const STAGE_FRAMES = 6;   // frames per flap opening (s<stage>_1 .. s<stage>_6)
   const FRAME_MS = 72;      // ~0.43 s per flap
@@ -14482,9 +15331,9 @@ window.showComingSoon = function(feature) {
   for(let s=1;s<=4;s++) for(let i=1;i<=STAGE_FRAMES;i++){ const im=new Image(); im.src=FRAME(null, 's'+s+'_'+i); }
   ['glow','noise-top','noise-bottom'].forEach(n=>{ const im=new Image(); im.src=FRAME(null, n); });
   // closed frame of every box type, so switching boxes never waits for it
-  Object.keys(window.CS_BOXES||{}).forEach(id=>{ const im=new Image(); im.src=FRAME(window.CS_BOXES[id], 'box-closed'); });
+  Object.keys(window.CS_BOXES||{}).forEach(id=>{ const b=window.CS_BOXES[id]; if(!b || b.safe) return; const im=new Image(); im.src=FRAME(b, 'box-closed'); });
   function preloadBox(b){
-    if(!b || !b.frames || b._preloaded) return;
+    if(!b || !b.frames || b._preloaded || b.safe) return;
     b._preloaded = true;
     const cl=new Image(); cl.src=FRAME(b, 'box-closed');
     if(b.simple){ const op=new Image(); op.src=FRAME(b, 'box-open'); return; }
@@ -14530,7 +15379,7 @@ window.showComingSoon = function(feature) {
   function popNoise(el){ if(!el) return; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
   function startNoise(){
     stopNoise();
-    if(!S || (S.box && S.box.simple)) return;
+    if(!S || (S.box && (S.box.simple || S.box.safe))) return;
     const cycle=()=>{
       if(!S || S.phase!=='open' || S.done>0){ stopNoise(); return; }
       popNoise($('boxNoiseTop'));
@@ -14798,8 +15647,8 @@ window.showComingSoon = function(feature) {
           if(window.csUnlockSkin) window.csUnlockSkin(pt, skinId);
         }
       }
-      // a real skin is its own reward (it unlocks on the piece, it is not an inventory item)
-      if(d.rewardType!=='skin' && window.csAddItem) window.csAddItem(d.id, d.qty);
+      // A real skin is its own reward, and PFP / sticker go to Cosmetics, not to the inventory.
+      if(d.rewardType!=='skin' && d.id!=='pfp' && d.id!=='sticker' && window.csAddItem) window.csAddItem(d.id, d.qty);
     });
     return drops;
   }
@@ -14829,18 +15678,35 @@ window.showComingSoon = function(feature) {
     }
     const img=document.createElement('img'); img.alt=''; img.draggable=false;
     if(d.rewardType==='pfp'){ img.src='/icons/pfp/'+d.rewardId+'.webp'; }
-    else if(d.rewardType==='ornament'){ const od=(window.csOrnamentDefs||[]).find(o=>o.id===d.rewardId); img.src=(od&&od.icon)?od.icon:'/icons/items/'+d.id+'.webp'; }
+    else if(d.rewardType==='ornament'){ const od=(window.csOrnamentDefs||[]).find(o=>o.id===d.rewardId); img.src=(window.csOrnArtSrc?window.csOrnArtSrc(d.rewardId,96):'')||((od&&od.icon)?od.icon:'/icons/items/'+d.id+'.webp'); }
     else if(d.rewardType==='skin'){ const _m={P:'pawn',R:'rook',N:'knight',B:'bishop',Q:'queen',K:'king'}; img.src='/icons/wyrdwood-'+(_m[String(d.rewardPiece||'P').toUpperCase()]||'pawn')+'-w.png'; }
     else { img.src='/icons/items/'+d.id+'.webp'; }
     return img;
+  }
+
+  // Glow from the inventory (ITEM_GROUPS): same colour and same pulse, scaled up to the drop size
+  function applyDropGlow(el, d){
+    if(!el || !d) return;
+    let meta=null;
+    (window.csItemGroups||[]).forEach(g=>(g.items||[]).forEach(it=>{ if(it.id===d.id) meta=it; }));
+    if(!meta && d.id==='pfp') meta={color:'#7fb6ff'};
+    if(!meta && d.id==='sticker') meta={color:'#ff7aa8'};
+    if(!meta || !meta.color) return;
+    el.style.setProperty('--gc', meta.color);
+    el.classList.add('dropGlow');
+    if(meta.strong) el.classList.add('strong');
   }
 
   // ── reward menu: one big item per tap, then the summed summary ──
   function updateCount(){
     if(!S) return;
     // shows how many items are left including the one on screen: 3, then 2, then 1
-    $('boxRwCountNum').textContent = Math.max(0, S.drops.length - S.index);
-    const c=$('boxRwCount'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
+    const left = Math.max(0, S.drops.length - S.index);
+    $('boxRwCountNum').textContent = left;
+    // gold box only when the last item on screen is the bonus roll (never on an ordinary last item)
+    const cur = S.drops[S.index];
+    const isBonus = left===1 && !!(cur && cur.extra);
+    const c=$('boxRwCount'); c.classList.toggle('last', isBonus); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
   }
   function buildSummary(){
     const sum=$('boxRwSummary'); sum.innerHTML=''; S.sumRows=[];
@@ -14864,7 +15730,9 @@ window.showComingSoon = function(feature) {
     const box=$('boxRwSingle');
     box.classList.remove('show');
     const art=$('boxRwSingleArt'); art.innerHTML='';
-    art.appendChild(rewardArt(d));
+    const artEl=rewardArt(d);
+    applyDropGlow(artEl, d);
+    art.appendChild(artEl);
     $('boxRwSingleName').textContent=rewardName(d);
     $('boxRwSingleQty').textContent='× '+d.qty;
     void box.offsetWidth;
@@ -14885,6 +15753,8 @@ window.showComingSoon = function(feature) {
     if(!S) return;
     S.phase='rewards'; S.ui='single'; S.index=-1;
     const _rays=$('boxRays'); if(_rays) _rays.classList.remove('on');
+    const _srays=$('safeRays'); if(_srays) _srays.classList.remove('on');
+    const _cv=$('boxFx'); if(_cv){ const _c=_cv.getContext('2d'); if(_c) _c.clearRect(0,0,_cv.width,_cv.height); }
     $('boxGlow').className='boxGlow';
     $('boxTitle').style.visibility='hidden';   // never mix the box name with the rewards heading
     $('boxTitle').style.display='none';
@@ -14905,10 +15775,177 @@ window.showComingSoon = function(feature) {
     else showSummary();
   }
 
+  // ── safes: 4 quarter-turns of the dial (left), then the door swings open with light, rays, sparks and dust ──
+  const SAFE_DIAL_SVG = (function(){
+    let arms='';
+    for(let i=0;i<4;i++){
+      arms += '<g transform="rotate('+(i*90)+' 50 50)">'
+            +   '<line x1="45.4" y1="4" x2="45.4" y2="27"/><line x1="51.6" y1="4" x2="51.6" y2="27"/>'
+            + '</g>';
+    }
+    return '<svg viewBox="0 0 100 100" aria-hidden="true">'
+      + '<circle cx="50" cy="50" r="30" fill="rgba(0,0,0,.22)" stroke="var(--dialHi)" stroke-width="5"/>'
+      + '<circle cx="50" cy="50" r="21" fill="none" stroke="var(--dialMid)" stroke-width="3"/>'
+      + '<g stroke="var(--dialHi)" stroke-width="4" stroke-linecap="round">'+arms+'</g>'
+      + '<circle cx="50" cy="50" r="9.5" fill="var(--dialMid)" stroke="var(--dialHi)" stroke-width="2.5"/>'
+      + '<circle cx="50" cy="50" r="3.2" fill="var(--dialHi)"/>'
+      + '</svg>';
+  })();
+  const SAFE_CRACK_SVG = '<svg viewBox="0 0 180 206" preserveAspectRatio="none" aria-hidden="true">'
+    + '<path d="M-2 28 L26 44 L52 20 L84 50 L118 32 L150 62 L182 44"/>'
+    + '<path d="M-2 96 L30 82 L60 108 L94 86 L128 112 L166 90 L182 102"/>'
+    + '<path d="M-2 156 L28 174 L64 148 L100 180 L138 158 L172 184 L182 170"/>'
+    + '<path d="M50 -2 L66 38 L46 82 L72 126 L52 168 L68 208"/>'
+    + '<path d="M128 -2 L114 42 L140 86 L118 128 L144 172 L128 208"/>'
+    + '<path d="M84 50 L94 86"/><path d="M94 86 L100 180"/><path d="M60 108 L46 82"/>'
+    + '<path d="M128 112 L140 86"/><path d="M26 44 L30 82"/><path d="M150 62 L166 90"/>'
+    + '<path d="M28 174 L16 150"/><path d="M138 158 L152 130"/>'
+    + '<path d="M6 6 L26 20 L14 46 L34 60"/><path d="M160 6 L146 24 L168 40 L150 58"/>'
+    + '<path d="M8 190 L30 196 L22 170"/><path d="M170 196 L154 178 L176 160"/>'
+    + '</svg>';
+  function initSafeArt(){
+    document.querySelectorAll('#safeView .sf-cracks').forEach(el=>{ if(!el.firstChild) el.innerHTML = SAFE_CRACK_SVG; });
+    const d=$('safeDial'); if(d && !d.firstChild) d.innerHTML = SAFE_DIAL_SVG;
+  }
+  function setupSafe(b){
+    initSafeArt();
+    if(!S) return;
+    S.dial=0; S.dialBusy=false;
+    const d=$('safeDial'); if(d) d.className='safeDial';
+    const door=$('safeDoor'); if(door) door.classList.remove('open');
+    const box=$('safeBox'); if(box) box.classList.remove('tick');
+    const rays=$('safeRays'); if(rays) rays.classList.remove('on');
+    const fall=$('safeFall'); if(fall){ fall.classList.remove('drop'); void fall.offsetWidth; fall.classList.add('drop'); }
+  }
+  function safeTap(){
+    if(!S || S.phase!=='open' || !(S.box && S.box.safe)) return;
+    if(S.dialBusy || S.dial>=4) return;
+    S.dial++; S.dialBusy=true;
+    const d=$('safeDial'); if(d) d.className='safeDial r'+S.dial;
+    const box=$('safeBox'); if(box){ box.classList.remove('tick'); void box.offsetWidth; box.classList.add('tick'); }
+    setTimeout(()=>{
+      if(!S) return;
+      S.dialBusy=false;
+      if(S.dial>=4 && S.phase==='open') openSafe();
+    }, 640);
+  }
+  function openSafe(){
+    if(!S || S.phase!=='open') return;
+    stopNoise();
+    S.phase='safefire';
+    $('boxHint').style.visibility='hidden';
+    const door=$('safeDoor'); if(door) door.classList.add('open');
+    // Delay light/rays so the door opens first and the safe never looks empty.
+    setTimeout(()=>{
+      if(!S || S.phase!=='safefire') return;
+      const rays=$('safeRays'); if(rays){ rays.classList.remove('on'); void rays.offsetWidth; rays.classList.add('on'); }
+      runSafeFireworks();
+    }, 650);
+    setTimeout(()=>{ if(!S || S.phase!=='safefire') return; showRewards(); }, 3200);
+  }
+  function runSafeFireworks(){
+    const cv=$('boxFx'); if(!cv || !S) return;
+    const ctx=cv.getContext('2d'); if(!ctx) return;
+    const W=360, H=640;
+    const dpr=Math.min(2, window.devicePixelRatio||1);
+    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const obs = S.box && S.box.material==='obsidian';
+    const pal = obs
+      ? {core:'#f8f1ff', light:'#d9bcff', ray:'#e2ccff', spark:'#efe0ff', spark2:'#c9a2ff', dust:'#5b2bb5', dust2:'#8a5cf0', beam:'#d3b0ff'}
+      : {core:'#fffdf0', light:'#fff0bf', ray:'#fff5cc', spark:'#fff2b0', spark2:'#ffffff', dust:'#eadfc8', dust2:'#fff3d0', beam:'#fff8da'};
+    const bs = S.scale || 1.0;
+    const OX = 180, OY = (S.box && S.box.safe) ? 304 : 372.2 - 84*bs;
+    const DUR = 2.5;
+    const parts=[];
+    const rnd=(a,b)=>a+Math.random()*(b-a);
+    function spawnSpark(big){
+      const a = Math.random()*Math.PI*2, sp = rnd(70, big?520:300);
+      parts.push({kind:'spark', x:OX+rnd(-10,10), y:OY+rnd(-10,10), vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - rnd(10,90), r:rnd(1.2,3.2), life:rnd(.55,1.4), age:0, rot:Math.random()*6.28, rv:rnd(-7,7)});
+    }
+    function spawnDust(big){
+      const a = Math.random()*Math.PI*2, sp = rnd(20, big?170:90);
+      parts.push({kind:'dust', x:OX+rnd(-14,14), y:OY+rnd(-14,14), vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - rnd(0,40), r:rnd(10,26)*(big?1.25:1), life:rnd(.9,2.0), age:0});
+    }
+    function spawnStreak(){
+      const a = Math.random()*Math.PI*2, sp = rnd(260,620);
+      parts.push({kind:'streak', x:OX, y:OY, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, len:rnd(26,70), w:rnd(1.2,3.2), life:rnd(.28,.6), age:0});
+    }
+    for(let i=0;i<54;i++) spawnSpark(true);
+    for(let i=0;i<18;i++) spawnStreak();
+    for(let i=0;i<12;i++) spawnDust(true);
+    const t0=performance.now();
+    let last=t0, acc=0, accD=0;
+    function tick(now){
+      if(!S || S.phase!=='safefire') return;
+      const t=(now-t0)/1000;
+      const dt=Math.min(0.05, Math.max(0.001,(now-last)/1000)); last=now;
+      ctx.clearRect(0,0,W,H);
+      const env = t < 0.22 ? (t/0.22) : (t < 1.7 ? 1 : Math.max(0, 1-(t-1.7)/(DUR-1.7)));
+      // spreading beams
+      for(let i=0;i<16;i++){
+        const a = i*(Math.PI*2/16) + t*0.55 + (i%2?0.12:0);
+        const L = 130 + 300*Math.min(1, t*1.4);
+        const w = 5 + 9*Math.sin(Math.PI*Math.min(1,t/DUR));
+        const x1=OX+Math.cos(a)*38, y1=OY+Math.sin(a)*38;
+        const x2=OX+Math.cos(a)*L, y2=OY+Math.sin(a)*L;
+        const g=ctx.createLinearGradient(x1,y1,x2,y2);
+        g.addColorStop(0, hexA(pal.beam, 0.5*env));
+        g.addColorStop(0.35, hexA(pal.ray, 0.26*env));
+        g.addColorStop(1, hexA(pal.ray, 0));
+        ctx.strokeStyle=g; ctx.lineWidth=w; ctx.lineCap='round';
+        ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+      }
+      // central light
+      drawGlow(ctx, OX, OY, 120 + 170*Math.min(1, t*1.6), 0.95*env, pal.light);
+      drawGlow(ctx, OX, OY, 46 + 60*Math.min(1, t*2.2), 0.95*env, pal.core);
+      // continuous emission
+      acc += dt; while(acc > 0.008){ acc -= 0.008; spawnSpark(false); if(Math.random()<0.35) spawnStreak(); }
+      accD += dt; while(accD > 0.07){ accD -= 0.07; spawnDust(false); }
+      for(let i=parts.length-1;i>=0;i--){
+        const q=parts[i]; q.age+=dt;
+        if(q.age>=q.life){ parts.splice(i,1); continue; }
+        const k=q.age/q.life;
+        if(q.kind==='dust'){
+          q.x+=q.vx*dt; q.y+=q.vy*dt; q.vy-=6*dt;
+          const r=q.r*(1+1.6*k), a=(1-k)*0.42;
+          const g=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,r);
+          g.addColorStop(0, hexA(k<0.4?pal.dust2:pal.dust, a));
+          g.addColorStop(1, hexA(pal.dust, 0));
+          ctx.fillStyle=g; ctx.beginPath(); ctx.arc(q.x,q.y,r,0,6.2832); ctx.fill();
+          continue;
+        }
+        q.x+=q.vx*dt; q.y+=q.vy*dt;
+        if(q.kind==='spark'){
+          q.vx *= Math.max(0, 1-1.1*dt); q.vy = q.vy*Math.max(0,1-1.1*dt) + 55*dt;
+          const a=Math.max(0,1-k);
+          q.rot += q.rv*dt;
+          if(q.r>2.3) drawStar(ctx, q.x, q.y, q.r*(1.2-0.4*k)*2.2, pal.core, pal.spark, q.rot, a);
+          drawGlow(ctx, q.x, q.y, q.r*3.4, a*0.8, q.r>2?pal.spark:pal.spark2);
+        } else if(q.kind==='streak'){
+          q.vx *= Math.max(0,1-0.5*dt); q.vy *= Math.max(0,1-0.5*dt);
+          const sp=Math.hypot(q.vx,q.vy)||1;
+          const ux=q.vx/sp, uy=q.vy/sp, L=q.len*(0.5+0.7*k);
+          const a=(1-k)*0.9;
+          const g=ctx.createLinearGradient(q.x,q.y,q.x-ux*L,q.y-uy*L);
+          g.addColorStop(0, hexA(pal.core, a));
+          g.addColorStop(0.35, hexA(pal.beam, a*0.7));
+          g.addColorStop(1, hexA(pal.beam, 0));
+          ctx.strokeStyle=g; ctx.lineWidth=q.w; ctx.lineCap='round';
+          ctx.beginPath(); ctx.moveTo(q.x,q.y); ctx.lineTo(q.x-ux*L,q.y-uy*L); ctx.stroke();
+        }
+      }
+      if(t>=DUR+0.15){ parts.length=0; ctx.clearRect(0,0,W,H); S.rafFx=0; return; }
+      S.rafFx=requestAnimationFrame(tick);
+    }
+    S.rafFx=requestAnimationFrame(tick);
+  }
+
   // ── taps / close ────────────────────────────────────────────────
   function onTap(){
     if(!S) return;
     if(S.phase==='open'){
+      if(S.box && S.box.safe){ safeTap(); return; }
       if(S.box && S.box.simple){ openSimpleBox(); return; }
       if(S.anim) finishFlap();          // a quick tap skips the running flap animation
       if(S.done>=4){ launch(); return; }
@@ -14930,6 +15967,13 @@ window.showComingSoon = function(feature) {
     const wrap=$('boxWrap'); if(wrap){ wrap.classList.remove('shaking','launch','opened'); }
     $('boxGlow').className='boxGlow';
     const rays=$('boxRays'); if(rays) rays.classList.remove('on');
+    const srays=$('safeRays'); if(srays) srays.classList.remove('on');
+    const sdoor=$('safeDoor'); if(sdoor) sdoor.classList.remove('open');
+    const sdial=$('safeDial'); if(sdial) sdial.className='safeDial';
+    const sbox=$('safeBox'); if(sbox) sbox.classList.remove('tick');
+    const sfall=$('safeFall'); if(sfall) sfall.classList.remove('drop');
+    $('boxOverlay').removeAttribute('data-safe');
+    $('boxRwCount').classList.remove('last');
     const bi=$('boxImg'); if(bi) bi.style.visibility='';
     const cv=$('boxFx'); if(cv){ const c=cv.getContext('2d'); if(c) c.clearRect(0,0,cv.width,cv.height); }
     $('boxOverlay').classList.remove('show');
@@ -14967,8 +16011,10 @@ window.showComingSoon = function(feature) {
     $('boxRwDone').textContent = t.collect;
     $('boxRwCountLbl').textContent = t.left;
         S = { boxId, box:b, scale:b.scale||0.8, kind, norm, drops, done:0, anim:null, phase:'open', index:-1, ui:'single', sumRows:[],
-          raf:0, rafFx:0, noiseTimer:0, noiseSub:0 };
+          dial:0, dialBusy:false, raf:0, rafFx:0, noiseTimer:0, noiseSub:0 };
     ov.setAttribute('data-box', window.CS_BOXES[boxId] ? boxId : 'box');
+    if(b.safe){ ov.setAttribute('data-safe', b.material||'bronze'); setupSafe(b); }
+    else ov.removeAttribute('data-safe');
     $('boxHint').style.visibility='';
     $('boxTitle').style.visibility='';
     $('boxTitle').style.display='';
@@ -14976,14 +16022,18 @@ window.showComingSoon = function(feature) {
     // previous box (Big Box / Giant Box) never flashes on another box for a frame or two.
     const bImg=$('boxImg');
     bImg.style.visibility='hidden';
-    bImg.src = FRAME(b, 'box-closed');
-    const showBox = ()=>{ if(S && S.box===b) bImg.style.visibility=''; };
-    let shown=false; const reveal=()=>{ if(shown) return; shown=true; showBox(); };
-    if(bImg.decode) bImg.decode().then(reveal, reveal);
-    else bImg.addEventListener('load', reveal, {once:true});
-    bImg.addEventListener('error', reveal, {once:true});
-    setTimeout(()=>{ if(bImg.complete) reveal(); }, 2000);
+    if(!b.safe){
+      bImg.src = FRAME(b, 'box-closed');
+      const showBox = ()=>{ if(S && S.box===b) bImg.style.visibility=''; };
+      let shown=false; const reveal=()=>{ if(shown) return; shown=true; showBox(); };
+      if(bImg.decode) bImg.decode().then(reveal, reveal);
+      else bImg.addEventListener('load', reveal, {once:true});
+      bImg.addEventListener('error', reveal, {once:true});
+      setTimeout(()=>{ if(bImg.complete) reveal(); }, 2000);
+    }
     $('boxGlow').className = 'boxGlow';
+    $('boxRwCount').classList.remove('last');
+    const _sr0=$('safeRays'); if(_sr0) _sr0.classList.remove('on');
     $('boxWrap').classList.remove('shaking','launch','opened');
     $('boxStage').style.display='';
     $('boxRewards').classList.remove('show');
@@ -15058,6 +16108,9 @@ window.showComingSoon = function(feature) {
             + '<td>'+bn.min+'–'+bn.max+'</td></tr>';
     }
     html += '</table>';
+    if(b.extraChance){
+      html += '<div style="font-size:8.5px;color:#a08060;margin-top:4px;">'+T.extra+': '+b.extraChance+'% → +1</div>';
+    }
     return html;
   }
   window.renderDropChances = function(){
@@ -15065,10 +16118,10 @@ window.showComingSoon = function(feature) {
     if(!body) return;
     const lang = window.currentLang || 'en';
     const T = ({
-      en:{boxes:'BOXES', cosmetics:'COSMETICS', future:'COMING SOON', drop:'Drop', chance:'Chance', pieces:'Pieces', picks:'Picks', source:'Source', note:'* bonus roll'},
-      ro:{boxes:'CUTII', cosmetics:'COSMETICE', future:'ÎN CURÂND', drop:'Drop', chance:'Șansă', pieces:'Bucăți', picks:'Alegeri', source:'Sursă', note:'* rolă bonus'},
-      ru:{boxes:'ЯЩИКИ', cosmetics:'КОСМЕТИКА', future:'СКОРО', drop:'Дроп', chance:'Шанс', pieces:'Шт.', picks:'Выборы', source:'Источник', note:'* бонусный бросок'}
-    })[lang] || {boxes:'BOXES', cosmetics:'COSMETICS', future:'COMING SOON', drop:'Drop', chance:'Chance', pieces:'Pieces', picks:'Picks', source:'Source', note:'* bonus roll'};
+      en:{boxes:'BOXES', safes:'SAFES', cosmetics:'COSMETICS', future:'COMING SOON', drop:'Drop', chance:'Chance', pieces:'Pieces', picks:'Picks', source:'Source', note:'* bonus roll', extra:'Bonus roll'},
+      ro:{boxes:'CUTII', safes:'SEIFURI', cosmetics:'COSMETICE', future:'ÎN CURÂND', drop:'Drop', chance:'Șansă', pieces:'Bucăți', picks:'Alegeri', source:'Sursă', note:'* rolă bonus', extra:'Rolă bonus'},
+      ru:{boxes:'ЯЩИКИ', safes:'СЕЙФЫ', cosmetics:'КОСМЕТИКА', future:'СКОРО', drop:'Дроп', chance:'Шанс', pieces:'Шт.', picks:'Выборы', source:'Источник', note:'* бонусный бросок', extra:'Бонусный бросок'}
+    })[lang] || {boxes:'BOXES', safes:'SAFES', cosmetics:'COSMETICS', future:'COMING SOON', drop:'Drop', chance:'Chance', pieces:'Pieces', picks:'Picks', source:'Source', note:'* bonus roll', extra:'Bonus roll'};
     let html = '';
     // Section 1: Boxes (Box -> Giant Box)
     html += '<div class="setSection"><h3>'+T.boxes+'</h3>';
@@ -15082,7 +16135,14 @@ window.showComingSoon = function(feature) {
     html += '<div class="dropSep"></div>';
     html += dcTableForBox(window.CS_BOXES['cosmetic-bag'], lang, T);
     html += '</div>';
-    // Section 2: Cosmetics (cosmetic items + their sources)
+    // Section 2: Safes (Bronze, Silver, Gold, Obsidian)
+    html += '<div class="setSection"><h3>'+T.safes+'</h3>';
+    ['bronze-safe','silver-safe','gold-safe','obsidian-safe'].forEach((id,i)=>{
+      if(i) html += '<div class="dropSep"></div>';
+      if(window.CS_BOXES[id]) html += dcTableForBox(window.CS_BOXES[id], lang, T);
+    });
+    html += '</div>';
+    // Section 3: Cosmetics (cosmetic items + their sources)
     html += '<div class="setSection"><h3>'+T.cosmetics+'</h3>';
     const cosRows = [
       {id:'pfp',      src:window.CS_BOXES.big,    chance:10,   min:1, max:1},
@@ -15104,6 +16164,7 @@ window.showComingSoon = function(feature) {
     html += '</div>';
     body.innerHTML = html;
   };
+  try{ initSafeArt(); }catch(e){}
   try{ window.renderDropChances(); }catch(e){}
 })();
 </script>
@@ -16045,33 +17106,45 @@ window.showComingSoon = function(feature) {
   const STK_CLIP=inner=>'<svg x="4" y="4" width="112" height="112" viewBox="4 4 112 112">'+inner+'</svg>';
   const STK_BORDER='<rect x="4" y="4" width="112" height="112" rx="22" fill="none" stroke="'+STK_INK+'" stroke-width="4"/>';
   const STICKER_ART={
-    // Wins sticker: a trophy on a yellow sticker background (static).
+    // Wins sticker: a gold medal on a blue ribbon that flutters upward in the wind;
+    // the medal falls into place, settles, holds the last frame, then plays again.
     'wins-sticker-1': STK_FRAME(STK_CLIP(
-      '<circle cx="60" cy="60" r="40" fill="#ffd23f" stroke="'+STK_INK+'" stroke-width="4"/>'
-      +'<rect x="50" y="95" width="20" height="12" rx="3" fill="'+STK_INK+'"/>'
-      +'<rect x="40" y="105" width="40" height="6" rx="3" fill="'+STK_INK+'"/>'
-      +'<path d="M40 40 L60 25 L80 40 L75 80 L45 80 Z" fill="#f1c40f" stroke="'+STK_INK+'" stroke-width="3"/>'
-      +'<text x="60" y="62" text-anchor="middle" font-size="22" font-weight="bold" fill="'+STK_INK+'">W</text>'
-      , '#fff8e7')+STK_BORDER, '#fff8e7'),
-    // 1. Laugh: a hand points at the viewer, the mouth opens and closes, noise lines pop beside it
+      '<g class="w1wind w1w1" stroke="#78bdf0" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M18 81 q8 -4 15 -2"/></g>'
+      +'<g class="w1wind w1w2" stroke="#78bdf0" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M13 66 q7 -3 12 -1"/></g>'
+      +'<g class="w1wind w1w3" stroke="#78bdf0" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M98 85 q-8 -4 -15 -2"/></g>'
+      +'<g class="w1drop">'
+      +'<g class="w1ribL">'
+      +'<path d="M54 56 C50 45 40 41 40 32 C40 24 46 17 40 8 L46 11 L51 4 C55 13 50 21 49 29 C48 37 58 43 61 54 Z" fill="#4fb2f7" stroke="'+STK_INK+'" stroke-width="3.2" stroke-linejoin="round"/>'
+      +'<path d="M54 50 C51 43 44 38 45 31 C46 26 49 21 47 15" fill="none" stroke="#b5e2ff" stroke-width="2.2" stroke-linecap="round"/>'
+      +'</g>'
+      +'<g class="w1ribR">'
+      +'<path d="M56 54 C62 46 68 41 70 32 C72 24 68 17 73 8 L78 13 L84 7 C86 16 80 24 79 31 C78 40 70 46 64 55 Z" fill="#2f8fe8" stroke="'+STK_INK+'" stroke-width="3.2" stroke-linejoin="round"/>'
+      +'<path d="M62 49 C66 43 72 39 74 32 C76 25 73 19 76 13" fill="none" stroke="#9fd8ff" stroke-width="2.2" stroke-linecap="round"/>'
+      +'</g>'
+      +'<g transform="translate(64 73) rotate(-30) scale(1 .85)">'
+      +'<circle r="22" fill="#efaa12" stroke="'+STK_INK+'" stroke-width="3.8"/>'
+      +'<circle r="17" fill="#ffe27a" stroke="'+STK_INK+'" stroke-width="2"/>'
+      +'<path d="M-16 -11 A 19.4 19.4 0 0 1 -5 -18" stroke="#fff6c6" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+      +'<path d="M 0.0 -12.5 L 3.1 -4.2 L 11.9 -3.9 L 4.9 1.6 L 7.3 10.1 L 0.0 5.2 L -7.3 10.1 L -4.9 1.6 L -11.9 -3.9 L -3.1 -4.2 Z" fill="#ffc21a" stroke="'+STK_INK+'" stroke-width="2.2" stroke-linejoin="round"/>'
+      +'</g>'
+      +'</g>'
+      +'<g class="w1spark w1sp1" transform="translate(26 31)"><path d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z" fill="#fff1a6" stroke="'+STK_INK+'" stroke-width="1.8" stroke-linejoin="round"/></g>'
+      +'<g class="w1spark w1sp2" transform="translate(95 51)"><path d="M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3 Z" fill="#fff1a6" stroke="'+STK_INK+'" stroke-width="1.6" stroke-linejoin="round"/></g>'
+    , '#eef6ff')+STK_BORDER, '#eef6ff'),
+    // 1. Laugh: a hand like 🫵 points at the viewer from the left (centred on the horizontal axis),
+    //    the head sits slightly right of the vertical centre, the mouth opens and closes, noise lines pop beside it
     s1: STK_FRAME(STK_CLIP(
-      '<g class="s1face"><circle cx="52" cy="48" r="27" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
-      +'<path d="M37 43 q7 -10 14 0" fill="none" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/>'
-      +'<path d="M53 43 q7 -10 14 0" fill="none" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/></g>'
+      '<g class="s1face"><circle cx="70" cy="46" r="23" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
+      +'<path d="M58 40 q6 -9 12 0" fill="none" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/>'
+      +'<path d="M72 40 q6 -9 12 0" fill="none" stroke="'+STK_INK+'" stroke-width="4" stroke-linecap="round"/></g>'
       +'<g class="s1noise" stroke="'+STK_INK+'" stroke-width="3" stroke-linecap="round" fill="none">'
-      +'<path d="M25 63 l-7 -3"/><path d="M26 70 l-8 1"/><path d="M27 77 l-7 4"/>'
-      +'<path d="M79 63 l7 -3"/><path d="M78 70 l8 1"/><path d="M77 77 l7 4"/></g>'
-      +'<g class="s1mouth"><path d="M39 59 q13 -3 26 0 q1 21 -13 21 q-14 0 -13 -21 z" fill="#5b1a1a" stroke="'+STK_INK+'" stroke-width="4" stroke-linejoin="round"/>'
-      +'<ellipse cx="52" cy="75" rx="7" ry="4" fill="#ff6b6b"/></g>'
-      +'<g class="s1hand">'
-      +'<rect x="20" y="99" width="60" height="17" rx="8.5" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
-      +'<rect x="44" y="85" width="10" height="22" rx="5" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="3.5"/>'
-      +'<rect x="54" y="87" width="10" height="20" rx="5" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="3.5"/>'
-      +'<rect x="64" y="90" width="10" height="17" rx="5" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="3.5"/>'
-      +'<path d="M42 103 q12 -5 30 0 q9 3 7 8 q-3 5 -11 4 l-21 -2 q-9 -3 -5 -10 z" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4" stroke-linejoin="round"/>'
-      +'<ellipse cx="27" cy="92" rx="9" ry="12" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
-      +'<ellipse cx="27" cy="88" rx="5.5" ry="7.5" fill="#FFE98A" stroke="'+STK_INK+'" stroke-width="3"/>'
-      +'</g>', '#fff4d6')+STK_BORDER, '#fff4d6'),
+      +'<path d="M98 56 l7 -3"/><path d="M99 63 l8 1"/><path d="M98 70 l7 4"/></g>'
+      +'<g class="s1mouth"><path d="M56 57 q14 -3 28 0 q1 21 -14 21 q-15 0 -14 -21 z" fill="#5b1a1a" stroke="'+STK_INK+'" stroke-width="4" stroke-linejoin="round"/>'
+      +'<ellipse cx="70" cy="73" rx="7.5" ry="4" fill="#ff6b6b"/></g>'
+      +'<g class="s1hand"><g transform="translate(26 60) scale(1.08) translate(-18.5 -18.5)">'
+      +'<path d="M4 18.406c0 .39-.091.775-.265 1.124l-1.376 2.752a4.646 4.646 0 0 0 .586 5.051l2.209 2.651a4.64 4.64 0 0 0 2.1 1.433l6.277 2.092a4.643 4.643 0 0 0 2.938 0l2.328-.776a4.644 4.644 0 0 0 2.938-2.938L22 29s4.637-.971 4.281-2.676C26.281 26.324 28 28 30 26c1.067-1.067 2.134-2.419 2.897-3.448a4.646 4.646 0 0 0 .879-3.343l-.278-2.223a6.373 6.373 0 0 0-4.309-5.256L27 11l-3.071-2.628c.604-3.273-1.159-5.437-3.935-5.702-1.709-.163-4.741.595-4.863 3.545a.98.98 0 0 1-.732.907L11 8l-2.086.834A4.636 4.636 0 0 0 6 13.139c0 .561-.166 1.11-.478 1.578L4.78 15.83A4.64 4.64 0 0 0 4 18.406z" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="3" stroke-linejoin="round"/>'
+      +'<path d="M21.901 28.977c.038 0 .07.018.107.022L22 29l-.266.797a4.62 4.62 0 0 1-.6 1.18H19.62a13.76 13.76 0 0 1-8.951-3.312l-3.418-2.929a.999.999 0 1 1 1.301-1.518l3.418 2.929a11.766 11.766 0 0 0 7.65 2.83h2.281zm4.546-13.872a1 1 0 0 0-1.342.447l-1 2-.013.028-1.96-.795a8.315 8.315 0 0 1-2.767-1.834l-2.659-2.659a.999.999 0 1 0-1.414 1.414l2.659 2.659a10.305 10.305 0 0 0 3.429 2.273l1.957.794c-.8 2.435-.573 4.309-.055 5.627l-2.313-.619a11.776 11.776 0 0 1-5.112-2.999l-4.65-4.65a.999.999 0 1 0-1.414 1.414l4.65 4.65a13.797 13.797 0 0 0 5.997 3.514l4.408 1.178a1.14 1.14 0 0 0 1.277-.501 1.116 1.116 0 0 0-.136-1.357c-.675-.728-1.986-2.747-.478-6.4.007-.016.02-.028.026-.044.006-.015.003-.03.008-.045.103-.244.219-.496.348-.754l1-2a.998.998 0 0 0-.446-1.341zm3.377 5.39c-.784-.61-1.705.573-.922 1.184 1.458 1.136 1.119 2.814 2.152 2.814 1.674 0 .105-2.958-1.23-3.998zM17.35 6.031c1.536-.751 3.074-.775 4.736.013.723.341.567-2.022-2.356-2.073-2.903-.078-3.12 2.418-2.38 2.06zm2.06 4.679c2.963.122 4.646-1.791 4.38-3.125-.044-.361-.675-.348-.738-.118-.426 1.559-3.573 2.456-5.686 1.104-1.614-1.012-.985-1.702-1.654-1.716-1.235-.022.121 3.823 3.698 3.855z" fill="'+STK_INK+'"/></g></g>'
+    , '#fff4d6')+STK_BORDER, '#fff4d6'),
     // 2. Phew: the drop on the left rolls down, the hand on the right strokes the head, "phew" comes out
     s2: STK_FRAME(STK_CLIP(
       '<circle cx="48" cy="66" r="26" fill="'+STK_Y+'" stroke="'+STK_INK+'" stroke-width="4"/>'
@@ -16169,7 +17242,7 @@ window.showComingSoon = function(feature) {
   };
   window.csStickerSVG=function(id){ return STICKER_ART[id]||''; };
   const STICKER_DEFS=[
-    {id:'wins-sticker-1', added:7, name:'Wins Trophy', unlocked:false, dur:2.1, winsOnly:true},
+    {id:'wins-sticker-1', added:7, name:'Achieved Medal', unlocked:false, dur:2.4, winsOnly:true},
     {id:'s1', added:1, name:'Laugh', unlocked:false, dur:2.1},
     {id:'s2', added:2, name:'Phew', unlocked:false, dur:2.3},
     {id:'s3', added:3, name:'Tired', unlocked:false, dur:2.1},
@@ -16336,6 +17409,17 @@ window.showComingSoon = function(feature) {
     pieceOrnaments[piece]=prev;
   }
   window.csDrawOrnPreview=drawPreview;
+  // Real picture of one ornament: its own art file when it has one, otherwise the
+  // ornament drawn on a piece (Golden Aura). Never a generic stand-in icon.
+  window.csOrnArtSrc=function(ornId, size){
+    const def=ORNAMENT_DEFS.find(o=>o.id===ornId);
+    if(def && def.icon) return def.icon;
+    try{
+      const cv=document.createElement('canvas');
+      drawPreview(cv, 'P', pieceSkinOf('P'), ornId, size||96);
+      return cv.toDataURL('image/png');
+    }catch(e){ return ''; }
+  };
 
   // ── drawer: slots view ──
   window.csCosRefresh=function(){
@@ -16351,7 +17435,7 @@ window.showComingSoon = function(feature) {
     const op=document.getElementById('sdSlotOrnPic'), ov=document.getElementById('sdSlotOrnVal');
     if(op){
       if(!orn) op.innerHTML='<span style="font-size:20px;color:#5d4037;">∅</span>';
-      else if(orn==='golden-aura') op.innerHTML='<div class="sdSlotAura">✨</div>';
+      else if(orn==='golden-aura' && window.csOrnArtSrc) op.innerHTML='<img class="sdSlotImg" src="'+window.csOrnArtSrc(orn,96)+'" alt="">';
       else { const def=ORNAMENT_DEFS.find(o=>o.id===orn); op.innerHTML='<img class="sdSlotImg" src="'+esc(def&&def.icon||'')+'" alt="">'; }
     }
     if(ov) ov.textContent = orn ? tr('orn.'+orn, orn) : tr('cos.none','None');
@@ -16434,8 +17518,8 @@ window.showComingSoon = function(feature) {
         const dis=!ornUnl || !!usedOn;
         const item=document.createElement('button'); item.type='button';
         item.className='cosItem'+(on?' on':'')+(dis?' disabled':'');
-        if(o.id==='golden-aura'){
-          const au=document.createElement('div'); au.style.cssText='width:54px;height:54px;display:flex;align-items:center;justify-content:center;font-size:26px;filter:drop-shadow(0 0 8px rgba(255,200,60,.9));'; au.textContent='✨'; item.appendChild(au);
+        if(o.id==='golden-aura' && window.csOrnArtSrc){
+          const im=document.createElement('img'); im.src=window.csOrnArtSrc(o.id,96); im.alt=''; im.style.cssText='width:54px;height:54px;object-fit:contain;'; item.appendChild(im);
         } else {
           const cv=document.createElement('canvas'); item.appendChild(cv);
           drawPreview(cv, piece, pieceSkinOf(piece), o.id, 54);
@@ -16510,6 +17594,9 @@ window.showComingSoon = function(feature) {
     head.innerHTML='<span class="catSecIcon">'+catSecIcon(key)+'</span><span>'+esc(tr(titleKey,titleKey))+'</span><span class="catArrow">⌄</span>';
     const body=document.createElement('div'); body.className='catSecBody';
     buildBody(body);
+    if(!body.querySelector('.catItem')){
+      body.innerHTML='<div class="cosEmpty">'+esc(tr('cos.nothingHere','Nothing here yet'))+'</div>';
+    }
     // count items in the header
     const cnt=document.createElement('span'); cnt.className='catCount'; cnt.textContent='('+body.querySelectorAll('.catItem').length+')';
     head.children[1].appendChild(cnt);
@@ -16665,7 +17752,10 @@ window.showComingSoon = function(feature) {
     try{ return localStorage.getItem('chessstar_acct_code') || window.myCode || ''; }catch(e){ return window.myCode||''; }
   }
   function parcelBoxId(id){
-    return id==='giant-box' ? 'giant' : (id==='big-box' ? 'big' : (id==='makeup-pouch' ? 'makeup-pouch' : (id==='cosmetic-bag' ? 'cosmetic-bag' : 'box')));
+    if(id==='giant-box') return 'giant';
+    if(id==='big-box') return 'big';
+    if(id==='makeup-pouch'||id==='cosmetic-bag'||id==='bronze-safe'||id==='silver-safe'||id==='gold-safe'||id==='obsidian-safe') return id;
+    return 'box';
   }
   function parcelBoxInfo(id){
     const b=window.CS_BOXES && window.CS_BOXES[parcelBoxId(id)], l=window.currentLang||'en';
@@ -16685,10 +17775,22 @@ window.showComingSoon = function(feature) {
     if(cb) pendingCb=cb;
     if(loading) return;
     loading=true;
+    const asked = code;
     fetch('/api/account/parcels?code='+encodeURIComponent(code))
       .then(r=>r.json())
-      .then(j=>{ loading=false; lastCode=code; parcels=Array.isArray(j&&j.parcels)?j.parcels:[]; const c=pendingCb; pendingCb=null; updateBadges(); if(c) c(); })
-      .catch(()=>{ loading=false; if(!Array.isArray(parcels)) parcels=[]; const c=pendingCb; pendingCb=null; updateBadges(); if(c) c(); });
+      .then(j=>{
+        loading=false;
+        const now = acctCode();
+        // Ignore stale response if the account changed meanwhile.
+        if(asked !== now){ const c=pendingCb; pendingCb=null; if(now) loadParcels(now, c||undefined); return; }
+        lastCode=asked; parcels=Array.isArray(j&&j.parcels)?j.parcels:[]; const c=pendingCb; pendingCb=null; updateBadges(); if(c) c();
+      })
+      .catch(()=>{
+        loading=false;
+        const now = acctCode();
+        if(asked !== now){ const c=pendingCb; pendingCb=null; if(now) loadParcels(now, c||undefined); return; }
+        if(!Array.isArray(parcels)) parcels=[]; const c=pendingCb; pendingCb=null; updateBadges(); if(c) c();
+      });
   }
   // ── badges: red "!" on the menu button (3 lines), then on the Inbox tab in the drawer ──
   function drawerIsOpen(){
@@ -16881,7 +17983,12 @@ window.showComingSoon = function(feature) {
   window.csInboxTab=function(t){ tab = t==='chats' ? 'chats' : 'package'; render(); };
   window.csInboxRefresh=function(){
     const code=acctCode();
-    if(code!==lastCode){ lastCode=code; parcels=null; }
+    if(code!==lastCode){ lastCode=code; parcels=null; loading=false; pendingCb=null; }
+    // When account switched, always clear stale list and reload for the current account.
+    if(code && (parcels===null)){
+      render();
+      return;
+    }
     render();
   };
   // Move the "!" from the 3 lines to the Inbox tab when the drawer opens.
@@ -17124,6 +18231,204 @@ window.showComingSoon = function(feature) {
       setTimeout(()=>{ b.remove(); }, dur+COLLAPSE_MS+120);
     });
   }
+})();
+</script>
+<script>
+// v0.13 — profile header tabs (Cosmetics / Inventory) for own profile and SEE-ACC
+(function(){
+  'use strict';
+  const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  // Everything this account has unlocked (cosmetic ids + inventory counts).
+  // PFP and sticker are cosmetics only, never inventory items.
+  window.csCollectOwnUnlocks = function(){
+    const cosmetics = [];
+    try{ (window.csPfpList||[]).forEach(p=>{ if(window.csPfpUnlocked && window.csPfpUnlocked(p)) cosmetics.push('pfp:'+p.id); }); }catch(e){}
+    try{ (window.csStickerDefs||[]).forEach(s=>{ if(window.csIsStickerUnlocked && window.csIsStickerUnlocked(s.id)) cosmetics.push('sticker:'+s.id); }); }catch(e){}
+    try{ (window.csOrnamentDefs||[]).forEach(o=>{ if(window.csIsOrnamentUnlocked && window.csIsOrnamentUnlocked(o.id)) cosmetics.push('orn:'+o.id); }); }catch(e){}
+    try{
+      (window.csUnlockedSkins||new Set()).forEach(k=>{
+        const s = String(k), i = s.indexOf(':');
+        if(i<=0) return;
+        const piece = s.slice(0,i), skinId = s.slice(i+1);
+        if(piece && skinId) cosmetics.push('skin:'+skinId+':'+piece);
+      });
+    }catch(e){}
+    const items = {};
+    try{ const inv = window.csGetInventory ? window.csGetInventory() : {}; Object.keys(inv).forEach(k=>{ if(k==='pfp'||k==='sticker') return; const n=parseInt(inv[k],10)||0; if(n>0) items[k]=n; }); }catch(e){}
+    return { cosmetics, items };
+  };
+
+  // Send own unlocks to the server so SEE-ACC can show them (debounced).
+  let pushT = null;
+  window.csPushUnlocks = function(){
+    if(pushT) clearTimeout(pushT);
+    pushT = setTimeout(()=>{
+      pushT = null;
+      let code = ''; try{ code = localStorage.getItem('chessstar_acct_code') || window.myCode || ''; }catch(e){}
+      code = String(code||'').replace(/^#+/,'').trim();
+      if(!code) return;
+      const u = window.csCollectOwnUnlocks();
+      fetch('/api/account/sync-wins',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,cosmetics:u.cosmetics,items:u.items})}).catch(()=>{});
+    }, 400);
+  };
+
+  // Push after every unlock / item gain.
+  ['csUnlockPfp','csUnlockSticker','csUnlockOrnament','csUnlockSkin'].forEach(fn=>{
+    const orig = window[fn];
+    if(typeof orig !== 'function') return;
+    window[fn] = function(){ const r = orig.apply(this, arguments); try{ window.csPushUnlocks(); }catch(e){} return r; };
+  });
+  if(typeof window.csAddItem === 'function'){
+    const origAdd = window.csAddItem;
+    window.csAddItem = function(){ const r = origAdd.apply(this, arguments); try{ window.csPushUnlocks(); }catch(e){} return r; };
+  }
+  setTimeout(()=>{ try{ window.csPushUnlocks(); }catch(e){} }, 800);
+
+  // One cosmetic id -> {name, pic}
+  window.csUnlockEntry = function(id){
+    const s = String(id||''), i = s.indexOf(':');
+    const kind = i>=0 ? s.slice(0,i) : s, key = i>=0 ? s.slice(i+1) : '';
+    if(kind==='pfp' && key) return { name: (window.csPfpName?window.csPfpName(key):key), pic: '<img src="/icons/pfp/'+encodeURIComponent(key)+'.webp" alt="">' };
+    if(kind==='sticker' && key){
+      const d = (window.csStickerDefs||[]).find(x=>x.id===key);
+      const svg = window.csStickerSVG ? window.csStickerSVG(key) : '';
+      return { name: (d&&d.name)||key, pic: svg || '<img src="/icons/items/sticker.webp" alt="">' };
+    }
+    if(kind==='orn' && key){
+      const d = (window.csOrnamentDefs||[]).find(x=>x.id===key);
+      const nm = (typeof window.tr==='function') ? window.tr('orn.'+key, key) : key;
+      const src = (window.csOrnArtSrc && window.csOrnArtSrc(key,96)) || (d&&d.icon) || '';
+      return { name: nm, pic: src ? '<img src="'+esc(src)+'" alt="">' : '' };
+    }
+    if(kind==='skin' && key){
+      const parts = key.split(':');
+      const skinId = parts[0], pieceRaw = parts[1];
+      const d = (typeof SKIN_DEFS!=='undefined' ? SKIN_DEFS : []).find(x=>x.id===skinId);
+      let piece = pieceRaw;
+      if(!piece){ try{ piece = Object.keys(pieceSkins).find(t=>pieceSkins[t]===skinId) || ''; }catch(e){} }
+      const P = String(piece||'P').toUpperCase();
+      const pn = ({P:'Pawn',R:'Rook',N:'Knight',B:'Bishop',Q:'Queen',K:'King'})[P] || 'Pawn';
+      const art = ({P:'pawn',R:'rook',N:'knight',B:'bishop',Q:'queen',K:'king'})[P] || 'pawn';
+      return { name: ((d&&d.name)||skinId)+' '+pn, pic: '<img src="/icons/wyrdwood-'+art+'-w.png" alt="">' };
+    }
+    return null;
+  };
+  function itemEntry(id, qty){
+    let it = null;
+    try{ (window.csItemGroups||[]).forEach(g=>(g.items||[]).forEach(x=>{ if(x.id===id) it=x; })); }catch(e){}
+    if(!it) return null;
+    return { name: it.name, qty: qty, pic: '<img src="/icons/items/'+encodeURIComponent(id)+'.webp" alt="">' };
+  }
+
+  let tabCtx = null;
+  function panelOf(scope){ return document.getElementById(scope==='me' ? 'csUnlockPanel' : 'v08FrUnlockPanel'); }
+  function clearTabOn(scope){
+    const sel = scope==='me' ? '#profHeadCol .profTab' : '#v08FrProfTabs .profTab';
+    document.querySelectorAll(sel).forEach(b=>b.classList.remove('on'));
+  }
+  window.csCloseUnlockList = function(){
+    const a = panelOf('me'), b = panelOf('other');
+    if(a) a.classList.remove('show');
+    if(b) b.classList.remove('show');
+    clearTabOn('me'); clearTabOn('other');
+    tabCtx = null;
+  };
+  const COS_ICON = {
+    skins:'<img src="/icons/items/skin.webp" alt="" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;object-fit:contain;">',
+    ornaments:'<img src="/icons/items/ornament.webp" alt="" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;object-fit:contain;">',
+    pfp:'<img src="/icons/items/pfp.webp" alt="" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;object-fit:contain;">',
+    stickers:'<img src="/icons/items/sticker.webp" alt="" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;object-fit:contain;">'
+  };
+  const COS_SECS = [
+    {key:'skins', titleKey:'cos.skins'},
+    {key:'ornaments', titleKey:'cos.ornaments'},
+    {key:'pfp', titleKey:'cos.pfp'},
+    {key:'stickers', titleKey:'cos.stickers'}
+  ];
+  function trTxt(key, fb){ return (typeof window.tr === 'function') ? window.tr(key, fb) : fb; }
+  // One collapsible category, same look as the catalog.
+  function makeSection(title, icon, cells){
+    const sec = document.createElement('div');
+    sec.className = 'catSection collapsed';
+    const head = document.createElement('div'); head.className = 'catSecHead';
+    head.innerHTML = (icon ? '<span class="catSecIcon">'+icon+'</span>' : '') + '<span>'+esc(title)+'<span class="catCount">('+cells.length+')</span></span><span class="catArrow">⌄</span>';
+    const body = document.createElement('div'); body.className = 'catSecBody';
+    if(cells.length){
+      const grid = document.createElement('div'); grid.className = 'csUnlockGrid';
+      cells.forEach(e=>{
+        const c = document.createElement('div'); c.className = 'csUnCell';
+        c.innerHTML = '<div class="csUnPic">'+e.pic+'</div><div class="csUnName">'+esc(e.name)+'</div>'+(e.qty!=null ? '<div class="csUnQty">×'+esc(e.qty)+'</div>' : '');
+        grid.appendChild(c);
+      });
+      body.appendChild(grid);
+    } else {
+      const em = document.createElement('div'); em.className = 'csUnNothing';
+      em.textContent = trTxt('cos.nothingHere','Nothing here yet');
+      body.appendChild(em);
+    }
+    head.onclick = ()=>{ sec.classList.toggle('collapsed'); };
+    sec.appendChild(head); sec.appendChild(body);
+    return sec;
+  }
+  function renderList(panel, kind, data){
+    const list = panel.querySelector('.csUnlockList');
+    if(!list) return;
+    panel._csKind = kind; panel._csData = data;
+    list.innerHTML = '';
+    if(kind==='cos'){
+      const byKind = {};
+      const PREFIX_TO_SEC = { pfp:'pfp', sticker:'stickers', orn:'ornaments', skin:'skins' };
+      ((data && data.cosmetics) || []).forEach(id=>{
+        const s = String(id), i = s.indexOf(':');
+        const k = PREFIX_TO_SEC[i>=0 ? s.slice(0,i) : s];
+        if(!k) return;
+        const e = window.csUnlockEntry(id); if(!e) return;
+        (byKind[k] || (byKind[k]=[])).push(e);
+      });
+      COS_SECS.forEach(def=>{
+        list.appendChild(makeSection(trTxt(def.titleKey, def.key), COS_ICON[def.key], byKind[def.key]||[]));
+      });
+    } else {
+      const items = (data && data.items) || {};
+      (window.csItemGroups||[]).forEach(g=>{
+        const cells = [];
+        (g.items||[]).forEach(it=>{
+          const q = parseInt(items[it.id],10)||0;
+          if(q>0){ const e = itemEntry(it.id, q); if(e) cells.push(e); }
+        });
+        list.appendChild(makeSection(trTxt(g.i18n, g.title), '', cells));
+      });
+    }
+  }
+  window.csRefreshUnlockPanel = function(){
+    if(!tabCtx) return;
+    const p = panelOf(tabCtx.scope);
+    if(!p || !p.classList.contains('show') || !p._csKind) return;
+    renderList(p, p._csKind, p._csData);
+  };
+  window.csProfTabClick = function(scope, btn, kind){
+    const panel = panelOf(scope);
+    if(!panel) return;
+    const key = scope==='me' ? 'me' : ('o:'+(window._csSeeAccPid||''));
+    const same = panel.classList.contains('show') && tabCtx && tabCtx.scope===scope && tabCtx.kind===kind && tabCtx.key===key;
+    if(same){ window.csCloseUnlockList(); return; }
+    const other = scope==='me' ? 'other' : 'me';
+    const op = panelOf(other); if(op) op.classList.remove('show');
+    clearTabOn(other);
+    clearTabOn(scope);
+    if(btn) btn.classList.add('on');
+    tabCtx = { scope, kind, key };
+    panel.classList.add('show');
+    panel._csKind = null; panel._csData = null;
+    if(scope==='me'){ renderList(panel, kind, window.csCollectOwnUnlocks()); return; }
+    const list = panel.querySelector('.csUnlockList'); if(list) list.innerHTML='<div class="csUnNothing">…</div>';
+    const pid = window._csSeeAccPid || '';
+    fetch('/api/account/unlocks?pid='+encodeURIComponent(pid)).then(r=>r.ok?r.json():null).catch(()=>null).then(data=>{
+      if(!tabCtx || tabCtx.scope!=='other' || tabCtx.kind!==kind || tabCtx.key!==key) return;
+      renderList(panel, kind, data || {cosmetics:[],items:{}});
+    });
+  };
 })();
 </script>
 </body>
