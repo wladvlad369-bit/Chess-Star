@@ -160,6 +160,30 @@ function ensureTestParcels(a) {
       }
     }
   }
+  // Craft test kit for the account #7XP38WZB7TG5F: one package with crafting
+  // ingredients. Claiming it adds the items to the account inventory.
+  if (code === "7XP38WZB7TG5F") {
+    const hasKit = a.parcels.some((p) => p && p.test === "craft-kit");
+    if (!hasKit) {
+      const KIT = {
+        "sheet-of-paper": 500, "stellar-point": 60, "coal": 100, "matter": 20,
+        "amethyst": 60, "gleam": 10, "brighty": 10, "key": 10, "power-key": 5,
+        "thytsfire": 6, "bronze": 20, "silver": 20, "gold": 20, "obsidian": 20,
+        "nova": 50, "xp-book": 5, "emerald": 50, "marble": 100, "totem": 2, "potion": 2,
+      };
+      a.parcels.push({
+        id: "p_craftkit_oh",
+        from: "ChessStar",
+        test: "craft-kit",
+        kind: "items",
+        title: "Craft kit",
+        createdAt: Date.now(),
+        items: Object.keys(KIT).map((id) => ({ id, qty: KIT[id], left: KIT[id] })),
+      });
+      a.parcel_seeded = true;
+      changed = true;
+    }
+  }
   return changed;
 }
 
@@ -565,7 +589,7 @@ app.post("/api/account/login", async (req, res, next) => {
     }
     ensureTestParcels(a);
     await touch(a);
-    res.json({ code: a.code, pid: pidFor(a.code), name: a.name, color: a.color, icon: a.icon||"", wins: a.wins, losses: a.losses||0, draws: a.draws||0, winrate: winrateOf(a), streak: a.streak||0, best_streak: a.best_streak||0, trophies: a.trophies||0, claims: a.claims || { wins: [], trophies: [] }, unlocked_pieces: a.unlocked_pieces || [] });
+    res.json({ code: a.code, pid: pidFor(a.code), name: a.name, color: a.color, icon: a.icon||"", wins: a.wins, losses: a.losses||0, draws: a.draws||0, winrate: winrateOf(a), streak: a.streak||0, best_streak: a.best_streak||0, trophies: a.trophies||0, claims: a.claims || { wins: [], trophies: [] }, unlocked_pieces: a.unlocked_pieces || [], items: (a.items && typeof a.items === "object" && !Array.isArray(a.items)) ? a.items : {} });
   } catch (e) { next(e); }
 });
 
@@ -576,7 +600,7 @@ app.get("/api/account/me", async (req, res, next) => {
     if (!a) return res.status(404).json({ error: "Not found" });
     ensureTestParcels(a);
     await touch(a);
-    res.json({ code: a.code, pid: pidFor(a.code), name: a.name, color: a.color, icon: a.icon||"", wins: a.wins, losses: a.losses||0, draws: a.draws||0, winrate: winrateOf(a), streak: a.streak||0, best_streak: a.best_streak||0, trophies: a.trophies||0, claims: a.claims || { wins: [], trophies: [] }, unlocked_pieces: a.unlocked_pieces || [] });
+    res.json({ code: a.code, pid: pidFor(a.code), name: a.name, color: a.color, icon: a.icon||"", wins: a.wins, losses: a.losses||0, draws: a.draws||0, winrate: winrateOf(a), streak: a.streak||0, best_streak: a.best_streak||0, trophies: a.trophies||0, claims: a.claims || { wins: [], trophies: [] }, unlocked_pieces: a.unlocked_pieces || [], items: (a.items && typeof a.items === "object" && !Array.isArray(a.items)) ? a.items : {} });
   } catch (e) { next(e); }
 });
 
@@ -586,7 +610,9 @@ app.get("/api/account/parcels", async (req, res, next) => {
   try {
     const code = typeof req.query.code === "string" ? normalizeCode(req.query.code) : "";
     const a = await storage.get(code);
-    if (!a) return res.json({ parcels: [] });
+    // Unknown account: 404, so the client keeps its last known Package list
+    // instead of treating the answer as "no packages".
+    if (!a) return res.status(404).json({ error: "Not found" });
     if (ensureTestParcels(a)) await storage.save(a);
     res.json({ parcels: a.parcels || [] });
   } catch (e) { next(e); }
@@ -611,6 +637,42 @@ app.post("/api/account/parcel/use", async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+// POST /api/account/parcel/drop — remember what fell out of an opened parcel item
+// (safes / boxes) on the account, so VIEW still shows the drops after a reload or
+// on another device.
+app.post("/api/account/parcel/drop", async (req, res, next) => {
+  try {
+    const code = req.body && typeof req.body.code === "string" ? normalizeCode(req.body.code) : "";
+    const parcelId = req.body && typeof req.body.parcelId === "string" ? req.body.parcelId : "";
+    const itemId = req.body && typeof req.body.itemId === "string" ? req.body.itemId : "";
+    const drops = Array.isArray(req.body && req.body.drops) ? req.body.drops.slice(0, 80) : [];
+    if (!code || !parcelId || !itemId || !drops.length) return res.status(400).json({ error: "Bad drop" });
+    const a = await storage.get(code);
+    if (!a) return res.status(404).json({ error: "Not found" });
+    a.parcels = Array.isArray(a.parcels) ? a.parcels : [];
+    const parcel = a.parcels.find((p) => p.id === parcelId);
+    if (!parcel) return res.status(404).json({ error: "Parcel not found" });
+    parcel.dropLog = Array.isArray(parcel.dropLog) ? parcel.dropLog : [];
+    const n = parcel.dropLog.filter((e) => e && e.itemId === itemId).length + 1;
+    parcel.dropLog.push({
+      itemId,
+      boxId: String(req.body.boxId || "").slice(0, 40),
+      n,
+      at: Date.now(),
+      drops: drops.map((d) => ({
+        id: String((d && d.id) || "").slice(0, 40),
+        qty: Math.max(1, parseInt(d && d.qty, 10) || 1),
+        rewardType: String((d && d.rewardType) || "").slice(0, 20),
+        rewardId: String((d && d.rewardId) || "").slice(0, 60),
+        rewardPiece: String((d && d.rewardPiece) || "").slice(0, 4),
+      })),
+    });
+    if (parcel.dropLog.length > 200) parcel.dropLog = parcel.dropLog.slice(-200);
+    await storage.save(a);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
 // POST /api/account/parcel/claim — claim a "New pieces" package: unlocks the
 // pieces it contains and keeps the parcel in Package as history (items left=0).
 app.post("/api/account/parcel/claim", async (req, res, next) => {
@@ -626,8 +688,22 @@ app.post("/api/account/parcel/claim", async (req, res, next) => {
     if (!parcel) return res.status(404).json({ error: "Parcel not found" });
     let changed = false;
     const claimed = [];
+    const isItems = parcel.kind === "items";
     (parcel.items || []).forEach((it) => {
       if (!it || (it.left || 0) <= 0) return;
+      if (isItems) {
+        // Item package: add every remaining item to the account inventory.
+        const id = String(it.id || "").slice(0, 40);
+        if (!id) return;
+        if (!a.items || typeof a.items !== "object" || Array.isArray(a.items)) a.items = {};
+        const add = Math.max(0, Math.floor(Number(it.left) || 0));
+        if (!add) return;
+        a.items[id] = Math.min(1000000, (parseInt(a.items[id], 10) || 0) + add);
+        claimed.push(id);
+        it.left = 0;
+        changed = true;
+        return;
+      }
       const m = /^piece-([PRNBQK])$/.exec(String(it.id || ""));
       if (!m) return;
       const t = m[1];
@@ -639,7 +715,37 @@ app.post("/api/account/parcel/claim", async (req, res, next) => {
     if (!changed) return res.status(400).json({ error: "Nothing to claim" });
     parcel.claimedAt = Date.now();
     await storage.save(a);
-    res.json({ ok: true, claimed, unlocked_pieces: a.unlocked_pieces, parcels: a.parcels });
+    res.json({ ok: true, claimed, unlocked_pieces: a.unlocked_pieces, parcels: a.parcels, items: (a.items && typeof a.items === "object" && !Array.isArray(a.items)) ? a.items : {} });
+  } catch (e) { next(e); }
+});
+
+// POST /api/account/parcel/craft-safe — create a Package parcel for a safe that was
+// crafted in Crafts. The safe becomes available only after readyAt (real time).
+app.post("/api/account/parcel/craft-safe", async (req, res, next) => {
+  try {
+    const code = req.body && typeof req.body.code === "string" ? normalizeCode(req.body.code) : "";
+    const safeId = req.body && typeof req.body.safeId === "string" ? req.body.safeId : "";
+    const qty = Math.max(1, Math.min(20, parseInt(req.body && req.body.qty, 10) || 1));
+    const MINUTES = { "bronze-safe": 1, "silver-safe": 2, "gold-safe": 3, "obsidian-safe": 5 };
+    if (!MINUTES[safeId]) return res.status(400).json({ error: "bad safe" });
+    const a = await storage.get(code);
+    if (!a) return res.status(404).json({ error: "Not found" });
+    ensureTestParcels(a);
+    a.parcels = Array.isArray(a.parcels) ? a.parcels : [];
+    const mins = MINUTES[safeId];
+    const parcel = {
+      id: "p_craftsafe_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+      from: "Crafts",
+      test: "craft-safe",
+      kind: "safe-craft",
+      safeId: safeId,
+      readyAt: Date.now() + mins * 60000,
+      createdAt: Date.now(),
+      items: [{ id: safeId, qty: qty, left: qty }],
+    };
+    a.parcels.push(parcel);
+    await storage.save(a);
+    res.json({ ok: true, parcel, parcels: a.parcels });
   } catch (e) { next(e); }
 });
 

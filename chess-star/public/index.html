@@ -1720,6 +1720,15 @@ body.lightTheme .parcelQty{color:#9a6a10;}
 .parcelBtn{background:#f1c40f;color:#1a0800;border:2px solid #b8860b;border-radius:8px;padding:10px 14px;font-size:11px;font-weight:bold;letter-spacing:2px;cursor:pointer;font-family:inherit;transition:filter .15s;white-space:nowrap;}
 .parcelBtn:hover{filter:brightness(1.1);}
 .parcelBtn:disabled{filter:grayscale(1);opacity:.55;cursor:default;}
+.parcelItemsHead{display:flex;flex-direction:column;gap:2px;}
+.parcelItemGrid{display:flex;flex-wrap:wrap;gap:6px;}
+.parcelItemChip{display:inline-flex;align-items:center;gap:4px;background:#2a1404;border:1px solid #5d4037;border-radius:8px;padding:3px 7px 3px 4px;font-size:10px;color:#f1d9a8;letter-spacing:.5px;}
+.parcelItemChip img{width:22px;height:22px;object-fit:contain;}
+.parcelItemChip b{font-weight:bold;color:#fff;}
+.parcelItems .parcelBtn{align-self:flex-end;}
+.parcelCard.collected .parcelItemGrid{filter:grayscale(.8);opacity:.55;}
+body.lightTheme .parcelItemChip{background:#fff8e8;border-color:#a08060;color:#5a3a12;}
+body.lightTheme .parcelItemChip b{color:#3a2306;}
 .parcelCard.collected .parcelImg{position:relative;filter:grayscale(1) brightness(.6);opacity:.45;height:auto;min-height:86px;flex-direction:column;align-items:center;justify-content:flex-start;}
 .parcelCard.collected .parcelImg::after{content:'✓';position:absolute;top:0;left:0;width:74px;height:74px;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;color:#2ecc71;text-shadow:0 0 6px #000,0 2px 4px rgba(0,0,0,.9);pointer-events:none;}
 .parcelCard.collected .parcelClaimed{font-size:9px;font-weight:bold;color:#2ecc71;letter-spacing:1px;margin-top:2px;text-transform:uppercase;}
@@ -1934,7 +1943,7 @@ body.lightTheme .catItemName{color:#5a3a10;}
           <div class="sideBtnFrame"><img class="sideBtnImg" src="/icons/pieces-btn.png" alt="Pieces"></div>
           <span class="sideBtnLbl" data-i18n="menu.pieces">PIECES</span>
         </div>
-        <div class="sideBtn" onclick="showComingSoon('Crafts')">
+        <div class="sideBtn" onclick="openCrafts()">
           <div class="sideBtnFrame"><img class="sideBtnImg" src="/icons/crafts.png" alt="Crafts"></div>
           <span class="sideBtnLbl" data-i18n="menu.crafts">CRAFTS</span>
         </div>
@@ -2210,11 +2219,13 @@ body.lightTheme .catItemName{color:#5a3a10;}
     <canvas id="pdCanvas" width="300" height="300"></canvas>
     <div id="skinBackdrop" onclick="closeSkinDrawer()"></div>
   </div>
+  <div id="cosBackdrop" class="pdBackdrop" onclick="closeSkinDrawer()"></div>
+  <div id="powerBackdrop" class="pdBackdrop" onclick="closePowerDrawer()"></div>
   <div id="pdBottom">
-    <div id="skinBtn" onclick="openSkinDrawer()"><div id="skinBtnIco">🎨</div><div id="skinBtnLbl" data-i18n="cos.title">COSMETICS</div></div>
+    <div id="skinBtn" onclick="openSkinDrawer()"><div id="skinBtnIco">🎨</div><div id="skinBtnLbl">&gt;</div></div>
   </div>
-  <div id="pdPowerSection">
-    <div id="pdPowerSide"><h3 data-i18n="pd.powerLevel">POWER LEVEL</h3><p data-i18n="pd.comingSoon">COMING SOON</p></div>
+  <div id="pdPowerSection" onclick="openPowerDrawer()">
+    <div id="pdPowerSide"><img id="pdPowerIco" src="/icons/items/amethyst.webp" alt=""><p id="pdPowerLvl">&lt;</p></div>
   </div>
   <!-- Skin drawer slides up from bottom -->
       <div id="skinDrawer">
@@ -2226,12 +2237,22 @@ body.lightTheme .catItemName{color:#5a3a10;}
         <div class="sdColorDot b" data-c="b" onclick="setPdColor('b')" title="Show black"></div>
       </div>
       <div id="sdSlots">
-        <div class="sdSlot" id="sdSlotSkin" onclick="csCosOpenList('skin')"><div class="sdSlotLbl" data-i18n="cos.skin">SKIN</div><canvas id="sdSlotSkinCv" width="92" height="92"></canvas><div class="sdSlotVal" id="sdSlotSkinVal">Main</div></div>
-        <div class="sdSlot" id="sdSlotOrn" onclick="csCosOpenList('ornament')"><div class="sdSlotLbl" data-i18n="cos.ornament">ORNAMENT</div><div id="sdSlotOrnPic" style="width:46px;height:46px;display:flex;align-items:center;justify-content:center;"></div><div class="sdSlotVal" id="sdSlotOrnVal">None</div></div>
-        <div class="sdSlot" id="sdSlotStk" onclick="csCosOpenList('sticker')"><div class="sdSlotLbl" data-i18n="cos.stickers">STICKERS</div><div class="sdStickers" id="sdStkSlots"></div></div>
+        <div class="sdSlot" id="sdSlotSkin" onclick="csCosOpenList('skin')"><div class="sdSlotLbl" data-i18n="cos.skin">SKIN</div><div class="sdSlotPic" id="sdSlotSkinPic"></div><div class="sdSlotVal" id="sdSlotSkinVal">Main</div></div>
+        <div class="sdSlot" id="sdSlotOrn" onclick="csCosOpenList('ornament')"><div class="sdSlotLbl" data-i18n="cos.ornament">ORNAMENT</div><div class="sdSlotPic" id="sdSlotOrnPic"></div><div class="sdSlotVal" id="sdSlotOrnVal">None</div></div>
+        <div class="sdSlot" id="sdSlotStk" onclick="csCosOpenList('sticker')"><div class="sdSlotLbl" data-i18n="cos.stickers">STICKERS</div><div class="sdSlotPic" id="sdSlotStkPic"></div><div class="sdSlotVal" id="sdSlotStkVal">None</div></div>
       </div>
     </div>
-    <div id="sdList"><div id="sdListHead"><button id="sdListBack" type="button" onclick="csCosBack()">←</button><div id="sdListTitle"></div></div><div id="sdListBody"></div></div>
+    <div id="sdList">
+      <div id="sdListHead"><button id="sdListBack" type="button" onclick="csCosBack()">←</button><div id="sdListTitle"></div><button id="sdSeeAll" type="button" onclick="csCosSeeAll()">SEE ALL</button></div>
+      <div id="sdListTop"></div>
+      <div id="sdListBot"></div>
+    </div>
+  </div>
+  <div id="powerDrawer">
+    <div id="pdwHead"><span id="pdwTitle">POWER LEVEL</span><button id="pdwClose" type="button" onclick="closePowerDrawer()">✕</button></div>
+    <div id="pdwCur"></div>
+    <div id="pdwLadder"></div>
+    <div id="pdwFoot"><div id="pdwCost"></div><button id="pdwUpBtn" type="button" onclick="csPowerUpgrade()">UPGRADE</button></div>
   </div>
 
   <!-- INFO TAB: how the piece moves and captures -->
@@ -2536,6 +2557,38 @@ body.lightTheme .catItemName{color:#5a3a10;}
     <button onclick="window.maCreateNewAccount&&window.maCreateNewAccount()" id="maCreateAccBtn" data-i18n="acc.createAcc" style="background:#1a3a05;border:2px solid #4caf50;color:#4caf50;padding:9px;border-radius:6px;font-size:10px;font-weight:bold;letter-spacing:2px;cursor:pointer;">✚ CREATE ACC</button>
       </div>
   </div>
+</div>
+<div id="craftsScreen" class="screen">
+  <div id="crTop" class="topBar">
+    <button class="backBtn" onclick="csCraftBack()">←</button>
+    <span class="topTitle" id="crTopTitle">CRAFTS</span>
+    <span style="width:34px"></span>
+  </div>
+  <div id="crCatsBar"><div id="crCats"></div></div>
+  <div id="crScroll">
+    <div id="crHome">
+      <div class="crManual">
+        <div id="mcTop">
+          <div id="mcGrid"></div>
+          <div id="mcRight">
+            <div class="crSideWrap">
+              <button class="crSideBtn" type="button" onclick="csOpenInvTab()"><span class="crSideIco">🎒</span><span id="mcInvTitle">INVENTORY</span><span class="crArrow">›</span></button>
+              <button class="crSideInfo crInfoBtn" type="button" onclick="csInfoOpen()">i</button>
+            </div>
+            <button class="crSideBtn" type="button" onclick="csOpenRecTab()"><span class="crSideIco">📜</span><span id="mcRecTitle">RECIPES</span><span class="crArrow">›</span></button>
+          </div>
+        </div>
+        <div id="mcResult"><div id="mcResultIcon">=</div><div id="mcResultTxt"></div><div id="mcResultCtrl"><div id="mcQty"><button type="button" id="mcQtyMinus" onclick="csCraftQty(-1)">−</button><span id="mcQtyVal">1</span><button type="button" id="mcQtyPlus" onclick="csCraftQty(1)">+</button></div><button id="mcCraftBtn" type="button" onclick="csManualCraft()"><span id="mcCraftFee"></span><span id="mcCraftLbl">CRAFT</span></button></div></div>
+      </div>
+    </div>
+    <div id="crCatPage"><div id="crCraftList"></div></div>
+  </div>
+  <div id="mcInvModal" class="crModal"><div class="crModalCard"><div class="crModalHead"><span class="crModalTitle" id="mcInvModalTitle">INVENTORY</span><button class="crInfoBtn" type="button" onclick="csInfoOpen()">i</button><button class="crModalClose" type="button" onclick="csCloseModal('mcInvModal')">✕</button></div><div class="crModalBody" id="mcInvModalBody"></div></div></div>
+  <div id="mcRecModal" class="crModal"><div class="crModalCard"><div class="crModalHead"><span class="crModalTitle" id="mcRecModalTitle">RECIPES</span><button class="crInfoBtn" type="button" onclick="csInfoOpen()">i</button><button class="crModalClose" type="button" onclick="csCloseModal('mcRecModal')">✕</button></div><div class="crModalBody crRecList" id="mcRecModalBody"></div></div></div>
+  <div id="mcRecipeModal" class="crModal"><div class="crModalCard"><div class="crModalHead"><span class="crModalTitle" id="mcRecipeTitle"></span><button class="crInfoBtn" type="button" onclick="csInfoOpen()">i</button><button class="crModalClose" type="button" onclick="csCloseModal('mcRecipeModal')">✕</button></div><div class="crModalBody" id="mcRecipeBody"></div></div></div>
+  <div id="mcInfoPop" class="crModal"><div class="crModalCard crInfoCard"><div class="crModalHead"><span class="crModalTitle">ⓘ</span><button class="crModalClose" type="button" onclick="csCloseModal('mcInfoPop')">✕</button></div><div class="crInfoTxt" id="mcInfoTxt"></div></div></div>
+  <div id="mcBubble"><img id="mcBubbleIco" alt=""><span class="mcBubNum" id="mcBubAmt">0</span><span class="mcBubBar"><span id="mcBubFill"></span></span><span class="mcBubNum" id="mcBubTot">0</span></div>
+  <div id="mcPicker"><div id="mcPickerCard"><div id="mcPickerTitle"></div><div id="mcPickerBtns"></div><button id="mcPickerCancel" type="button" onclick="csClosePicker()">✕</button></div></div>
 </div>
 <div id="itemsScreen" class="screen">
   <div class="topBar"><button class="backBtn" onclick="goTo('menuScreen')">←</button><span class="topTitle" data-i18n="items.title">ITEM INVENTORY</span></div>
@@ -9711,20 +9764,20 @@ function qocApplyPerk(perk){
     'drawer.inbox':'Inbox','inbox.title':'INBOX','inbox.package':'Package','inbox.chats':'Chats',
     'inbox.soon':'Coming soon','inbox.emptyPkg':'Here will come your packages',
     'inbox.parcel':'PARCEL','inbox.from':'From','inbox.open':'OPEN','inbox.left':'left','inbox.opened':'OPENED','inbox.view':'VIEW','inbox.drop':'Drop',
-    'inbox.newPieces':'NEW PIECES','inbox.claim':'CLAIM','inbox.claimed':'CLAIMED','inbox.readyClaim':'ready to claim','inbox.piecesUnlocked':'New pieces unlocked!',
+    'inbox.newPieces':'NEW PIECES','inbox.claim':'CLAIM','inbox.claimed':'CLAIMED','inbox.readyClaim':'ready to claim','inbox.piecesUnlocked':'New pieces unlocked!','inbox.craftKit':'Craft kit','inbox.itemsClaimed':'Items added to inventory',
     'pvp1.title':'1v1 MATCH','pvp1.sub':'You control your whole army in 1v1.','pvp1.unlocked':'unlocked',
     'pvp1.funAll':'Play for Fun: all pieces are unlocked for this match.','pvp1.funAccess':'FUN ACCESS',
     'pvp1.play':'PLAY','pvp1.locked':'LOCKED','pvp1.need':'Needs {n} wins','pvp1.cancel':'✕ CANCEL',
     'inbox.loading':'Loading…','inbox.noAcct':'Sign in to see your packages.',
     'prof.view':'VIEW','cos.nothingHere':'Nothing here yet',
-    'inv.cat.main':'Main Resources','inv.cat.safe':'Safe Stuff','inv.cat.ability':'Ability Stuff','inv.cat.mystic':'Mystic & Magic',
+    'inv.cat.main':'Main Resources','inv.cat.safe':'Safe Stuff','inv.cat.ability':'Ability Stuff','inv.cat.mystic':'Mystic & Magic','inv.cat.crates':'Crates',
     'cos.title':'COSMETICS','cos.catalog':'CATALOG','cos.skin':'SKIN','cos.ornament':'ORNAMENT',
     'cos.skins':'Skins','cos.ornaments':'Ornaments',
     'cos.stickers':'STICKERS','cos.sticker':'STICKER','cos.pfp':'PFP',
     'cos.none':'None','cos.notSelected':'Not selected','cos.soon':'Coming soon',
     'cos.equipped':'Equipped','cos.inUse':'In use on','cos.locked':'Locked',
     'cos.notForSale':'Not for sale','cos.equippedOn':'On {piece}',
-    'cos.pickSkin':'CHOOSE SKIN','cos.pickOrnament':'CHOOSE ORNAMENT','cos.pickSticker':'CHOOSE STICKER',
+    'cos.pickSkin':'CHOOSE SKIN','cos.pickOrnament':'CHOOSE ORNAMENT','cos.pickSticker':'CHOOSE STICKER','cos.seeAll':'SEE ALL',
     'cat.prevPiece':'SELECT PIECE TO PREVIEW',
     'orn.santa-hat':'Santa Hat','orn.golden-aura':'Golden Aura','orn.angel-wings':'Angel Wings',
     'pfp.xmas-tree':'Christmas Tree','pfp.snowman':'Snowman','pfp.cookie':'Cookie Man',
@@ -9739,7 +9792,7 @@ function qocApplyPerk(perk){
     'item.bronze':'Bronze','item.silver':'Silver','item.gold':'Gold','item.obsidian':'Obsidian','item.key':'Key',
     'item.sheet-of-paper':'Paper','item.xp-book':'Book','item.brighty':'Brighty','item.totem':'Totem','item.potion':'Potion',
     'item.thytsfire':'Thystfire','item.power-key':'Power Key','item.matter':'Matter','item.nova':'Nova','item.gleam':'Gleam',
-    'item.pfp':'PFP','item.sticker':'Sticker',
+    'item.pfp':'PFP','item.sticker':'Sticker','item.ember':'Ember','item.galaxy-crate':'Galaxy Crate','item.bronze-safe':'Bronze Safe','item.silver-safe':'Silver Safe','item.gold-safe':'Gold Safe','item.obsidian-safe':'Obsidian Safe',
     'stk.wins-sticker-1':'Achieved Medal','stk.s1':'Laugh','stk.s2':'Phew','stk.s3':'Tired','stk.s4':'You Lose','stk.s5':'Peek','stk.s6':'Sleep'
   });
   Object.assign(I18N.ro, {
@@ -9748,20 +9801,20 @@ function qocApplyPerk(perk){
     'drawer.inbox':'Inbox','inbox.title':'INBOX','inbox.package':'Colete','inbox.chats':'Chat-uri',
     'inbox.soon':'În curând','inbox.emptyPkg':'Aici vor veni coletele tale',
     'inbox.parcel':'COLET','inbox.from':'De la','inbox.open':'DESCHIDE','inbox.left':'rămase','inbox.opened':'DESCHIS','inbox.view':'VEZI','inbox.drop':'Drop',
-    'inbox.newPieces':'PIESE NOI','inbox.claim':'REVENDICĂ','inbox.claimed':'REVENDICAT','inbox.readyClaim':'gata de revendicat','inbox.piecesUnlocked':'Piese noi deblocate!',
+    'inbox.newPieces':'PIESE NOI','inbox.claim':'REVENDICĂ','inbox.claimed':'REVENDICAT','inbox.readyClaim':'gata de revendicat','inbox.piecesUnlocked':'Piese noi deblocate!','inbox.craftKit':'Set de meșteșug','inbox.itemsClaimed':'Obiecte adăugate în inventar',
     'pvp1.title':'MECI 1v1','pvp1.sub':'În 1v1 controlezi toată armata ta.','pvp1.unlocked':'deblocate',
     'pvp1.funAll':'Play for Fun: toate piesele sunt deblocate pentru acest meci.','pvp1.funAccess':'ACCES FUN',
     'pvp1.play':'JOACĂ','pvp1.locked':'BLOCAT','pvp1.need':'Nevoie de {n} victorii','pvp1.cancel':'✕ ANULEAZĂ',
     'inbox.loading':'Se încarcă…','inbox.noAcct':'Conectează-te ca să vezi coletele.',
     'prof.view':'VEZI','cos.nothingHere':'Nimic aici încă',
-    'inv.cat.main':'Resurse principale','inv.cat.safe':'Obiecte seif','inv.cat.ability':'Obiecte abilitate','inv.cat.mystic':'Mistic & Magie',
+    'inv.cat.main':'Resurse principale','inv.cat.safe':'Obiecte seif','inv.cat.ability':'Obiecte abilitate','inv.cat.mystic':'Mistic & Magie','inv.cat.crates':'Lăzi',
     'cos.title':'COSMETICE','cos.catalog':'CATALOG','cos.skin':'SKIN','cos.ornament':'ORNAMENT',
     'cos.skins':'Skin-uri','cos.ornaments':'Ornamente',
     'cos.stickers':'STICKERE','cos.sticker':'STICKER','cos.pfp':'PFP',
     'cos.none':'Niciunul','cos.notSelected':'Neselectat','cos.soon':'În curând',
     'cos.equipped':'Echipat','cos.inUse':'Folosit pe','cos.locked':'Blocat',
     'cos.notForSale':'Nu e de vânzare','cos.equippedOn':'Pe {piece}',
-    'cos.pickSkin':'ALEGE SKIN-UL','cos.pickOrnament':'ALEGE ORNAMENTUL','cos.pickSticker':'ALEGE STICKERUL',
+    'cos.pickSkin':'ALEGE SKIN-UL','cos.pickOrnament':'ALEGE ORNAMENTUL','cos.pickSticker':'ALEGE STICKERUL','cos.seeAll':'VEZI TOATE',
     'cat.prevPiece':'ALEGE PIESA PENTRU PREVIZUALIZARE',
     'orn.santa-hat':'Căciulă de Moș Crăciun','orn.golden-aura':'Aură Aurie','orn.angel-wings':'Aripi de Înger',
     'pfp.xmas-tree':'Brad de Crăciun','pfp.snowman':'Om de zăpadă','pfp.cookie':'Omuleț de turtă dulce',
@@ -9776,7 +9829,7 @@ function qocApplyPerk(perk){
     'item.bronze':'Bronz','item.silver':'Argint','item.gold':'Aur','item.obsidian':'Obsidian','item.key':'Cheie',
     'item.sheet-of-paper':'Hârtie','item.xp-book':'Carte','item.brighty':'Brighty','item.totem':'Totem','item.potion':'Poțiune',
     'item.thytsfire':'Focul-Fist','item.power-key':'Cheie de Putere','item.matter':'Materie','item.nova':'Nova','item.gleam':'Strălucire',
-    'item.pfp':'PFP','item.sticker':'Sticker',
+    'item.pfp':'PFP','item.sticker':'Sticker','item.ember':'Ember','item.galaxy-crate':'Ladă Galaxy','item.bronze-safe':'Seif de Bronz','item.silver-safe':'Seif de Argint','item.gold-safe':'Seif de Aur','item.obsidian-safe':'Seif din Obsidian',
     'stk.wins-sticker-1':'Medalie Obținută','stk.s1':'Râs','stk.s2':'Uf','stk.s3':'Obosit','stk.s4':'Ai Pierdut','stk.s5':'Privire','stk.s6':'Somn'
   });
   Object.assign(I18N.ru, {
@@ -9785,20 +9838,20 @@ function qocApplyPerk(perk){
     'drawer.inbox':'Входящие','inbox.title':'ВХОДЯЩИЕ','inbox.package':'Посылки','inbox.chats':'Чаты',
     'inbox.soon':'Скоро','inbox.emptyPkg':'Здесь появятся твои посылки',
     'inbox.parcel':'ПОСЫЛКА','inbox.from':'От','inbox.open':'ОТКРЫТЬ','inbox.left':'осталось','inbox.opened':'ОТКРЫТО','inbox.view':'ПРОСМОТР','inbox.drop':'Дроп',
-    'inbox.newPieces':'НОВЫЕ ФИГУРЫ','inbox.claim':'ЗАБРАТЬ','inbox.claimed':'ЗАБРАНО','inbox.readyClaim':'готово к получению','inbox.piecesUnlocked':'Новые фигуры открыты!',
+    'inbox.newPieces':'НОВЫЕ ФИГУРЫ','inbox.claim':'ЗАБРАТЬ','inbox.claimed':'ЗАБРАНО','inbox.readyClaim':'готово к получению','inbox.piecesUnlocked':'Новые фигуры открыты!','inbox.craftKit':'Набор для ремёсел','inbox.itemsClaimed':'Предметы добавлены в инвентарь',
     'pvp1.title':'МАТЧ 1v1','pvp1.sub':'В 1v1 ты управляешь всей своей армией.','pvp1.unlocked':'открыто',
     'pvp1.funAll':'Play for Fun: все фигуры открыты для этого матча.','pvp1.funAccess':'FUN ДОСТУП',
     'pvp1.play':'ИГРАТЬ','pvp1.locked':'ЗАКРЫТО','pvp1.need':'Нужно побед: {n}','pvp1.cancel':'✕ ОТМЕНА',
     'inbox.loading':'Загрузка…','inbox.noAcct':'Войди, чтобы увидеть посылки.',
     'prof.view':'ПРОСМОТР','cos.nothingHere':'Здесь пока ничего нет',
-    'inv.cat.main':'Основные ресурсы','inv.cat.safe':'Сейф-предметы','inv.cat.ability':'Предметы способностей','inv.cat.mystic':'Мистика и магия',
+    'inv.cat.main':'Основные ресурсы','inv.cat.safe':'Сейф-предметы','inv.cat.ability':'Предметы способностей','inv.cat.mystic':'Мистика и магия','inv.cat.crates':'Ящики',
     'cos.title':'КОСМЕТИКА','cos.catalog':'КАТАЛОГ','cos.skin':'СКИН','cos.ornament':'ОРНАМЕНТ',
     'cos.skins':'Скины','cos.ornaments':'Орнаменты',
     'cos.stickers':'СТИКЕРЫ','cos.sticker':'СТИКЕР','cos.pfp':'ПФП',
     'cos.none':'Нет','cos.notSelected':'Не выбрано','cos.soon':'Скоро',
     'cos.equipped':'Надето','cos.inUse':'Используется на','cos.locked':'Заблокировано',
     'cos.notForSale':'Не продаётся','cos.equippedOn':'На {piece}',
-    'cos.pickSkin':'ВЫБЕРИ СКИН','cos.pickOrnament':'ВЫБЕРИ ОРНАМЕНТ','cos.pickSticker':'ВЫБЕРИ СТИКЕР',
+    'cos.pickSkin':'ВЫБЕРИ СКИН','cos.pickOrnament':'ВЫБЕРИ ОРНАМЕНТ','cos.pickSticker':'ВЫБЕРИ СТИКЕР','cos.seeAll':'ПОКАЗАТЬ ВСЕ',
     'cat.prevPiece':'ВЫБЕРИ ФИГУРУ ДЛЯ ПРОСМОТРА',
     'orn.santa-hat':'Шапка Санты','orn.golden-aura':'Золотая аура','orn.angel-wings':'Крылья ангела',
     'pfp.xmas-tree':'Новогодняя ёлка','pfp.snowman':'Снеговик','pfp.cookie':'Пряничный человечек',
@@ -9813,7 +9866,7 @@ function qocApplyPerk(perk){
     'item.bronze':'Бронза','item.silver':'Серебро','item.gold':'Золото','item.obsidian':'Обсидиан','item.key':'Ключ',
     'item.sheet-of-paper':'Бумага','item.xp-book':'Книга','item.brighty':'Brighty','item.totem':'Тотем','item.potion':'Зелье',
     'item.thytsfire':'Огонь-Фист','item.power-key':'Силовой ключ','item.matter':'Материя','item.nova':'Нова','item.gleam':'Сияние',
-    'item.pfp':'ПФП','item.sticker':'Стикер',
+    'item.pfp':'ПФП','item.sticker':'Стикер','item.ember':'Ember','item.galaxy-crate':'Ящик Galaxy','item.bronze-safe':'Бронзовый сейф','item.silver-safe':'Серебряный сейф','item.gold-safe':'Золотой сейф','item.obsidian-safe':'Обсидиановый сейф',
     'stk.wins-sticker-1':'Полученная медаль','stk.s1':'Смех','stk.s2':'Уф','stk.s3':'Устал','stk.s4':'Ты проиграл','stk.s5':'Подглядывает','stk.s6':'Сон'
   });
   // Menu, screens, pieces, skins and road strings
@@ -10109,6 +10162,8 @@ function qocApplyPerk(perk){
     if(window.activeInfoKey) showInfoModal(window.activeInfoKey);
     // Rebuild the rewards menu if it is open, so Claim switches language at once
     try{ const mm=document.getElementById('milestoneModal'); if(mm && mm.classList.contains('show') && window.openMilestone) window.openMilestone(window._msKind||'wins'); }catch(e){}
+    try{ if(window.csCraftRefresh) window.csCraftRefresh(); }catch(e){}
+    try{ if(window.csPowerRefresh) window.csPowerRefresh(); }catch(e){}
     showToast({en:'Language: English',ro:'Limba: Română',ru:'Язык: Русский'}[lang]);
   };
   setTimeout(()=>{
@@ -15377,19 +15432,26 @@ window.showComingSoon = function(feature) {
       {id:'silver', name:'Silver', color:'#d6dbe4'},
       {id:'gold', name:'Gold', color:'#ffd21f'},
       {id:'obsidian', name:'Obsidian', color:'#a640ff'},
-      {id:'key', name:'Key', color:'#c9ccd4'}]},
+      {id:'key', name:'Key', color:'#c9ccd4'},
+      {id:'bronze-safe', name:'Bronze Safe', color:'#ff8a3d', icon:'/icons/box/safes/bronze-safe.svg'},
+      {id:'silver-safe', name:'Silver Safe', color:'#d6dbe4', icon:'/icons/box/safes/silver-safe.svg'},
+      {id:'gold-safe', name:'Gold Safe', color:'#ffd21f', icon:'/icons/box/safes/gold-safe.svg'},
+      {id:'obsidian-safe', name:'Obsidian Safe', color:'#a640ff', icon:'/icons/box/safes/obsidian-safe.svg'}]},
     {title:'Ability Stuff', i18n:'inv.cat.ability', items:[
       {id:'sheet-of-paper', name:'Paper', color:'#f2e6c8'},
       {id:'xp-book', name:'Book', color:'#3fc463'},
       {id:'brighty', name:'Brighty', color:'#1fe0f0', strong:true},
       {id:'totem', name:'Totem', color:'#ffc400', strong:true},
-      {id:'potion', name:'Potion', color:'#c04dff'}]},
+      {id:'potion', name:'Potion', color:'#c04dff'},
+      {id:'ember', name:'Ember', color:'#ff7043', strong:true, icon:'/icons/items/ember.svg'}]},
     {title:'Mystic & Magic', i18n:'inv.cat.mystic', items:[
       {id:'thytsfire', name:'Thystfire', color:'#a64dff', strong:true},
       {id:'power-key', name:'Power Key', color:'#c25cff', strong:true},
       {id:'matter', name:'Matter', color:'#2fd8f0', strong:true},
       {id:'nova', name:'Nova', color:'#5a4dff', strong:true},
-      {id:'gleam', name:'Gleam', color:'#ffc94d', strong:true}]}
+      {id:'gleam', name:'Gleam', color:'#ffc94d', strong:true}]},
+    {title:'Crates', i18n:'inv.cat.crates', items:[
+      {id:'galaxy-crate', name:'Galaxy Crate', color:'#7a5cff', strong:true, icon:'/icons/pfp/galaxy.webp'}]}
   ];
   function invKey(){ return 'chessstar_items_'+(localStorage.getItem('chessstar_acct_code')||'local'); }
   window.csGetInventory = function(){
@@ -15422,10 +15484,21 @@ window.showComingSoon = function(feature) {
         info.dataset.infoKey=it.id; info.title='About '+_inm; info.setAttribute('aria-label','About '+_inm); info.textContent='i';
         const pic=document.createElement('div'); pic.className='invPic';
         const img=document.createElement('img'); img.className='invImg'+(it.strong?' strong':'');
-        img.src='/icons/items/'+it.id+'.webp'; img.alt=_inm; img.style.setProperty('--gc',it.color);
+        img.src=it.icon||('/icons/items/'+it.id+'.webp'); img.alt=_inm; img.style.setProperty('--gc',it.color);
         const nm=document.createElement('div'); nm.className='invName'; nm.textContent=_inm;
         const q=document.createElement('div'); q.className='invQty'; q.textContent=Math.max(0,parseInt(inv[it.id],10)||0);
-        pic.appendChild(img); pic.appendChild(nm); cell.appendChild(info); cell.appendChild(pic); cell.appendChild(q); grid.appendChild(cell);
+        pic.appendChild(img); pic.appendChild(nm); cell.appendChild(info); cell.appendChild(pic); cell.appendChild(q);
+        if(it.id==='xp-book' && window.csGetBooks){
+          const books=window.csGetBooks();
+          q.textContent=books.length;
+          cell.classList.add('hasBooks');
+          const tg=document.createElement('button'); tg.type='button'; tg.className='invBookToggle'; tg.textContent='⌄'; tg.setAttribute('aria-label','Show books');
+          const bl=document.createElement('div'); bl.className='invBooks';
+          const paintBooks=()=>{ const bs=window.csGetBooks(); bl.innerHTML=''; if(!bs.length){ bl.innerHTML='<div class="invBook">—</div>'; } bs.forEach((pct,i)=>{ const d=document.createElement('div'); d.className='invBook'; d.textContent='📘 '+(i+1)+' · '+pct+'%'; bl.appendChild(d); }); };
+          tg.onclick=(e)=>{ e.stopPropagation(); bl.classList.toggle('open'); const op=bl.classList.contains('open'); tg.textContent=op?'⌃':'⌄'; if(op) paintBooks(); };
+          cell.appendChild(tg); cell.appendChild(bl);
+        }
+        grid.appendChild(cell);
       });
       sec.appendChild(head); sec.appendChild(grid); box.appendChild(sec);
     });
@@ -15984,9 +16057,18 @@ window.showComingSoon = function(feature) {
     if(!meta || !meta.parcelId || !meta.itemId) return;
     const list = loadDropHistory();
     const n = list.filter(e=>e && e.parcelId===meta.parcelId && e.itemId===meta.itemId).length + 1;
-    list.push({ parcelId: meta.parcelId, itemId: meta.itemId, boxId, n, at: Date.now(),
-      drops: (drops||[]).map(d=>({ id:d.id, qty:d.qty, rewardType:d.rewardType||'', rewardId:d.rewardId||'', rewardPiece:d.rewardPiece||'' })) });
+    const rec = { parcelId: meta.parcelId, itemId: meta.itemId, boxId, n, at: Date.now(),
+      drops: (drops||[]).map(d=>({ id:d.id, qty:d.qty, rewardType:d.rewardType||'', rewardId:d.rewardId||'', rewardPiece:d.rewardPiece||'' })) };
+    list.push(rec);
     saveDropHistory(list);
+    // Also save on the account, so VIEW still shows the drops after a reload,
+    // a cleared cache or on another device.
+    try{
+      const code = (localStorage.getItem('chessstar_acct_code') || window.myCode || '').replace(/^#+/,'').trim();
+      if(code){
+        fetch('/api/account/parcel/drop',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code, parcelId:rec.parcelId, itemId:rec.itemId, boxId:rec.boxId, n:rec.n, drops:rec.drops})}).catch(()=>{});
+      }
+    }catch(e){}
   };
   window.csDropHistoryFor = function(parcelId, itemId){
     return loadDropHistory().filter(e=>e && e.parcelId===parcelId && e.itemId===itemId);
@@ -17666,7 +17748,7 @@ window.showComingSoon = function(feature) {
   try{
     const raw=JSON.parse(localStorage.getItem('chessstar_sticker_slots_v2')||'null');
     if(raw && typeof raw==='object'){
-      PIECE_KEYS.forEach(k=>{ if(Array.isArray(raw[k])) stickerSlotsByPiece[k]=raw[k].filter(id=>STICKER_DEFS.some(s=>s.id===id)).slice(0,3); });
+      PIECE_KEYS.forEach(k=>{ if(Array.isArray(raw[k])) stickerSlotsByPiece[k]=raw[k].slice(0,3).map(id=>STICKER_DEFS.some(s=>s.id===id)?id:null); });
     } else {
       const old=JSON.parse(localStorage.getItem('chessstar_sticker_slots')||'[]');
       const arr=Array.isArray(old)?old.filter(id=>STICKER_DEFS.some(s=>s.id===id)).slice(0,3):[];
@@ -17682,10 +17764,20 @@ window.showComingSoon = function(feature) {
   window.csStickerSelected=function(piece){ return slotsArr(piece).filter(id=>window.csIsStickerUnlocked(id)); };
   window.csStickerToggle=function(piece,id){
     if(!window.csIsStickerUnlocked(id)) return false;
-    const arr=slotsArr(piece);
-    const i=arr.indexOf(id);
-    if(i>=0) arr.splice(i,1);
-    else { if(arr.length>=3) arr.shift(); arr.push(id); }
+    const cur=window.csStickerSlots(piece).slice();
+    const i=cur.indexOf(id);
+    if(i>=0){ cur[i]=null; }
+    else { let e=cur.indexOf(null); if(e<0){ cur[0]=cur[1]; cur[1]=cur[2]; e=2; } cur[e]=id; }
+    stickerSlotsByPiece[piece]=cur;
+    saveStickerSlots(); return true;
+  };
+  window.csStickerSetSlot=function(piece, idx, id){
+    if(!window.csIsStickerUnlocked(id)) return false;
+    const cur=window.csStickerSlots(piece).slice();
+    const i=cur.indexOf(id);
+    if(i>=0 && i!==idx) cur[i]=null;
+    cur[Math.max(0,Math.min(2,idx))]=id;
+    stickerSlotsByPiece[piece]=cur;
     saveStickerSlots(); return true;
   };
   window.csStickerSlots=function(piece){
@@ -17808,33 +17900,41 @@ window.showComingSoon = function(feature) {
   function renderCosSlots(){
     const piece=curPiece();
     const sk=skinById(pieceSkinOf(piece));
-    drawPreview(document.getElementById('sdSlotSkinCv'), piece, sk.id, undefined, 46);
     const sv=document.getElementById('sdSlotSkinVal'); if(sv) sv.textContent=window.csSkinName?window.csSkinName(sk.id):sk.name;
+    const sp=document.getElementById('sdSlotSkinPic');
+    if(sp){ sp.innerHTML=''; const cv=document.createElement('canvas'); sp.appendChild(cv); try{ drawPreview(cv, piece, sk.id, undefined, 96); }catch(e){} }
     const orn=pieceOrnaments[piece];
-    const op=document.getElementById('sdSlotOrnPic'), ov=document.getElementById('sdSlotOrnVal');
-    if(op){
-      if(!orn) op.innerHTML='<span style="font-size:20px;color:#5d4037;">∅</span>';
-      else if(orn==='golden-aura' && window.csOrnArtSrc) op.innerHTML='<img class="sdSlotImg" src="'+window.csOrnArtSrc(orn,96)+'" alt="">';
-      else { const def=ORNAMENT_DEFS.find(o=>o.id===orn); op.innerHTML='<img class="sdSlotImg" src="'+esc(def&&def.icon||'')+'" alt="">'; }
-    }
+    const ov=document.getElementById('sdSlotOrnVal');
     if(ov) ov.textContent = orn ? tr('orn.'+orn, orn) : tr('cos.none','None');
-    const stWrap=document.getElementById('sdStkSlots');
-    if(stWrap){
-      const slots=window.csStickerSlots(piece);
-      const anyUnlocked=STICKER_DEFS.some(s=>window.csIsStickerUnlocked(s.id));
-      stWrap.innerHTML = slots.map(id=>{
-        if(id==='none') return '<div class="sdStickerSlot">'+esc(tr('cos.none','None'))+'</div>';
-        if(!id) return '<div class="sdStickerSlot">'+esc(anyUnlocked?tr('cos.notSelected','Not selected'):tr('cos.none','None'))+'</div>';
-        return '<div class="sdStickerSlot on"><div class="stk-art loop stk-mini">'+window.csStickerSVG(id)+'</div></div>';
-      }).join('');
+    const op=document.getElementById('sdSlotOrnPic');
+    if(op){
+      op.innerHTML='';
+      if(!orn) op.innerHTML='<span class="sdSlotEmpty">∅</span>';
+      else if(orn==='golden-aura' && window.csOrnArtSrc){ const im=document.createElement('img'); im.src=window.csOrnArtSrc(orn,96); im.alt=''; op.appendChild(im); }
+      else { const def=ORNAMENT_DEFS.find(o=>o.id===orn); if(def&&def.icon){ const im=document.createElement('img'); im.src=def.icon; im.alt=''; op.appendChild(im); } else { const cv=document.createElement('canvas'); op.appendChild(cv); try{ drawPreview(cv, piece, pieceSkinOf(piece), orn, 96); }catch(e){} } }
+    }
+    const sel=window.csStickerSelected(piece);
+    const anyUnlocked=STICKER_DEFS.some(s=>window.csIsStickerUnlocked(s.id));
+    const stv=document.getElementById('sdSlotStkVal');
+    if(stv) stv.textContent = sel.length ? sel.map(id=>window.csStickerName?window.csStickerName(id):id).join(', ') : (anyUnlocked?tr('cos.notSelected','Not selected'):tr('cos.none','None'));
+    const stp=document.getElementById('sdSlotStkPic');
+    if(stp){
+      stp.innerHTML='';
+      if(sel.length){
+        const row=document.createElement('div'); row.className='sdSlotStks';
+        sel.slice(0,3).forEach(id=>{ const a=document.createElement('div'); a.className='stk-art loop sdSlotStkArt'; a.innerHTML=window.csStickerSVG(id); row.appendChild(a); });
+        stp.appendChild(row);
+      } else {
+        stp.innerHTML='<span class="sdSlotEmpty">∅</span>';
+      }
     }
   }
 
-  // ── drawer: list view (skins / ornaments / stickers) ──
-  let cosList=null;
+  // ── drawer: tab view (skins / ornaments / stickers) ──
+  let cosList=null, cosStkSlot=0;
   window.csCosOpenList=function(kind){
     if(kind!=='skin' && kind!=='ornament' && kind!=='sticker') return;
-    cosList=kind;
+    cosList=kind; cosStkSlot=0;
     const main=document.getElementById('sdMain'), list=document.getElementById('sdList');
     if(main) main.style.display='none';
     if(list) list.classList.add('open');
@@ -17847,84 +17947,100 @@ window.showComingSoon = function(feature) {
     if(main) main.style.display='';
     renderCosSlots();
   };
+  window.csCosSeeAll=function(){
+    const kind=cosList; if(!kind) return;
+    if(window.closeSkinDrawer) window.closeSkinDrawer();
+    const map={skin:'skins',ornament:'ornaments',sticker:'stickers'};
+    window.csOpenCatSection && window.csOpenCatSection(map[kind]);
+  };
   function renderCosList(){
-    const body=document.getElementById('sdListBody'); if(!body) return;
-    const title=document.getElementById('sdListTitle');
+    const top=document.getElementById('sdListTop'), bot=document.getElementById('sdListBot');
+    if(!top||!bot) return;
     const piece=curPiece();
-    body.innerHTML=''; body.classList.remove('cosListV');
+    top.innerHTML=''; bot.innerHTML='';
+    const title=document.getElementById('sdListTitle');
+    if(title) title.textContent = cosList==='skin' ? tr('cos.pickSkin','CHOOSE SKIN') : cosList==='ornament' ? tr('cos.pickOrnament','CHOOSE ORNAMENT') : tr('cos.pickSticker','CHOOSE STICKER');
+    const addItem=(parent, on, disabled, draw, name, sub, onClick)=>{
+      const item=document.createElement('button'); item.type='button';
+      item.className='cosItem'+(on?' on':'')+(disabled?' disabled':'');
+      draw(item);
+      const nm=document.createElement('div'); nm.className='cosItemName'; nm.textContent=name; item.appendChild(nm);
+      if(sub){ const s=document.createElement('div'); s.className='cosItemSub'+(on?' on':''); s.textContent=sub; item.appendChild(s); }
+      if(onClick) item.onclick=onClick;
+      parent.appendChild(item);
+      return item;
+    };
     if(cosList==='skin'){
-      if(title) title.textContent=tr('cos.pickSkin','CHOOSE SKIN');
-      const list=SKIN_DEFS.slice().sort((a,b)=>((skinUnlocked(b,piece)?1:0)-(skinUnlocked(a,piece)?1:0)) || ((a.added||0)-(b.added||0)));
-      list.forEach(sk=>{
-        const unlocked=skinUnlocked(sk, piece), on=pieceSkinOf(piece)===sk.id;
-        const item=document.createElement('button'); item.type='button';
-        item.className='cosItem'+(on?' on':'')+(unlocked?'':' disabled');
-        const cv=document.createElement('canvas'); item.appendChild(cv);
-        const nm=document.createElement('div'); nm.className='cosItemName'; nm.textContent=window.csSkinLabel?window.csSkinLabel(sk.id, piece, false):(sk.name+' '+PIECE_NAMES[piece]); item.appendChild(nm);
-        const sub=document.createElement('div'); sub.className='cosItemSub'+(on?' on':'');
-        sub.textContent = unlocked ? (on ? tr('cos.equipped','Equipped') : (window.csSkinCatName?window.csSkinCatName(sk):(sk.catName||''))) : tr('cos.locked','Locked');
-        item.appendChild(sub);
-        item.onclick=()=>{
-          // Tapping a skin opens its preview screen (enlarged piece + TRY + colours).
-          cosList=null;
-          if(window.closeSkinDrawer) window.closeSkinDrawer();
-          const mainEl=document.getElementById('sdMain'), listEl=document.getElementById('sdList');
-          if(listEl) listEl.classList.remove('open');
-          if(mainEl) mainEl.style.display='';
-          if(typeof openSkinDetail==='function') openSkinDetail(piece, sk.id, 'pieceDetailScreen');
-          else { window.csCosBack(); renderPieceDetail(); renderPiecesMenu(); }
-        };
-        body.appendChild(item);
-        drawPreview(cv, piece, sk.id, undefined, 54);
+      const cur=pieceSkinOf(piece);
+      const sk=skinById(cur);
+      if(window.isSkinUnlocked && !isSkinUnlocked(sk, piece)){ /* keep current */ }
+      const topCard=document.createElement('div'); topCard.className='cosTopSel';
+      const cvT=document.createElement('canvas'); cvT.className='cosTopCv'; topCard.appendChild(cvT);
+      const nmT=document.createElement('div'); nmT.className='cosTopName'; nmT.textContent=window.csSkinLabel?window.csSkinLabel(cur,piece,false):(sk.name+' '+PIECE_NAMES[piece]); topCard.appendChild(nmT);
+      top.appendChild(topCard);
+      try{ drawPreview(cvT, piece, cur, undefined, 96); }catch(e){}
+      const list=SKIN_DEFS.filter(sk2=>skinUnlocked(sk2,piece)).sort((a,b)=>(a.added||0)-(b.added||0));
+      list.forEach(sk2=>{
+        const on=cur===sk2.id;
+        addItem(bot, on, false, it=>{ const cv=document.createElement('canvas'); it.appendChild(cv); try{ drawPreview(cv, piece, sk2.id, undefined, 54); }catch(e){} },
+          window.csSkinLabel?window.csSkinLabel(sk2.id,piece,false):(sk2.name+' '+PIECE_NAMES[piece]),
+          on?tr('cos.equipped','Equipped'):'',
+          ()=>{
+            if(typeof pieceSkins==='undefined') return;
+            pieceSkins[piece]=sk2.id;
+            if(typeof savePersistedSkins==='function') savePersistedSkins();
+            if(window.csUnlockSkin) window.csUnlockSkin(piece, sk2.id);
+            renderCosList(); renderCosSlots();
+            try{ renderPieceDetail(); renderPiecesMenu(); }catch(e){}
+          });
       });
     } else if(cosList==='ornament'){
-      if(title) title.textContent=tr('cos.pickOrnament','CHOOSE ORNAMENT');
-      body.classList.add('cosListV');
-      // None → take the ornament off this piece
-      const none=document.createElement('button'); none.type='button';
-      const noOn=!pieceOrnaments[piece];
-      none.className='cosItem'+(noOn?' on':'');
-      none.innerHTML='<div style="width:54px;height:54px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#a08060;">∅</div>'
-        +'<div class="cosItemName">'+esc(tr('cos.none','None'))+'</div>'
-        +'<div class="cosItemSub'+(noOn?' on':'')+'">'+(noOn?esc(tr('cos.equipped','Equipped')):'')+'</div>';
-      none.onclick=()=>{ window.csSetOrnament(piece,null); window.csCosBack(); renderPieceDetail(); renderPiecesMenu(); };
-      body.appendChild(none);
-      const list=ORNAMENT_DEFS.slice().sort((a,b)=>((window.csIsOrnamentUnlocked(b.id)?1:0)-(window.csIsOrnamentUnlocked(a.id)?1:0)) || ((a.added||0)-(b.added||0)));
+      const curOrn=pieceOrnaments[piece];
+      const topCard=document.createElement('div'); topCard.className='cosTopSel';
+      const picT=document.createElement('div'); picT.className='cosTopPic'; topCard.appendChild(picT);
+      const nmT=document.createElement('div'); nmT.className='cosTopName'; nmT.textContent=curOrn?tr('orn.'+curOrn,curOrn):tr('cos.none','None'); topCard.appendChild(nmT);
+      top.appendChild(topCard);
+      if(!curOrn) picT.innerHTML='<span style="font-size:44px;color:#5d4037;">∅</span>';
+      else if(curOrn==='golden-aura' && window.csOrnArtSrc) picT.innerHTML='<img src="'+window.csOrnArtSrc(curOrn,96)+'" alt="">';
+      else { const def=ORNAMENT_DEFS.find(o=>o.id===curOrn); picT.innerHTML='<img src="'+esc((def&&def.icon)||'')+'" alt="">'; }
+      addItem(bot, !curOrn, false, it=>{ const d=document.createElement('div'); d.style.cssText='width:54px;height:54px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#a08060;'; d.textContent='∅'; it.appendChild(d); },
+        tr('cos.none','None'), '', ()=>{ window.csSetOrnament(piece,null); renderCosList(); renderCosSlots(); try{ renderPieceDetail(); renderPiecesMenu(); }catch(e){} });
+      const list=ORNAMENT_DEFS.filter(o=>window.csIsOrnamentUnlocked(o.id)).sort((a,b)=>(a.added||0)-(b.added||0));
       list.forEach(o=>{
-        const on=pieceOrnaments[piece]===o.id;
+        const on=curOrn===o.id;
         const usedOn=window.csOrnamentUsedOn(o.id, piece);
-        const ornUnl=window.csIsOrnamentUnlocked(o.id);
-        const dis=!ornUnl || !!usedOn;
-        const item=document.createElement('button'); item.type='button';
-        item.className='cosItem'+(on?' on':'')+(dis?' disabled':'');
-        if(o.id==='golden-aura' && window.csOrnArtSrc){
-          const im=document.createElement('img'); im.src=window.csOrnArtSrc(o.id,96); im.alt=''; im.style.cssText='width:54px;height:54px;object-fit:contain;'; item.appendChild(im);
-        } else {
-          const cv=document.createElement('canvas'); item.appendChild(cv);
-          drawPreview(cv, piece, pieceSkinOf(piece), o.id, 54);
-        }
-        const nm=document.createElement('div'); nm.className='cosItemName'; nm.textContent=tr('orn.'+o.id,o.id); item.appendChild(nm);
-        const sub=document.createElement('div'); sub.className='cosItemSub'+(on?' on':'');
-        sub.textContent = on ? tr('cos.equipped','Equipped') : usedOn ? (tr('cos.inUse','In use on')+' '+(window.csPieceName?window.csPieceName(usedOn,false):PIECE_NAMES[usedOn])) : (!ornUnl ? tr('cos.locked','Locked') : '');
-        item.appendChild(sub);
-        item.onclick=()=>{ if(dis) return; if(window.csSetOrnament(piece, o.id)){ window.csCosBack(); renderPieceDetail(); renderPiecesMenu(); } };
-        body.appendChild(item);
+        const dis=!!usedOn;
+        addItem(bot, on, dis, it=>{
+            if(o.id==='golden-aura' && window.csOrnArtSrc){ const im=document.createElement('img'); im.src=window.csOrnArtSrc(o.id,96); im.alt=''; im.style.cssText='width:54px;height:54px;object-fit:contain;'; it.appendChild(im); }
+            else { const cv=document.createElement('canvas'); it.appendChild(cv); try{ drawPreview(cv, piece, pieceSkinOf(piece), o.id, 54); }catch(e){} }
+          },
+          tr('orn.'+o.id,o.id),
+          usedOn ? (tr('cos.inUse','In use on')+' '+(window.csPieceName?window.csPieceName(usedOn,false):PIECE_NAMES[usedOn])) : '',
+          ()=>{ if(dis) return; if(window.csSetOrnament(piece, o.id)){ renderCosList(); renderCosSlots(); try{ renderPieceDetail(); renderPiecesMenu(); }catch(e){} } });
       });
     } else if(cosList==='sticker'){
-      if(title) title.textContent=tr('cos.pickSticker','CHOOSE STICKER');
-      body.classList.add('cosListV');
       const unlocked=STICKER_DEFS.filter(s=>window.csIsStickerUnlocked(s.id));
+      const slots=window.csStickerSlots(piece);
+      const topWrap=document.createElement('div'); topWrap.className='cosStkTop'; top.appendChild(topWrap);
+      for(let i=0;i<3;i++){
+        const sid=slots[i];
+        const box=document.createElement('button'); box.type='button';
+        box.className='cosStkBox'+(cosStkSlot===i?' sel':'')+((sid&&sid!=='none')?' on':'');
+        if(sid && sid!=='none') box.innerHTML='<div class="stk-art loop stk-mid">'+window.csStickerSVG(sid)+'</div><div class="cosStkBoxName">'+esc(window.csStickerName?window.csStickerName(sid):sid)+'</div>';
+        else box.innerHTML='<div class="cosStkBoxEmpty">'+esc(unlocked.length?tr('cos.notSelected','Not selected'):tr('cos.none','None'))+'</div>';
+        box.onclick=()=>{ cosStkSlot=i; renderCosList(); };
+        topWrap.appendChild(box);
+      }
       if(!unlocked.length){
-        body.innerHTML='<div class="cosEmpty"><b>'+esc(tr('cos.soon','Coming soon'))+'</b></div>';
+        bot.innerHTML='<div class="cosEmpty"><b>'+esc(tr('cos.soon','Coming soon'))+'</b></div>';
       } else {
+        const curId=slots[cosStkSlot];
         unlocked.forEach(st=>{
-          const on=window.csStickerSelected(piece).includes(st.id);
-          const item=document.createElement('button'); item.type='button'; item.className='cosItem'+(on?' on':'');
-          const art=document.createElement('div'); art.className='cosStickerArt stk-art loop'; art.innerHTML=window.csStickerSVG(st.id); item.appendChild(art);
-          const nm=document.createElement('div'); nm.className='cosItemName'; nm.textContent=(window.csStickerName?window.csStickerName(st.id):(st.name||st.id)); item.appendChild(nm);
-          const sub=document.createElement('div'); sub.className='cosItemSub'+(on?' on':''); sub.textContent = on ? tr('cos.equipped','Equipped') : tr('cos.tapSelect','Tap to select'); item.appendChild(sub);
-          item.onclick=()=>{ window.csStickerToggle(piece, st.id); renderCosList(); renderCosSlots(); };
-          body.appendChild(item);
+          const on=curId===st.id;
+          addItem(bot, on, false, it=>{ const art=document.createElement('div'); art.className='cosStickerArt stk-art loop'; art.innerHTML=window.csStickerSVG(st.id); it.appendChild(art); },
+            window.csStickerName?window.csStickerName(st.id):(st.name||st.id),
+            on?tr('cos.equipped','Equipped'):tr('cos.tapSelect','Tap to select'),
+            ()=>{ window.csStickerSetSlot(piece, cosStkSlot, st.id); renderCosList(); renderCosSlots(); try{ renderPiecesMenu(); }catch(e){} });
         });
       }
     }
@@ -17945,6 +18061,13 @@ window.showComingSoon = function(feature) {
   // All catalog sections start collapsed; a click on a header opens or closes it.
   const catCollapsed={skins:true, ornaments:true, pfp:true, stickers:true};
   window.csResetCatCollapse=function(){ Object.keys(catCollapsed).forEach(k=>{ catCollapsed[k]=true; }); };
+  window.csOpenCatSection=function(key){
+    Object.keys(catCollapsed).forEach(k=>{ catCollapsed[k]=true; });
+    if(key && Object.prototype.hasOwnProperty.call(catCollapsed,key)) catCollapsed[key]=false;
+    _skinCatSnap={}; Object.keys(catCollapsed).forEach(k=>{ _skinCatSnap[k]=catCollapsed[k]; });
+    window._catFromDrawer=false;
+    if(window.goTo) window.goTo('catalogScreen');
+  };
   function catCard(picEl, name, stateText, stateCls, price, onClick){
     const c=document.createElement('div'); c.className='catItem'+(stateCls==='locked'?' locked':'');
     const pic=document.createElement('div'); pic.className='catItemPic'; pic.appendChild(picEl);
@@ -18140,15 +18263,38 @@ window.showComingSoon = function(feature) {
     const b=window.CS_BOXES && window.CS_BOXES[parcelBoxId(id)], l=window.currentLang||'en';
     return {name:(b&&b.name&&(b.name[l]||b.name.en))||'Box', icon:(b&&b.icon)||'/icons/box/giant/icon.webp'};
   }
+  function parcelItemIcon(id){
+    const map={'ember':'/icons/items/ember.svg','galaxy-crate':'/icons/pfp/galaxy.webp','bronze-safe':'/icons/box/safes/bronze-safe.svg','silver-safe':'/icons/box/safes/silver-safe.svg','gold-safe':'/icons/box/safes/gold-safe.svg','obsidian-safe':'/icons/box/safes/obsidian-safe.svg'};
+    return map[id] || ('/icons/items/'+id+'.webp');
+  }
+  function parcelItemName(id){
+    const nm = window.csItemName ? window.csItemName(id, true) : id;
+    return nm && nm !== id ? nm : (String(id||'').charAt(0).toUpperCase()+String(id||'').slice(1));
+  }
   // A parcel signature changes only when a new parcel arrives (not when a box is opened).
   function inboxSig(list){
-    return (list||[]).map(p=>String(p.id||'')+':'+(p.items||[]).reduce((n,i)=>n+(i.qty||0),0)).sort().join('|');
+    return (list||[]).map(p=>{
+      let r='';
+      // A crafted safe is a new "!" when it starts crafting and again when it is ready.
+      if(p && p.kind==='safe-craft'){ const ra=Number(p.readyAt)||0; r=(ra>0 && Date.now()>=ra)?':R':':W'; }
+      return String(p.id||'')+':'+(p.items||[]).reduce((n,i)=>n+(i.qty||0),0)+r;
+    }).sort().join('|');
+  }
+  function mailboxActive(){
+    const s=document.getElementById('mailboxScreen');
+    return !!(s && s.classList.contains('active'));
   }
   function hasUnseen(){
     if(!Array.isArray(parcels) || !parcels.length) return false;
     let seen=''; try{ seen = localStorage.getItem(_seenKey()) || ''; }catch(e){}
     return inboxSig(parcels) !== seen;
   }
+  // Last known Package list, stored per account. If the server cannot be reached
+  // (restart, preview reload), the Package tab still shows the old packages and
+  // their history instead of looking empty.
+  function _parcelsCacheKey(){ return 'chessstar_parcels_cache_' + (acctCode()||''); }
+  function _saveParcelsCache(list){ try{ localStorage.setItem(_parcelsCacheKey(), JSON.stringify(list||[])); }catch(e){} }
+  function _loadParcelsCache(){ try{ const v=JSON.parse(localStorage.getItem(_parcelsCacheKey())||'null'); return Array.isArray(v)?v:null; }catch(e){ return null; } }
   let pendingCb=null;
   function loadParcels(code, cb){
     if(cb) pendingCb=cb;
@@ -18156,19 +18302,22 @@ window.showComingSoon = function(feature) {
     loading=true;
     const asked = code;
     fetch('/api/account/parcels?code='+encodeURIComponent(code))
-      .then(r=>r.json())
+      .then(r=>{ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
       .then(j=>{
         loading=false;
         const now = acctCode();
         // Ignore stale response if the account changed meanwhile.
         if(asked !== now){ const c=pendingCb; pendingCb=null; if(now) loadParcels(now, c||undefined); return; }
-        lastCode=asked; parcels=Array.isArray(j&&j.parcels)?j.parcels:[]; const c=pendingCb; pendingCb=null; updateBadges(); if(c) c();
+        lastCode=asked; parcels=Array.isArray(j&&j.parcels)?j.parcels:(_loadParcelsCache()||[]); _saveParcelsCache(parcels); const c=pendingCb; pendingCb=null; updateBadges(); if(c) c();
       })
       .catch(()=>{
         loading=false;
         const now = acctCode();
         if(asked !== now){ const c=pendingCb; pendingCb=null; if(now) loadParcels(now, c||undefined); return; }
-        if(!Array.isArray(parcels)) parcels=[]; const c=pendingCb; pendingCb=null; updateBadges(); if(c) c();
+        // Server unreachable: keep the list already on screen, or the cached one.
+        lastCode=asked;
+        if(!Array.isArray(parcels)) parcels=_loadParcelsCache()||[];
+        const c=pendingCb; pendingCb=null; updateBadges(); if(c) c();
       });
   }
   // ── badges: red "!" on the menu button (3 lines), then on the Inbox tab in the drawer ──
@@ -18219,7 +18368,7 @@ window.showComingSoon = function(feature) {
     }
     // Package tagline stays visible above the parcels (and is the empty state too).
     body.innerHTML='<div class="inboxHint">📦 '+esc(tr('inbox.emptyPkg','Here will come your packages'))+'</div>';
-    markSeen(); // the inbox was opened: the alert badge goes away
+    if(mailboxActive()) markSeen(); // seen only when the inbox is really open: the alert badge goes away
     if(!parcels.length) return;
     // Newest parcels on top, oldest at the bottom.
     parcels.slice().reverse().forEach(p=>{
@@ -18245,23 +18394,55 @@ window.showComingSoon = function(feature) {
         body.appendChild(card);
         return;
       }
+      if(p.kind==='items'){
+        const leftTotal=items.reduce((n,i)=>n+(i.left||0),0);
+        const title = p.test==='craft-kit' ? tr('inbox.craftKit','Craft kit') : (p.title||tr('inbox.items','ITEMS'));
+        const card=document.createElement('div'); card.className='parcelCard parcelItems'+(leftTotal>0?'':' collected');
+        card.innerHTML =
+          '<div class="parcelHead"><b>'+esc(tr('inbox.parcel','PARCEL'))+'</b><span>'+esc(tr('inbox.from','From'))+': '+esc(p.from||'ChessStar')+'</span></div>'
+          +'<div class="parcelItemsHead"><div class="parcelName">'+esc(title)+'</div>'
+          +  '<div class="parcelQty">'+(leftTotal>0?esc(tr('inbox.readyClaim','ready to claim')):'<span style="color:#2ecc71">✓</span> '+esc(tr('inbox.claimed','CLAIMED')))+'</div></div>'
+          +'<div class="parcelItemGrid">'+items.map(it=>'<span class="parcelItemChip"><img src="'+esc(parcelItemIcon(it.id))+'"><b>'+esc(parcelItemName(it.id))+'</b><span>×'+(it.qty||0)+'</span></span>').join('')+'</div>'
+          +(leftTotal>0 ? '<button class="parcelBtn" type="button">'+esc(tr('inbox.claim','CLAIM'))+'</button>' : '<button class="parcelBtn" type="button" style="background:#7a7a7a;color:#fff;border:2px solid #5a5a5a;">'+esc(tr('inbox.claimed','CLAIMED'))+'</button>');
+        const btn=card.querySelector('.parcelBtn');
+        if(btn) btn.onclick=()=>{ if(leftTotal>0) claimParcelItems(code, p, btn); };
+        body.appendChild(card);
+        return;
+      }
       items.forEach((item,idx)=>{
       const left=item.left||0, total=item.qty||0;
       const info=parcelBoxInfo(item.id);
+      const readyAt = Number(p.readyAt)||0;
+      const now = Date.now();
+      const isSafeParcel = (p.kind==='safe-craft') || /-safe$/.test(item.id);
+      const ready = !readyAt || !isSafeParcel || now>=readyAt;
       const card=document.createElement('div'); card.className='parcelCard'+(left>0?'':' collected');
+      let btnHtml='';
+      if(left<=0){
+        btnHtml = '<button class="parcelBtn" type="button" style="background:#7a7a7a;color:#fff;border:2px solid #5a5a5a;">'+esc(tr('inbox.view','VIEW'))+'</button>';
+      } else if(ready){
+        btnHtml = '<button class="parcelBtn" type="button">'+esc(tr('inbox.open','OPEN'))+'</button>';
+      } else {
+        const tleft = (window.csSafeTimeLeft?window.csSafeTimeLeft(readyAt-now):'');
+        btnHtml = '<button class="parcelBtn safeWaitBtn" type="button" disabled data-readyat="'+readyAt+'" style="background:#5a4a2a;color:#fff;border:2px solid #8a6a3a;">'+esc(tleft||tr('inbox.wait','WAIT'))+'</button>';
+      }
       card.innerHTML =
         '<div class="parcelHead"><b>'+esc(tr('inbox.parcel','PARCEL'))+'</b><span>'+esc(tr('inbox.from','From'))+': '+esc(p.from||'ChessStar')+'</span></div>'
         +'<div class="parcelRow">'
         +  '<div class="parcelImg"><img src="'+esc(info.icon)+'" alt="">'+(left>0?'':'<span class="parcelClaimed">'+esc(tr('inbox.claimed','CLAIMED'))+'</span>')+'</div>'
         +  '<div class="parcelInfo"><div class="parcelName">'+esc(info.name)+' ×'+total+'</div>'
-        +    '<div class="parcelQty">'+left+' '+esc(tr('inbox.left','left'))+'</div></div>'
-        +  (left>0 ? '<button class="parcelBtn" type="button">'+esc(tr('inbox.open','OPEN'))+'</button>' : '<button class="parcelBtn" type="button" style="background:#7a7a7a;color:#fff;border:2px solid #5a5a5a;">'+esc(tr('inbox.view','VIEW'))+'</button>')
+        +    '<div class="parcelQty">'+left+' '+esc(tr('inbox.left','left'))+(readyAt&&!ready?' · ⏳':'')+'</div></div>'
+        +  btnHtml
         +'</div>';
       const btn=card.querySelector('.parcelBtn');
-      if(btn) btn.onclick=()=>{ if(left>0) openParcelItem(code, p, btn); else viewParcelDrops(code, p, item); };
+      if(btn){
+        if(left>0 && ready) btn.onclick=()=>openParcelItem(code, p, btn);
+        else if(left<=0) btn.onclick=()=>viewParcelDrops(code, p, item);
+      }
       body.appendChild(card);
       });
     });
+    try{ checkSafeReadyAll(); }catch(e){}
   }
   function claimParcelPieces(code, parcel, btn){
     btn.disabled=true;
@@ -18273,6 +18454,19 @@ window.showComingSoon = function(feature) {
         if(window.csSetExtraUnlockedPieces) window.csSetExtraUnlockedPieces(code, j.unlocked_pieces||[]);
         try{ render(); }catch(e){}
         try{ window.showToast && window.showToast('🔓 ' + tr('inbox.piecesUnlocked','New pieces unlocked!')); }catch(e){}
+      })
+      .catch(()=>{ btn.disabled=false; });
+  }
+  function claimParcelItems(code, parcel, btn){
+    btn.disabled=true;
+    fetch('/api/account/parcel/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code, parcelId:parcel.id})})
+      .then(r=>r.json())
+      .then(j=>{
+        if(!j||!j.ok) throw new Error('fail');
+        parcels=Array.isArray(j.parcels)?j.parcels:parcels;
+        if(j.items && window.csMergeServerItems) window.csMergeServerItems(j.items);
+        try{ render(); }catch(e){}
+        try{ window.showToast && window.showToast('📦 ' + tr('inbox.itemsClaimed','Items added to inventory')); }catch(e){}
       })
       .catch(()=>{ btn.disabled=false; });
   }
@@ -18304,6 +18498,7 @@ window.showComingSoon = function(feature) {
     if(!ov||!body) return;
     if(t) t.textContent = title || tr('inbox.view','VIEW');
     body.innerHTML='';
+    if(entries===null){ ov.classList.add('show'); return; }
     if(!entries || !entries.length){
       body.innerHTML='<div style="color:#a08060;font-size:11px;text-align:center;padding:12px;">'+esc(tr('inbox.opened','OPENED'))+'</div>';
       ov.classList.add('show'); return;
@@ -18336,7 +18531,18 @@ window.showComingSoon = function(feature) {
   window.viewParcelDrops = function(code, parcel, item){
     const entries = window.csDropHistoryFor ? window.csDropHistoryFor(parcel.id, item.id) : [];
     const boxInfo = parcelBoxInfo(item.id);
-    renderParcelView(entries, boxInfo.name);
+    if(entries.length){ renderParcelView(entries, boxInfo.name); return; }
+    // Nothing saved in this browser: ask the account for the drop log.
+    renderParcelView(null, boxInfo.name);
+    fetch('/api/account/parcels?code='+encodeURIComponent(code))
+      .then(r=>r.json())
+      .then(j=>{
+        const list = Array.isArray(j && j.parcels) ? j.parcels : [];
+        const p2 = list.find(x=>x && x.id===parcel.id);
+        const log = (p2 && Array.isArray(p2.dropLog)) ? p2.dropLog.filter(e=>e && e.itemId===item.id) : [];
+        renderParcelView(log, boxInfo.name);
+      })
+      .catch(()=>{ renderParcelView([], boxInfo.name); });
   };
   window.viewParcelPieces = function(parcel){
     const items=(parcel.items||[]).filter(i=>(i.qty||0)>0);
@@ -18370,6 +18576,91 @@ window.showComingSoon = function(feature) {
     }
     render();
   };
+  window.csInboxReload=function(){
+    parcels=null; loading=false; pendingCb=null;
+    const code=acctCode();
+    if(code) render();
+  };
+
+  // ── Crafted safe timers: real-time countdown + ready notification ──
+  function _safeNotifiedKey(){ return 'chessstar_safe_ready_notified_' + (acctCode()||''); }
+  function _safeNotifiedSet(){
+    try{ return new Set(JSON.parse(localStorage.getItem(_safeNotifiedKey())||'[]')); }catch(e){ return new Set(); }
+  }
+  function _saveSafeNotified(set){ try{ localStorage.setItem(_safeNotifiedKey(), JSON.stringify([...set])); }catch(e){} }
+  function _lang(){ return window.currentLang||localStorage.getItem('chessstar_lang')||'en'; }
+  function _safeReadyMsgs(){
+    const L=_lang();
+    if(L==='ro') return {ready:'Seiful este gata', collect:'Colectabil'};
+    if(L==='ru') return {ready:'Сейф готов', collect:'Можно забрать'};
+    return {ready:'Safe is ready', collect:'Collectable'};
+  }
+  function notifySafeReady(parcel){
+    const set=_safeNotifiedSet();
+    if(set.has(parcel.id)) return;
+    set.add(parcel.id); _saveSafeNotified(set);
+    const m=_safeReadyMsgs();
+    try{ if(window.showToast) window.showToast('✓ '+m.ready); }catch(e){}
+    setTimeout(function(){ try{ if(window.showToast) window.showToast('📦 '+m.collect); }catch(e){} }, 900);
+  }
+  function checkSafeReadyAll(){
+    if(!Array.isArray(parcels)) return;
+    parcels.forEach(function(p){
+      if(!p || p.kind!=='safe-craft') return;
+      const ra=Number(p.readyAt)||0;
+      if(ra>0 && Date.now()>=ra) notifySafeReady(p);
+    });
+  }
+  // Periodic check so a ready safe notifies even when the Package tab is closed.
+  setInterval(function(){
+    try{
+      const code=acctCode();
+      if(!code) return;
+      fetch('/api/account/parcels?code='+encodeURIComponent(code))
+        .then(r=>r.json())
+        .then(j=>{
+          if(code!==acctCode()) return;
+          const list=Array.isArray(j&&j.parcels)?j.parcels:null;
+          if(!list) return;
+          _saveParcelsCache(list);
+          list.forEach(function(p){
+            if(!p || p.kind!=='safe-craft') return;
+            const ra=Number(p.readyAt)||0;
+            if(ra>0 && Date.now()>=ra) notifySafeReady(p);
+          });
+          if(Array.isArray(parcels) && inboxSig(list)!==inboxSig(parcels)){
+            parcels=list;
+            if(mailboxActive()){ try{ render(); }catch(e){} }
+            else updateBadges();
+          }
+        }).catch(()=>{});
+    }catch(e){}
+  }, 5000);
+
+  // Update countdown labels in the Package view every second.
+  setInterval(function(){
+    const nodes=document.querySelectorAll('.safeWaitBtn');
+    let expired=false;
+    nodes.forEach(function(btn){
+      const ra=Number(btn.getAttribute('data-readyat'))||0;
+      const rem=ra-Date.now();
+      if(rem<=0){
+        btn.textContent = (window.tr?window.tr('inbox.open','OPEN'):'OPEN');
+        btn.disabled=false;
+        btn.classList.remove('safeWaitBtn');
+        expired=true;
+      } else {
+        const t = window.csSafeTimeLeft ? window.csSafeTimeLeft(rem) : '';
+        if(t) btn.textContent=t;
+      }
+    });
+    if(expired){
+      checkSafeReadyAll();
+      // re-render so OPEN handlers get attached
+      try{ if(window.csInboxReload) window.csInboxReload(); }catch(e){}
+    }
+  }, 1000);
+
   // Move the "!" from the 3 lines to the Inbox tab when the drawer opens.
   ['openDrawer','closeDrawer'].forEach(function(fn){
     const orig=window[fn];
@@ -18811,5 +19102,7 @@ window.showComingSoon = function(feature) {
   };
 })();
 </script>
+<link rel="stylesheet" href="/crafts.css">
+<script src="/crafts.js"></script>
 </body>
 </html>
