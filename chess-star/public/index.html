@@ -15432,11 +15432,7 @@ window.showComingSoon = function(feature) {
       {id:'silver', name:'Silver', color:'#d6dbe4'},
       {id:'gold', name:'Gold', color:'#ffd21f'},
       {id:'obsidian', name:'Obsidian', color:'#a640ff'},
-      {id:'key', name:'Key', color:'#c9ccd4'},
-      {id:'bronze-safe', name:'Bronze Safe', color:'#ff8a3d', icon:'/icons/box/safes/bronze-safe.svg'},
-      {id:'silver-safe', name:'Silver Safe', color:'#d6dbe4', icon:'/icons/box/safes/silver-safe.svg'},
-      {id:'gold-safe', name:'Gold Safe', color:'#ffd21f', icon:'/icons/box/safes/gold-safe.svg'},
-      {id:'obsidian-safe', name:'Obsidian Safe', color:'#a640ff', icon:'/icons/box/safes/obsidian-safe.svg'}]},
+      {id:'key', name:'Key', color:'#c9ccd4'}]},
     {title:'Ability Stuff', i18n:'inv.cat.ability', items:[
       {id:'sheet-of-paper', name:'Paper', color:'#f2e6c8'},
       {id:'xp-book', name:'Book', color:'#3fc463'},
@@ -15455,7 +15451,11 @@ window.showComingSoon = function(feature) {
   ];
   function invKey(){ return 'chessstar_items_'+(localStorage.getItem('chessstar_acct_code')||'local'); }
   window.csGetInventory = function(){
-    try{ return JSON.parse(localStorage.getItem(invKey())||'{}')||{}; }catch(e){ return {}; }
+    var inv;
+    try{ inv = JSON.parse(localStorage.getItem(invKey())||'{}')||{}; }catch(e){ return {}; }
+    // Safes are not inventory items: they live only in Package. Hide any old counts.
+    Object.keys(inv).forEach(function(k){ if(/-safe$/.test(k)) delete inv[k]; });
+    return inv;
   };
   // Adds items to the active account's inventory and refreshes the screen if it exists
   window.csAddItem = function(id, amount){
