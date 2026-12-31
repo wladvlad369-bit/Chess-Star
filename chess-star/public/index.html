@@ -1691,8 +1691,8 @@ body.lightTheme .catPCol.on{border-color:#f1c40f;color:#c8960a;}
 </style>
 <style id="csInboxCosCss">
 /* INBOX */
-#inboxSwitch{display:flex;gap:6px;margin:10px 14px 0;padding:4px;background:#1a0800;border:2px solid #5d4037;border-radius:10px;flex-shrink:0;}
-.inboxSeg{flex:1;text-align:center;padding:9px 4px;border-radius:7px;font-size:11px;font-weight:bold;letter-spacing:1.5px;color:#a08060;cursor:pointer;transition:background .2s,color .2s;}
+#inboxSwitch{display:flex;gap:6px;margin:10px 14px 0;padding:4px;background:#1a0800;border:2px solid #5d4037;border-radius:10px;flex-shrink:0;align-self:stretch;}
+.inboxSeg{flex:1;text-align:center;padding:9px 4px;border-radius:7px;font-size:11px;font-weight:bold;letter-spacing:1.5px;color:#a08060;cursor:pointer;transition:background .2s,color .2s;white-space:nowrap;}
 .inboxSeg.on{background:#f1c40f;color:#1a0800;}
 body.lightTheme #inboxSwitch{background:#fff8e8;border-color:#a08060;}
 body.lightTheme .inboxSeg{color:#7a4e20;}
@@ -2597,8 +2597,8 @@ body.lightTheme .catItemName{color:#5a3a10;}
 <div id="mailboxScreen" class="screen">
   <div class="topBar"><button class="backBtn" onclick="goTo('menuScreen')">←</button><span class="topTitle" data-i18n="inbox.title">INBOX</span></div>
   <div id="inboxSwitch">
-    <div class="inboxSeg on" data-tab="package" onclick="csInboxTab('package')" data-i18n="inbox.package">Package</div>
     <div class="inboxSeg" data-tab="chats" onclick="csInboxTab('chats')" data-i18n="inbox.chats">Chats</div>
+    <div class="inboxSeg on" data-tab="package" onclick="csInboxTab('package')" data-i18n="inbox.package">Package</div>
   </div>
   <div id="inboxBody"></div>
 </div>
